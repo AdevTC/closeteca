@@ -1,0 +1,15 @@
+{
+  "name": "vaultrobe",
+  "private": true,
+  "description": "Vaultrobe: your whole closet, one photo.",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "mobile": "npm run start -w @vaultrobe/mobile",
+    "web": "npm run dev -w @vaultrobe/web",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "test": "npm run test --workspaces --if-present"
+  }
+}

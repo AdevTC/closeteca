@@ -1,0 +1,15 @@
+export * from './types';
+export * from './taxonomy';
+export * from './colors';
+export * from './silhouettes';
+export * from './laundry';
+export * from './outfits';
+export * from './sizes';
+export * from './stats';
+export * from './style';
+export * from './filters';
+export * from './weather';
+export * from './theme';
+export * from './demo';
+export { es, type Messages } from './i18n/es';
+export { en } from './i18n/en';

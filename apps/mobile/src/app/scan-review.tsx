@@ -1,0 +1,212 @@
+import { CATEGORIES, COLOR_FAMILIES, familyDef, type Garment } from '@vaultrobe/core';
+import { Image } from 'expo-image';
+import { router, useLocalSearchParams } from 'expo-router';
+import { useEffect, useState } from 'react';
+import { Pressable, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
+import Animated, { Easing, FadeIn, FadeInDown, useAnimatedStyle, useSharedValue, withRepeat, withTiming } from 'react-native-reanimated';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
+import { GarmentArt } from '@/components/garment-art';
+import { Card, EmptyState, Field } from '@/components/ui/bits';
+import { Button, IconButton } from '@/components/ui/button';
+import { Chip } from '@/components/ui/chip';
+import { Icon } from '@/components/ui/icon';
+import { Txt } from '@/components/ui/text';
+import { scanPhoto } from '@/lib/ai';
+import { haptic, toast } from '@/lib/feedback';
+import { useI18n } from '@/lib/i18n';
+import { useVault } from '@/lib/store';
+import { useTheme } from '@/lib/theme';
+
+type Phase = 'analyzing' | 'review' | 'error';
+const STEPS = ['scan.analyzing', 'scan.reading', 'scan.finishing'] as const;
+
+function ScanningPhoto({ uri, width }: { uri: string; width: number }) {
+  const { colors, radii } = useTheme();
+  const height = width * 1.2;
+  const y = useSharedValue(0);
+  useEffect(() => {
+    y.value = withRepeat(withTiming(1, { duration: 1600, easing: Easing.inOut(Easing.quad) }), -1, true);
+  }, [y]);
+  const line = useAnimatedStyle(() => ({ transform: [{ translateY: y.value * (height - 4) }] }));
+  return (
+    <View style={{ width, height, borderRadius: radii.sheet, overflow: 'hidden', backgroundColor: colors.surface }}>
+      <Image source={{ uri }} style={StyleSheet.absoluteFill} contentFit="cover" />
+      <View style={[StyleSheet.absoluteFill, { backgroundColor: 'rgba(14,18,48,0.25)' }]} />
+      <Animated.View style={[styles.scanLine, { backgroundColor: colors.accent, shadowColor: colors.accent }, line]} />
+    </View>
+  );
+}
+
+export default function ScanReviewScreen() {
+  const { uri } = useLocalSearchParams<{ uri: string }>();
+  const { t, locale } = useI18n();
+  const { colors, radii } = useTheme();
+  const { width } = useWindowDimensions();
+  const insets = useSafeAreaInsets();
+  const addGarments = useVault((s) => s.addGarments);
+  const [phase, setPhase] = useState<Phase>('analyzing');
+  const [step, setStep] = useState(0);
+  const [items, setItems] = useState<Garment[]>([]);
+  const [excluded, setExcluded] = useState<Set<string>>(new Set());
+  const [editing, setEditing] = useState<string | null>(null);
+  const [demo, setDemo] = useState(false);
+  const [attempt, setAttempt] = useState(0);
+  const contentWidth = Math.min(width, 560) - 40;
+
+  useEffect(() => {
+    if (!uri) return;
+    let alive = true;
+    setPhase('analyzing');
+    setStep(0);
+    const timer = setInterval(() => setStep((s) => Math.min(s + 1, STEPS.length - 1)), 1100);
+    scanPhoto(uri, Date.now() % 1000, locale)
+      .then((r) => {
+        if (!alive) return;
+        setItems(r.garments);
+        setDemo(r.demo);
+        setPhase('review');
+        haptic.success();
+      })
+      .catch(() => alive && setPhase('error'))
+      .finally(() => clearInterval(timer));
+    return () => {
+      alive = false;
+      clearInterval(timer);
+    };
+  }, [uri, attempt]);
+
+  const update = (id: string, patch: Partial<Garment>) => setItems((list) => list.map((g) => (g.id === id ? { ...g, ...patch } : g)));
+  const toggle = (id: string) =>
+    setExcluded((set) => {
+      const next = new Set(set);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  const selected = items.filter((g) => !excluded.has(g.id));
+
+  const confirm = () => {
+    addGarments(selected);
+    haptic.success();
+    toast(t('scan.added', { count: selected.length }));
+    if (router.canDismiss()) router.dismissAll();
+    router.navigate('/closet');
+  };
+
+  return (
+    <View style={{ flex: 1, backgroundColor: colors.bg }}>
+      <ScrollView contentContainerStyle={{ paddingHorizontal: 20, paddingTop: insets.top + 8, paddingBottom: insets.bottom + 120, gap: 20 }}>
+        <View style={styles.header}>
+          <IconButton icon="close" label={t('scan.discard')} onPress={() => router.back()} />
+        </View>
+
+        {phase === 'analyzing' && uri ? (
+          <Animated.View entering={FadeIn} style={{ gap: 20, alignItems: 'center' }}>
+            <ScanningPhoto uri={uri} width={contentWidth} />
+            <Txt variant="heading" align="center" accessibilityLiveRegion="polite">
+              {t(STEPS[step]!)}
+            </Txt>
+          </Animated.View>
+        ) : null}
+
+        {phase === 'error' ? (
+          <EmptyState icon="scan" message={t('scan.error')} action={t('common.retry')} onAction={() => setAttempt((a) => a + 1)} />
+        ) : null}
+
+        {phase === 'review' ? (
+          <>
+            <View style={{ gap: 6 }}>
+              <Txt variant="title">{t('scan.found', { count: items.length })}</Txt>
+              <Txt color="textMuted">{t('scan.reviewHint')}</Txt>
+            </View>
+            {demo ? (
+              <Card tone="brass">
+                <Txt variant="label">{t('scan.demoNotice')}</Txt>
+              </Card>
+            ) : null}
+            {items.map((g, i) => {
+              const off = excluded.has(g.id);
+              const open = editing === g.id;
+              return (
+                <Animated.View key={g.id} entering={FadeInDown.delay(i * 140).springify().damping(15)}>
+                  <View style={[styles.item, { backgroundColor: colors.surface, borderRadius: radii.tile, opacity: off ? 0.45 : 1 }]}>
+                    <Pressable accessibilityRole="button" accessibilityLabel={`${t('common.edit')} ${g.name}`} onPress={() => setEditing(open ? null : g.id)} style={styles.itemRow}>
+                      <View style={[styles.thumb, { backgroundColor: colors.garmentStage, borderRadius: radii.field }]}>
+                        <GarmentArt garment={g} size={76} />
+                      </View>
+                      <View style={{ flex: 1, gap: 4 }}>
+                        <Txt variant="bodyStrong" numberOfLines={1}>
+                          {g.name}
+                        </Txt>
+                        <Txt variant="caption">
+                          {t(`category.${g.category}`)}, {g.colors.map((c) => t(`color.${c.family}`).toLowerCase()).join(' / ')}
+                        </Txt>
+                        {g.brand ? <Txt variant="caption">{g.brand}</Txt> : null}
+                      </View>
+                      <Pressable
+                        accessibilityRole="checkbox"
+                        accessibilityState={{ checked: !off }}
+                        accessibilityLabel={g.name}
+                        hitSlop={10}
+                        onPress={() => toggle(g.id)}
+                        style={[styles.check, { backgroundColor: off ? 'transparent' : colors.accent, borderColor: off ? colors.textFaint : colors.accent }]}>
+                        {!off ? <Icon name="check" size={16} color={colors.accentText} /> : null}
+                      </Pressable>
+                    </Pressable>
+                    {open ? (
+                      <Animated.View entering={FadeIn} style={{ gap: 14, marginTop: 14 }}>
+                        <Field value={g.name} onChangeText={(name) => update(g.id, { name })} placeholder={t('garment.name')} />
+                        <Field value={g.brand ?? ''} onChangeText={(brand) => update(g.id, { brand: brand || undefined })} placeholder={t('garment.brand')} />
+                        <Txt variant="label" color="textMuted">
+                          {t('garment.category')}
+                        </Txt>
+                        <View style={styles.wrap}>
+                          {CATEGORIES.map((c) => (
+                            <Chip key={c.id} label={t(`category.${c.id}`)} selected={g.category === c.id} onPress={() => update(g.id, { category: c.id })} />
+                          ))}
+                        </View>
+                        <Txt variant="label" color="textMuted">
+                          {t('garment.color')}
+                        </Txt>
+                        <View style={styles.wrap}>
+                          {COLOR_FAMILIES.filter((f) => f.id !== 'multi').map((f) => (
+                            <Chip
+                              key={f.id}
+                              label={t(`color.${f.id}`)}
+                              swatch={f.hex}
+                              selected={g.colors[0]?.family === f.id}
+                              onPress={() => update(g.id, { colors: [{ hex: familyDef(f.id).hex, family: f.id }, ...g.colors.slice(1)] })}
+                            />
+                          ))}
+                        </View>
+                      </Animated.View>
+                    ) : null}
+                  </View>
+                </Animated.View>
+              );
+            })}
+          </>
+        ) : null}
+      </ScrollView>
+
+      {phase === 'review' ? (
+        <View style={[styles.footer, { paddingBottom: insets.bottom + 16, backgroundColor: colors.bg, borderColor: colors.line }]}>
+          <Button label={t('scan.retake')} variant="secondary" size="lg" onPress={() => router.replace('/camera')} />
+          <Button label={t('scan.addAll', { count: selected.length })} icon="plus" size="lg" grow disabled={selected.length === 0} onPress={confirm} />
+        </View>
+      ) : null}
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  header: { flexDirection: 'row' },
+  scanLine: { position: 'absolute', left: 0, right: 0, height: 3, shadowOpacity: 0.9, shadowRadius: 12, shadowOffset: { width: 0, height: 0 } },
+  item: { padding: 12 },
+  itemRow: { flexDirection: 'row', alignItems: 'center', gap: 14 },
+  thumb: { width: 88, height: 88, alignItems: 'center', justifyContent: 'center' },
+  check: { width: 28, height: 28, borderRadius: 14, borderWidth: 2, alignItems: 'center', justifyContent: 'center' },
+  wrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  footer: { position: 'absolute', left: 0, right: 0, bottom: 0, flexDirection: 'row', gap: 10, paddingHorizontal: 20, paddingTop: 12, borderTopWidth: StyleSheet.hairlineWidth },
+});

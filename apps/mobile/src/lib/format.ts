@@ -1,0 +1,35 @@
+import type { ISODate, Locale } from '@vaultrobe/core';
+
+/** Today's date in the device's local time zone (not UTC). */
+export function localToday(now = new Date()): ISODate {
+  const y = now.getFullYear();
+  const m = String(now.getMonth() + 1).padStart(2, '0');
+  const d = String(now.getDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
+}
+
+const intlLocale = (locale: Locale) => (locale === 'es' ? 'es-ES' : 'en-GB');
+
+export function formatMoney(value: number | undefined, locale: Locale, currency = 'EUR'): string {
+  if (value === undefined) return '';
+  return new Intl.NumberFormat(intlLocale(locale), {
+    style: 'currency',
+    currency,
+    maximumFractionDigits: value % 1 === 0 ? 0 : 2,
+  }).format(value);
+}
+
+export function formatDate(date: ISODate | undefined, locale: Locale, opts: Intl.DateTimeFormatOptions = { day: 'numeric', month: 'short', year: 'numeric' }): string {
+  if (!date) return '';
+  return new Intl.DateTimeFormat(intlLocale(locale), opts).format(new Date(`${date}T12:00:00`));
+}
+
+export function weekdayShort(date: ISODate, locale: Locale): string {
+  const s = formatDate(date, locale, { weekday: 'short' }).replace('.', '');
+  return s.charAt(0).toUpperCase() + s.slice(1);
+}
+
+export function longToday(locale: Locale, now = new Date()): string {
+  const s = new Intl.DateTimeFormat(intlLocale(locale), { weekday: 'long', day: 'numeric', month: 'long' }).format(now);
+  return s.charAt(0).toUpperCase() + s.slice(1);
+}

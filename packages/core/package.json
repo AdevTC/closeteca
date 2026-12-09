@@ -1,0 +1,17 @@
+{
+  "name": "@vaultrobe/core",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Vaultrobe domain: types, taxonomy, laundry, outfits, sizes, stats, i18n and design tokens.",
+  "main": "src/index.ts",
+  "types": "src/index.ts",
+  "sideEffects": false,
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "typescript": "~6.0.3",
+    "vitest": "^5"
+  }
+}

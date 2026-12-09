@@ -1,0 +1,24 @@
+# Supabase CLI config. Only what Vaultrobe changes from the defaults; run `npx supabase start`
+# for a local stack and `npx supabase db push` / `npx supabase functions deploy` for the cloud.
+project_id = "vaultrobe"
+
+[api]
+max_rows = 1000
+
+[auth]
+site_url = "vaultrobe://"
+additional_redirect_urls = ["vaultrobe://auth-callback", "https://vaultrobe.app/auth-callback"]
+enable_signup = true
+
+[auth.email]
+enable_signup = true
+enable_confirmations = false
+
+[storage]
+file_size_limit = "10MiB"
+
+[functions.scan-garments]
+verify_jwt = true
+
+[functions.suggest-outfits]
+verify_jwt = true

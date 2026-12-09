@@ -1,0 +1,73 @@
+{
+  "expo": {
+    "name": "Vaultrobe",
+    "slug": "vaultrobe",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "icon": "./assets/images/icon.png",
+    "scheme": "vaultrobe",
+    "userInterfaceStyle": "automatic",
+    "backgroundColor": "#0E1230",
+    "ios": {
+      "bundleIdentifier": "app.vaultrobe",
+      "supportsTablet": true,
+      "icon": "./assets/expo.icon",
+      "infoPlist": {
+        "CFBundleAllowMixedLocalizations": true,
+        "CFBundleLocalizations": ["es", "en"]
+      }
+    },
+    "android": {
+      "package": "app.vaultrobe",
+      "adaptiveIcon": {
+        "backgroundColor": "#0E1230",
+        "foregroundImage": "./assets/images/android-icon-foreground.png",
+        "backgroundImage": "./assets/images/android-icon-background.png",
+        "monochromeImage": "./assets/images/android-icon-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": true
+    },
+    "web": {
+      "output": "single",
+      "favicon": "./assets/images/favicon.png"
+    },
+    "locales": {
+      "es": "./locales/es.json",
+      "en": "./locales/en.json"
+    },
+    "plugins": [
+      "expo-router",
+      [
+        "expo-splash-screen",
+        {
+          "backgroundColor": "#0E1230",
+          "image": "./assets/images/splash-icon.png",
+          "imageWidth": 76
+        }
+      ],
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "Vaultrobe uses the camera to photograph your clothes. The photo is processed and deleted; only the cut-out items are kept."
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Vaultrobe reads the photos you choose to add your clothes to your closet."
+        }
+      ],
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "Vaultrobe uses your approximate location to suggest outfits for today's weather."
+        }
+      ],
+      "expo-localization"
+    ],
+    "experiments": {
+      "typedRoutes": true,
+      "reactCompiler": true
+    }
+  }
+}

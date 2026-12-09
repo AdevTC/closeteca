@@ -1,0 +1,192 @@
+import { availableActions, costPerWear, daysSince, formatSize, indexWears, wearsBeforeWash, wearsLeft, type LaundryAction, type Visibility } from '@vaultrobe/core';
+import { router, useLocalSearchParams } from 'expo-router';
+import * as WebBrowser from 'expo-web-browser';
+import { useMemo } from 'react';
+import { ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
+import { GarmentArt } from '@/components/garment-art';
+import { HangTag } from '@/components/hang-tag';
+import { Card, EmptyState, StatusPill } from '@/components/ui/bits';
+import { Button, IconButton } from '@/components/ui/button';
+import { Chip } from '@/components/ui/chip';
+import { ModalHeader } from '@/components/ui/screen';
+import { Segmented } from '@/components/ui/segmented';
+import { Txt } from '@/components/ui/text';
+import { confirmDestructive, haptic, toast } from '@/lib/feedback';
+import { formatDate, formatMoney, localToday } from '@/lib/format';
+import { useI18n } from '@/lib/i18n';
+import { useGarment, useVault } from '@/lib/store';
+import { useTheme } from '@/lib/theme';
+
+export default function GarmentScreen() {
+  const { id } = useLocalSearchParams<{ id: string }>();
+  const garment = useGarment(id);
+  const logs = useVault((s) => s.wearLogs);
+  const { applyAction, logWear, updateGarment, removeGarment } = useVault.getState();
+  const { t, locale } = useI18n();
+  const { colors, radii } = useTheme();
+  const { width } = useWindowDimensions();
+  const insets = useSafeAreaInsets();
+  const index = useMemo(() => indexWears(logs), [logs]);
+
+  if (!garment) {
+    return (
+      <View style={{ flex: 1, padding: 20, paddingTop: insets.top + 12, backgroundColor: colors.bg }}>
+        <ModalHeader mode="back" />
+        <EmptyState icon="closet" message={t('closet.noResults')} />
+      </View>
+    );
+  }
+
+  const wears = index.count.get(garment.id) ?? 0;
+  const last = index.last.get(garment.id);
+  const cpw = costPerWear(garment, wears);
+  const today = localToday();
+  const idle = daysSince(last ?? garment.purchase?.date, today) ?? 0;
+  const contentWidth = Math.min(width, 560) - 40;
+  const actions = availableActions(garment);
+
+  const run = (action: LaundryAction) => {
+    haptic.success();
+    if (action === 'wear') logWear([...(logs.find((l) => l.date === today)?.garmentIds ?? []), garment.id], today);
+    else applyAction(garment.id, action, action === 'lend' ? { lentTo: undefined } : undefined);
+    toast(t(`status.${useVault.getState().garments.find((g) => g.id === garment.id)?.status ?? 'available'}`));
+  };
+
+  const info: Array<[string, string]> = [
+    [t('garment.category'), t(`category.${garment.category}`)],
+    [t('garment.pattern'), t(`pattern.${garment.pattern}`)],
+    ...(garment.material ? [[t('garment.material'), garment.material] as [string, string]] : []),
+    [t('garment.seasons'), garment.seasons.map((s) => t(`season.${s}`)).join(', ')],
+    ...(garment.purchase?.store ? [[t('garment.store'), garment.purchase.store] as [string, string]] : []),
+  ];
+
+  return (
+    <View style={{ flex: 1, backgroundColor: colors.bg }}>
+      <ScrollView contentContainerStyle={{ paddingHorizontal: 20, paddingTop: insets.top + 8, paddingBottom: insets.bottom + 40, gap: 24 }}>
+        <ModalHeader
+          mode="back"
+          right={
+            <IconButton
+              icon={garment.favorite ? 'heartFill' : 'heart'}
+              label={t('garment.favorite')}
+              onPress={() => updateGarment(garment.id, { favorite: !garment.favorite })}
+            />
+          }
+        />
+
+        <View style={[styles.stage, { height: contentWidth * 0.9, borderRadius: radii.sheet, backgroundColor: colors.garmentStage }]}>
+          <GarmentArt garment={garment} size={contentWidth * 0.72} />
+        </View>
+
+        <View style={{ gap: 8 }}>
+          <Txt variant="title">{garment.name}</Txt>
+          <View style={styles.row}>
+            <StatusPill status={garment.status} />
+            {garment.status === 'lent' && garment.lentTo ? <Txt variant="label" color="textMuted">{t('garment.lentTo', { name: garment.lentTo })}</Txt> : null}
+            {(garment.status === 'available' || garment.status === 'worn') && wearsBeforeWash(garment) > 1 ? (
+              <Txt variant="label" color="textMuted">
+                {t('garment.wearsLeft', { count: wearsLeft(garment) })}
+              </Txt>
+            ) : null}
+          </View>
+        </View>
+
+        <View style={styles.actions}>
+          {actions.map((a, i) => (
+            <Button key={a} label={t(`action.${a}`)} variant={i === 0 ? 'primary' : 'secondary'} size="sm" onPress={() => run(a)} />
+          ))}
+        </View>
+
+        <HangTag
+          brand={garment.brand ?? t(`category.${garment.category}`)}
+          size={formatSize(garment.size) || '—'}
+          rows={[
+            ...(garment.purchase?.price !== undefined ? [{ label: t('garment.price'), value: formatMoney(garment.purchase.price, locale) }] : []),
+            ...(garment.purchase?.date ? [{ label: t('garment.bought'), value: formatDate(garment.purchase.date, locale) }] : []),
+            { label: t('garment.wears'), value: String(wears) },
+            ...(cpw !== undefined ? [{ label: t('garment.costPerWear'), value: formatMoney(Math.round(cpw * 100) / 100, locale), emphasis: true }] : []),
+            { label: t('garment.lastWorn'), value: last ? formatDate(last, locale, { day: 'numeric', month: 'long' }) : t('garment.neverWorn') },
+          ]}
+        />
+
+        {idle >= 60 ? (
+          <Card tone="brass">
+            <Txt variant="heading">{t('garment.sellTitle')}</Txt>
+            <Txt color="textMuted">{t('garment.sellBody', { days: idle })}</Txt>
+            <Button label={t('garment.sellAction')} icon="tag" variant="brass" onPress={() => toast(t('social.sellerNote'))} />
+          </Card>
+        ) : null}
+
+        <Button label={t('garment.styleIt')} icon="outfits" variant="ghost" onPress={() => router.push({ pathname: '/outfits', params: { include: garment.id } })} />
+
+        <View style={{ gap: 14 }}>
+          <View style={styles.colors}>
+            {garment.colors.map((c) => (
+              <Chip key={c.hex} label={t(`color.${c.family}`)} swatch={c.hex} />
+            ))}
+          </View>
+          {info.map(([label, value]) => (
+            <View key={label} style={[styles.infoRow, { borderColor: colors.line }]}>
+              <Txt variant="label" color="textMuted">
+                {label}
+              </Txt>
+              <Txt variant="label" style={{ flexShrink: 1, textAlign: 'right' }}>
+                {value}
+              </Txt>
+            </View>
+          ))}
+          <View style={[styles.infoRow, { borderColor: colors.line }]}>
+            <Txt variant="label" color="textMuted">
+              {t('garment.formality')}
+            </Txt>
+            <View style={styles.dots}>
+              {[1, 2, 3, 4, 5].map((n) => (
+                <View key={n} style={[styles.dot, { backgroundColor: n <= garment.formality ? colors.brass : colors.surfaceHigh }]} />
+              ))}
+            </View>
+          </View>
+          {garment.purchase?.url ? (
+            <Button label={t('garment.openLink')} icon="link" variant="secondary" onPress={() => void WebBrowser.openBrowserAsync(garment.purchase!.url!)} />
+          ) : null}
+        </View>
+
+        <View style={{ gap: 10 }}>
+          <Txt variant="bodyStrong">{t('garment.visibility')}</Txt>
+          <Segmented<Visibility>
+            value={garment.visibility}
+            onChange={(visibility) => updateGarment(garment.id, { visibility })}
+            options={[
+              { value: 'private', label: t('garment.visibilityPrivate') },
+              { value: 'friends', label: t('garment.visibilityFriends') },
+              { value: 'public', label: t('garment.visibilityPublic') },
+            ]}
+          />
+        </View>
+
+        <Button
+          label={t('common.delete')}
+          icon="trash"
+          variant="danger"
+          onPress={() =>
+            confirmDestructive(t('garment.deleteTitle'), t('garment.deleteBody'), t('common.delete'), t('common.cancel'), () => {
+              removeGarment(garment.id);
+              router.back();
+            })
+          }
+        />
+      </ScrollView>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  stage: { alignItems: 'center', justifyContent: 'center' },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 10, flexWrap: 'wrap' },
+  actions: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  colors: { flexDirection: 'row', gap: 8, flexWrap: 'wrap' },
+  infoRow: { flexDirection: 'row', justifyContent: 'space-between', gap: 16, paddingBottom: 12, borderBottomWidth: StyleSheet.hairlineWidth },
+  dots: { flexDirection: 'row', gap: 5 },
+  dot: { width: 10, height: 10, borderRadius: 5 },
+});

@@ -1,0 +1,189 @@
+/** ISO date (YYYY-MM-DD) */
+export type ISODate = string;
+/** ISO timestamp */
+export type ISODateTime = string;
+
+export type Locale = 'es' | 'en';
+
+/** Where a garment sits on the body. Drives outfit composition. */
+export type Slot = 'top' | 'bottom' | 'onepiece' | 'outer' | 'shoes' | 'accessory';
+
+export type CategoryId =
+  | 'tshirt'
+  | 'polo'
+  | 'shirt'
+  | 'sweater'
+  | 'hoodie'
+  | 'jacket'
+  | 'coat'
+  | 'jeans'
+  | 'trousers'
+  | 'shorts'
+  | 'skirt'
+  | 'dress'
+  | 'sneakers'
+  | 'boots'
+  | 'dress_shoes'
+  | 'sandals'
+  | 'cap'
+  | 'bag'
+  | 'accessory';
+
+export type Pattern = 'solid' | 'striped' | 'checked' | 'printed' | 'denim' | 'knit';
+
+export type Season = 'spring' | 'summer' | 'autumn' | 'winter';
+
+/** 1 = very casual (gym), 5 = formal (suit). */
+export type Formality = 1 | 2 | 3 | 4 | 5;
+
+export type StyleArchetype =
+  | 'minimal'
+  | 'streetwear'
+  | 'classic'
+  | 'smart_casual'
+  | 'sporty'
+  | 'preppy'
+  | 'workwear'
+  | 'bohemian';
+
+/**
+ * Lifecycle of a garment. `available` is the only state that can be picked by the outfit engine.
+ *   available → worn (still wearable until wearsBeforeWash) → basket → washing → ironing? → available
+ */
+export type GarmentStatus =
+  | 'available'
+  | 'worn'
+  | 'basket'
+  | 'washing'
+  | 'ironing'
+  | 'lent'
+  | 'tailor'
+  | 'stored';
+
+export type SizeSystem = 'letter' | 'eu' | 'us' | 'uk' | 'it' | 'fr' | 'waist' | 'shoe_eu' | 'shoe_us' | 'shoe_uk' | 'one';
+
+export interface SizeSpec {
+  system: SizeSystem;
+  /** "M", "42", "W32 L32", "44.5" … */
+  value: string;
+}
+
+export type Fit = 'small' | 'true' | 'large';
+
+export interface GarmentColor {
+  hex: string;
+  /** Key into the color family list, e.g. "navy". */
+  family: ColorFamily;
+}
+
+export type ColorFamily =
+  | 'black'
+  | 'white'
+  | 'grey'
+  | 'navy'
+  | 'blue'
+  | 'denim'
+  | 'green'
+  | 'olive'
+  | 'brown'
+  | 'beige'
+  | 'cream'
+  | 'red'
+  | 'burgundy'
+  | 'pink'
+  | 'purple'
+  | 'yellow'
+  | 'orange'
+  | 'multi';
+
+export type Visibility = 'private' | 'friends' | 'public';
+
+export interface Purchase {
+  price?: number;
+  currency?: string;
+  date?: ISODate;
+  store?: string;
+  url?: string;
+}
+
+export interface Garment {
+  id: string;
+  name: string;
+  category: CategoryId;
+  brand?: string;
+  colors: GarmentColor[];
+  pattern: Pattern;
+  material?: string;
+  seasons: Season[];
+  formality: Formality;
+  styles: StyleArchetype[];
+  size?: SizeSpec;
+  fit?: Fit;
+  purchase?: Purchase;
+  /** Transparent cutout. When missing, the UI draws the garment from its attributes. */
+  imageUri?: string;
+  status: GarmentStatus;
+  /** Wears since last wash. */
+  wearsSinceWash: number;
+  /** Override of the category default. */
+  wearsBeforeWash?: number;
+  needsIroning?: boolean;
+  lentTo?: string;
+  visibility: Visibility;
+  favorite?: boolean;
+  notes?: string;
+  createdAt: ISODateTime;
+  updatedAt: ISODateTime;
+}
+
+export interface WearLog {
+  id: string;
+  date: ISODate;
+  garmentIds: string[];
+  outfitId?: string;
+}
+
+export interface Outfit {
+  id: string;
+  garmentIds: string[];
+  name?: string;
+  occasion?: Occasion;
+  createdAt: ISODateTime;
+  source: 'engine' | 'ai' | 'manual';
+}
+
+export type Occasion = 'everyday' | 'work' | 'date' | 'party' | 'sport' | 'travel' | 'formal';
+
+export interface PlannedDay {
+  date: ISODate;
+  garmentIds: string[];
+  occasion?: Occasion;
+  locked?: boolean;
+}
+
+/** Per-brand size memory: "In Zara I'm an M in tops". */
+export interface SizePassportEntry {
+  brand?: string;
+  slot: Slot;
+  size: SizeSpec;
+  fit?: Fit;
+}
+
+export interface Profile {
+  name: string;
+  handle: string;
+  avatarHue: number;
+  city?: string;
+  sizePassport: SizePassportEntry[];
+}
+
+export type WeatherCondition = 'clear' | 'cloudy' | 'fog' | 'rain' | 'snow' | 'storm';
+
+export interface WeatherSnapshot {
+  date: ISODate;
+  tempMax: number;
+  tempMin: number;
+  /** Probability of precipitation, 0–100. */
+  precipitation: number;
+  condition: WeatherCondition;
+}

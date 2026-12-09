@@ -1,0 +1,6 @@
+{
+  "CFBundleDisplayName": "Vaultrobe",
+  "NSCameraUsageDescription": "Vaultrobe usa la cámara para fotografiar tu ropa. La foto se procesa y se borra; solo guardamos los recortes de las prendas.",
+  "NSPhotoLibraryUsageDescription": "Vaultrobe lee las fotos que elijas para añadir tu ropa al armario.",
+  "NSLocationWhenInUseUsageDescription": "Vaultrobe usa tu ubicación aproximada para proponerte outfits según el tiempo de hoy."
+}

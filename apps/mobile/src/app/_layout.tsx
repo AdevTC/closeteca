@@ -1,0 +1,95 @@
+import '@/lib/i18n';
+
+import { BigShoulders_700Bold, BigShoulders_800ExtraBold, useFonts } from '@expo-google-fonts/big-shoulders';
+import { InstrumentSans_400Regular, InstrumentSans_500Medium, InstrumentSans_600SemiBold, InstrumentSans_700Bold } from '@expo-google-fonts/instrument-sans';
+import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from 'expo-router';
+import * as SplashScreen from 'expo-splash-screen';
+import { StatusBar } from 'expo-status-bar';
+import { useEffect, useState } from 'react';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
+
+import { ToastHost } from '@/components/ui/bits';
+import { i18n, resolveLocale } from '@/lib/i18n';
+import { useVault } from '@/lib/store';
+import { AppThemeProvider, useTheme } from '@/lib/theme';
+
+void SplashScreen.preventAutoHideAsync();
+
+function useHydrated() {
+  const [hydrated, setHydrated] = useState(() => useVault.persist.hasHydrated());
+  useEffect(() => useVault.persist.onFinishHydration(() => setHydrated(true)), []);
+  return hydrated;
+}
+
+function useLanguageSync() {
+  const pref = useVault((s) => s.settings.language);
+  useEffect(() => {
+    const next = resolveLocale(pref);
+    if (i18n.language !== next) void i18n.changeLanguage(next);
+  }, [pref]);
+}
+
+export default function RootLayout() {
+  const [fontsLoaded] = useFonts({
+    BigShoulders_700Bold,
+    BigShoulders_800ExtraBold,
+    InstrumentSans_400Regular,
+    InstrumentSans_500Medium,
+    InstrumentSans_600SemiBold,
+    InstrumentSans_700Bold,
+  });
+  const hydrated = useHydrated();
+  useLanguageSync();
+  const ready = fontsLoaded && hydrated;
+
+  useEffect(() => {
+    if (ready) void SplashScreen.hideAsync();
+  }, [ready]);
+
+  if (!ready) return null;
+  return (
+    <GestureHandlerRootView style={{ flex: 1 }}>
+      <AppThemeProvider>
+        <Navigation />
+      </AppThemeProvider>
+    </GestureHandlerRootView>
+  );
+}
+
+function Navigation() {
+  const theme = useTheme();
+  const base = theme.name === 'dark' ? DarkTheme : DefaultTheme;
+  const navTheme = {
+    ...base,
+    dark: theme.name === 'dark',
+    colors: {
+      ...base.colors,
+      primary: theme.colors.accent,
+      background: theme.colors.bg,
+      card: theme.colors.surface,
+      text: theme.colors.text,
+      border: theme.colors.line,
+      notification: theme.colors.accent,
+    },
+  };
+  const sheet = { presentation: 'formSheet' as const, sheetGrabberVisible: true, sheetCornerRadius: theme.radii.sheet, contentStyle: { backgroundColor: theme.colors.surface } };
+
+  return (
+    <ThemeProvider value={navTheme}>
+      <StatusBar style={theme.name === 'dark' ? 'light' : 'dark'} />
+      <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: theme.colors.bg } }}>
+        <Stack.Screen name="(tabs)" />
+        <Stack.Screen name="garment/[id]" />
+        <Stack.Screen name="laundry" />
+        <Stack.Screen name="profile" />
+        <Stack.Screen name="friend/[id]" />
+        <Stack.Screen name="camera" options={{ presentation: 'fullScreenModal', animation: 'fade' }} />
+        <Stack.Screen name="scan-review" options={{ presentation: 'fullScreenModal', animation: 'fade' }} />
+        <Stack.Screen name="filters" options={{ ...sheet, sheetAllowedDetents: [0.8, 1] }} />
+        <Stack.Screen name="listing/[id]" options={{ ...sheet, sheetAllowedDetents: [0.85] }} />
+        <Stack.Screen name="ask/[id]" options={{ ...sheet, sheetAllowedDetents: [0.55, 0.9] }} />
+      </Stack>
+      <ToastHost />
+    </ThemeProvider>
+  );
+}

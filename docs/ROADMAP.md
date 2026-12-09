@@ -1,0 +1,69 @@
+# Vaultrobe — Hoja de ruta
+
+Cada fase termina con algo que se puede usar y enseñar. Las casillas marcadas ya están en el repo.
+
+## Fase 0 — Cimientos ✅ (esta sesión)
+
+- [x] Investigación de competencia, nombre y posicionamiento (`docs/VISION.md`)
+- [x] Monorepo: `apps/mobile` (Expo SDK 58), `apps/web` (Next.js 16), `packages/core`, `supabase/`
+- [x] Sistema de diseño "Selvedge": tokens, tipografía, tema oscuro por defecto + claro + sistema
+- [x] i18n español / inglés con detección del idioma del dispositivo
+- [x] Dominio compartido en `@vaultrobe/core`: tipos, taxonomía de prendas, máquina de estados de
+      la colada, motor de outfits, tallas, estadísticas, ADN de estilo
+- [x] Esquema de base de datos con RLS y funciones IA (escaneo y outfits) en Supabase
+- [x] Landing de escritorio con QR y redirección a la tienda en móvil
+
+## Fase 1 — MVP personal (el armario funciona solo para ti)
+
+- [x] Armario con filtros (categoría, color, talla, precio, antigüedad, estado) y orden
+- [x] Ficha de prenda: estado, usos, coste por uso, compra, enlace, talla
+- [x] Colada: cesto → lavando → planchar → disponible, con usos antes de lavar por categoría
+- [x] "Hoy me he puesto…" y registro histórico de usos
+- [x] Generador de outfits local (sin red) con el tiempo de Open-Meteo
+- [x] Planificador semanal
+- [x] ADN de estilo y estadísticas
+- [x] Flujo de escaneo con revisión de prendas detectadas (modo demo sin claves)
+- [ ] Conectar autenticación (Apple, Google, email con enlace mágico) con Supabase Auth
+- [ ] Sincronización local ↔ Supabase (local-first, cola de cambios offline)
+- [x] Funciones `scan-garments` (Claude + SAM 3, recorte transparente, borra la foto) y `suggest-outfits`, con tipos verificados
+- [ ] Probar el escaneo real con claves (Supabase, Anthropic, fal) y ajustar el prompt con fotos de verdad
+- [ ] Eliminación de fondo en el dispositivo (Vision en iOS / ML Kit en Android) como vista previa instantánea
+- [ ] Detección de duplicados por similitud de imagen
+- [ ] Importar prenda desde un enlace de tienda
+- [ ] Notificaciones: "tienes 8 prendas en el cesto", "mañana llueve: aquí tu outfit"
+- [ ] Widgets de iOS/Android con el outfit del día
+
+## Fase 2 — Social
+
+- [x] Pantallas de feed, perfil de amigo y "¿de dónde es?" con datos de demostración
+- [ ] Seguir / dejar de seguir, perfiles públicos y privados, visibilidad por prenda
+- [ ] Hilo "¿de dónde es?" con respuesta en forma de enlace de compra (+ afiliación)
+- [ ] Publicar outfits del día, me gusta y comentarios
+- [ ] Moderación automática de imágenes
+- [ ] Páginas públicas en la web: `vaultrobe.app/u/<usuario>` con imagen OG
+
+## Fase 3 — Compraventa
+
+- [x] Pantalla de mercado, ofertas y "te queda bien" según tu pasaporte de tallas (demo)
+- [ ] Ofertas y contraofertas reales, chat, estado "reservada"
+- [ ] "¿Lo vendes?" para prendas sin usar en 6 meses
+- [ ] Pagos con Stripe Connect (fondos retenidos hasta la entrega), envíos, valoraciones
+- [ ] KYC de vendedores y reporting DAC7
+
+## Fase 4 — Negocio y lanzamiento
+
+- [ ] Suscripciones Pro con RevenueCat (paywall, prueba gratuita de 7 días)
+- [x] Límites del plan gratis aplicados en servidor (10 escaneos/mes, 3 looks IA/día)
+- [ ] Analítica de producto (PostHog) y errores (Sentry)
+- [ ] Builds con EAS, TestFlight y pruebas internas de Google Play
+- [ ] Ficha de tienda en ES/EN, capturas, vídeo
+- [ ] Política de privacidad, términos, exportación y borrado de cuenta (RGPD)
+
+## Fase 5 — Más allá
+
+- [ ] Prueba virtual de outfits sobre tu foto (Pro+)
+- [ ] Maleta de viaje: outfits para X días con el tiempo del destino
+- [ ] Closet Wrapped anual
+- [ ] Armarios familiares (plan familia)
+- [ ] Importación desde correos de confirmación de pedidos
+- [ ] Más idiomas (FR, IT, DE, PT)

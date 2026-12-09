@@ -1,0 +1,195 @@
+import { describe, expect, it } from 'vitest';
+import {
+  computeStyleDNA,
+  demoCloset,
+  demoWearLogs,
+  filterGarments,
+  fitVerdict,
+  forgotten,
+  generateOutfits,
+  indexWears,
+  InvalidTransitionError,
+  isWearable,
+  nearestFamily,
+  planWeek,
+  shoeToEu,
+  slotOf,
+  sortGarments,
+  syntheticForecast,
+  transition,
+  wearStreak,
+  en,
+  es,
+  type Garment,
+} from './index';
+
+const TODAY = '2026-12-09';
+const closet = demoCloset(TODAY);
+const byName = (name: string) => closet.find((g) => g.name === name)!;
+
+describe('demo closet', () => {
+  it('matches the founder example: 12 t-shirts, 4 polos, 2 shirts, 7 trousers', () => {
+    const count = (cats: string[]) => closet.filter((g) => cats.includes(g.category)).length;
+    expect(count(['tshirt'])).toBe(12);
+    expect(count(['polo'])).toBe(4);
+    expect(count(['shirt'])).toBe(2);
+    expect(count(['jeans', 'trousers', 'shorts'])).toBe(7);
+  });
+});
+
+describe('laundry', () => {
+  it('a t-shirt goes to the basket after one wear', () => {
+    const shirt = byName('Camiseta blanca básica');
+    const worn = transition(shirt, 'wear');
+    expect(worn.status).toBe('basket');
+    expect(worn.wearsSinceWash).toBe(1);
+  });
+
+  it('jeans survive several wears before the basket', () => {
+    let jeans = byName('Vaqueros rectos índigo');
+    for (let i = 0; i < 3; i++) jeans = transition(jeans, 'wear');
+    expect(jeans.status).toBe('worn');
+    expect(isWearable(jeans)).toBe(true);
+    jeans = transition(jeans, 'wear');
+    expect(jeans.status).toBe('basket');
+  });
+
+  it('shirts go through ironing after washing; t-shirts do not', () => {
+    const shirt = transition(transition(transition(byName('Camisa oxford azul'), 'toBasket'), 'startWash'), 'finishWash');
+    expect(shirt.status).toBe('ironing');
+    expect(transition(shirt, 'iron').status).toBe('available');
+    const tee = transition(transition(transition(byName('Camiseta negra pesada'), 'toBasket'), 'startWash'), 'finishWash');
+    expect(tee.status).toBe('available');
+    expect(tee.wearsSinceWash).toBe(0);
+  });
+
+  it('rejects impossible transitions', () => {
+    expect(() => transition(byName('Camiseta negra pesada'), 'finishWash')).toThrow(InvalidTransitionError);
+  });
+
+  it('never mutates the input', () => {
+    const g = byName('Camiseta marino');
+    transition(g, 'wear');
+    expect(g.status).toBe('available');
+  });
+});
+
+describe('outfits', () => {
+  const weather = { date: TODAY, tempMax: 12, tempMin: 4, precipitation: 10, condition: 'clear' as const };
+
+  it('only uses wearable garments and forms a complete look', () => {
+    const outfits = generateOutfits(closet, { date: TODAY, weather, seed: 3 }, 3);
+    expect(outfits.length).toBe(3);
+    const byId = new Map(closet.map((g) => [g.id, g]));
+    for (const o of outfits) {
+      const items = o.garmentIds.map((id) => byId.get(id)!);
+      expect(items.every(isWearable)).toBe(true);
+      const slots = items.map((g) => slotOf(g.category));
+      expect(slots.includes('shoes')).toBe(true);
+      expect(slots.includes('onepiece') || (slots.includes('top') && slots.includes('bottom'))).toBe(true);
+    }
+  });
+
+  it('adds outerwear when it is cold and avoids shorts', () => {
+    const outfits = generateOutfits(closet, { date: TODAY, weather, seed: 9 }, 3);
+    const byId = new Map(closet.map((g) => [g.id, g]));
+    const cats = outfits.flatMap((o) => o.garmentIds.map((id) => byId.get(id)!.category));
+    expect(cats).not.toContain('shorts');
+    expect(outfits.some((o) => o.garmentIds.some((id) => slotOf(byId.get(id)!.category) === 'outer'))).toBe(true);
+  });
+
+  it('is deterministic for a seed and changes with another seed', () => {
+    const a = generateOutfits(closet, { date: TODAY, weather, seed: 5 }, 3);
+    const b = generateOutfits(closet, { date: TODAY, weather, seed: 5 }, 3);
+    const c = generateOutfits(closet, { date: TODAY, weather, seed: 6 }, 3);
+    expect(a).toEqual(b);
+    expect(JSON.stringify(a)).not.toEqual(JSON.stringify(c));
+  });
+
+  it('respects a forced garment', () => {
+    const jacket = byName('Cazadora vaquera');
+    const outfits = generateOutfits(closet, { date: TODAY, weather, seed: 1, include: [jacket.id] }, 2);
+    expect(outfits.every((o) => o.garmentIds.includes(jacket.id))).toBe(true);
+  });
+
+  it('returns nothing when there are no clean bottoms', () => {
+    const dirty: Garment[] = closet.map((g) => (['jeans', 'trousers', 'shorts'].includes(g.category) ? { ...g, status: 'basket' } : g));
+    expect(generateOutfits(dirty, { date: TODAY, weather, seed: 1 })).toEqual([]);
+  });
+
+  it('plans a week without repeating a t-shirt before it is washed', () => {
+    const days = syntheticForecast(TODAY, 7).map((w) => ({ date: w.date, weather: w }));
+    const plan = planWeek(closet, days, { seed: 11 });
+    expect(plan).toHaveLength(7);
+    const byId = new Map(closet.map((g) => [g.id, g]));
+    const tees = plan.flatMap((d) => d.garmentIds).filter((id) => byId.get(id)!.category === 'tshirt');
+    expect(new Set(tees).size).toBe(tees.length);
+  });
+});
+
+describe('sizes', () => {
+  const passport = [
+    { slot: 'top' as const, size: { system: 'letter' as const, value: 'M' } },
+    { slot: 'top' as const, brand: 'Carhartt WIP', size: { system: 'letter' as const, value: 'L' } },
+    { slot: 'shoes' as const, size: { system: 'shoe_eu' as const, value: '43' } },
+  ];
+  it('matches letter sizes and prefers brand-specific entries', () => {
+    expect(fitVerdict(passport, 'tshirt', { system: 'letter', value: 'M' })).toBe('fits');
+    expect(fitVerdict(passport, 'tshirt', { system: 'letter', value: 'L' }, 'Carhartt WIP')).toBe('fits');
+    expect(fitVerdict(passport, 'tshirt', { system: 'letter', value: 'XS' })).toBe('no');
+  });
+  it('converts shoe systems', () => {
+    expect(shoeToEu({ system: 'shoe_uk', value: '9' })).toBe(42.5);
+    expect(fitVerdict(passport, 'sneakers', { system: 'shoe_eu', value: '43' })).toBe('fits');
+    expect(fitVerdict(passport, 'jeans', { system: 'waist', value: '32' })).toBe('unknown');
+  });
+});
+
+describe('colors', () => {
+  it('maps raw hex to the nearest family', () => {
+    expect(nearestFamily('#FFFFFF')).toBe('white');
+    expect(nearestFamily('#101010')).toBe('black');
+    expect(nearestFamily('#C0302F')).toBe('red');
+  });
+});
+
+describe('stats, filters and style', () => {
+  const logs = demoWearLogs(closet, TODAY);
+  const index = indexWears(logs);
+
+  it('finds forgotten garments', () => {
+    const names = forgotten(closet, index, TODAY, 45).map((g) => g.name);
+    expect(names).toContain('Polo granate');
+    expect(names).not.toContain('Camiseta blanca básica');
+  });
+
+  it('computes a streak', () => {
+    expect(wearStreak([{ id: '1', date: '2026-12-08', garmentIds: [] }, { id: '2', date: '2026-12-07', garmentIds: [] }], TODAY)).toBe(2);
+  });
+
+  it('filters by price, color and accent-insensitive search', () => {
+    expect(filterGarments(closet, { query: 'camisa' }).length).toBeGreaterThan(0);
+    expect(filterGarments(closet, { query: 'algodon' }).every((g) => g.material?.toLowerCase().includes('algodón'))).toBe(true);
+    expect(filterGarments(closet, { priceMin: 100 }).every((g) => (g.purchase?.price ?? 0) >= 100)).toBe(true);
+    expect(filterGarments(closet, { colors: ['denim'] }).every((g) => g.colors.some((c) => c.family === 'denim'))).toBe(true);
+  });
+
+  it('sorts by price', () => {
+    const sorted = sortGarments(closet, 'priceDesc');
+    expect(sorted[0]!.purchase!.price).toBeGreaterThanOrEqual(sorted[1]!.purchase!.price!);
+  });
+
+  it('derives a style DNA', () => {
+    const dna = computeStyleDNA(closet);
+    expect(Object.values(dna.scores).reduce((a, b) => a + b, 0)).toBeCloseTo(1);
+    expect(['minimal', 'classic', 'smart_casual', 'streetwear']).toContain(dna.primary);
+  });
+});
+
+describe('i18n', () => {
+  it('has the same keys in Spanish and English', () => {
+    const keys = (o: object, prefix = ''): string[] =>
+      Object.entries(o).flatMap(([k, v]) => (typeof v === 'string' ? [`${prefix}${k}`] : keys(v as object, `${prefix}${k}.`)));
+    expect(keys(en).sort()).toEqual(keys(es).sort());
+  });
+});

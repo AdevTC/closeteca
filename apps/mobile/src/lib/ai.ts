@@ -1,0 +1,161 @@
+import {
+  createId,
+  demoScanResult,
+  generateOutfits,
+  nearestFamily,
+  category as categoryDef,
+  type CategoryId,
+  type Garment,
+  type Locale,
+  type Occasion,
+  type Pattern,
+  type ScoredOutfit,
+  type Season,
+  type StyleArchetype,
+  type WeatherSnapshot,
+} from '@vaultrobe/core';
+import { ImageManipulator, SaveFormat } from 'expo-image-manipulator';
+
+import { localToday } from './format';
+import { supabase } from './supabase';
+
+export interface ScanResult {
+  garments: Garment[];
+  demo: boolean;
+}
+
+/** Shape returned by the `scan-garments` Edge Function (see supabase/functions). */
+interface DetectedGarment {
+  name: string;
+  category: CategoryId;
+  colors: string[];
+  pattern: Pattern;
+  material: string | null;
+  seasons: Season[];
+  formality: number;
+  styles: StyleArchetype[];
+  brand: string | null;
+  cutoutUrl: string | null;
+}
+
+const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+/** Long edge we send for analysis: under Claude's 2576 px limit, so box coordinates match the file. */
+const SCAN_LONG_EDGE = 2048;
+
+/** Downscale before upload: faster, cheaper, and the detected boxes stay in this image's pixels. */
+async function prepare(uri: string): Promise<{ uri: string; width: number; height: number }> {
+  const probe = await ImageManipulator.manipulate(uri).renderAsync();
+  const landscape = probe.width >= probe.height;
+  const ctx = ImageManipulator.manipulate(uri);
+  if (Math.max(probe.width, probe.height) > SCAN_LONG_EDGE) ctx.resize(landscape ? { width: SCAN_LONG_EDGE } : { height: SCAN_LONG_EDGE });
+  const image = await ctx.renderAsync();
+  const saved = await image.saveAsync({ compress: 0.85, format: SaveFormat.JPEG });
+  return { uri: saved.uri, width: saved.width, height: saved.height };
+}
+
+function fromDetected(d: DetectedGarment): Garment {
+  const def = categoryDef(d.category);
+  const now = new Date().toISOString();
+  return {
+    id: createId('g'),
+    name: d.name,
+    category: d.category,
+    brand: d.brand ?? undefined,
+    colors: d.colors.slice(0, 2).map((hex) => ({ hex, family: d.pattern === 'denim' ? 'denim' : nearestFamily(hex) })),
+    pattern: d.pattern,
+    material: d.material ?? undefined,
+    seasons: d.seasons.length ? d.seasons : def.defaultSeasons,
+    formality: Math.min(5, Math.max(1, Math.round(d.formality))) as Garment['formality'],
+    styles: d.styles,
+    imageUri: d.cutoutUrl ?? undefined,
+    status: 'available',
+    wearsSinceWash: 0,
+    visibility: 'private',
+    createdAt: now,
+    updatedAt: now,
+  };
+}
+
+/**
+ * Photo → garments. With a backend: upload to the private `scans` bucket and run the
+ * SAM 3 + Claude pipeline. Without one: a convincing simulation so the flow can be tried.
+ */
+export async function scanPhoto(uri: string, seed: number, locale: Locale): Promise<ScanResult> {
+  if (!supabase) {
+    await wait(3200);
+    return { garments: demoScanResult(seed, localToday()), demo: true };
+  }
+  const prepared = await prepare(uri);
+  const body = await (await fetch(prepared.uri)).arrayBuffer();
+  const { data: auth } = await supabase.auth.getUser();
+  const owner = auth.user?.id ?? 'anonymous';
+  const path = `${owner}/${createId('scan')}.jpg`;
+  const upload = await supabase.storage.from('scans').upload(path, body, { contentType: 'image/jpeg' });
+  if (upload.error) throw upload.error;
+  const { data, error } = await supabase.functions.invoke<{ garments: DetectedGarment[] }>('scan-garments', {
+    body: { path, width: prepared.width, height: prepared.height, locale },
+  });
+  if (error) throw error;
+  return { garments: (data?.garments ?? []).map(fromDetected), demo: false };
+}
+
+const OCCASION_HINTS: Array<[RegExp, Occasion]> = [
+  [/boda|wedding|gala|ceremon|traje|suit/i, 'formal'],
+  [/oficina|trabajo|reuni|office|work|meeting|entrevista|interview/i, 'work'],
+  [/cita|date|cena|dinner/i, 'date'],
+  [/fiesta|party|concierto|concert|club/i, 'party'],
+  [/gym|gimnasio|correr|run|deporte|sport|pádel|padel/i, 'sport'],
+  [/viaje|travel|aeropuerto|airport|vuelo|flight/i, 'travel'],
+];
+
+export function guessOccasion(text: string): Occasion {
+  return OCCASION_HINTS.find(([re]) => re.test(text))?.[1] ?? 'everyday';
+}
+
+/** "24 °C", "a 30 grados" → 24 / 30. */
+export function guessTemperature(text: string): number | undefined {
+  const m = text.match(/(-?\d{1,2})\s*(?:°|º|grados|degrees|c\b)/i);
+  return m ? Number(m[1]) : undefined;
+}
+
+export interface StylistAnswer {
+  outfit: ScoredOutfit | undefined;
+  occasion: Occasion;
+  note?: string;
+  demo: boolean;
+}
+
+/** Free-text request → one look from the user's own clothes. */
+export async function askStylist(prompt: string, garments: Garment[], weather: WeatherSnapshot | undefined, seed: number, locale: Locale): Promise<StylistAnswer> {
+  const occasion = guessOccasion(prompt);
+  const temp = guessTemperature(prompt);
+  const context = temp !== undefined ? { date: localToday(), tempMax: temp + 3, tempMin: temp - 5, precipitation: 0, condition: 'clear' as const } : weather;
+
+  if (supabase) {
+    const { data, error } = await supabase.functions.invoke<{ garmentIds: string[]; note: string }>('suggest-outfits', {
+      body: { prompt, occasion, weather: context, garments: garments.map(compactGarment), locale },
+    });
+    if (!error && data?.garmentIds?.length) {
+      return { outfit: { garmentIds: data.garmentIds, score: 1, reasons: [] }, occasion, note: data.note, demo: false };
+    }
+  }
+  await wait(900);
+  const [outfit] = generateOutfits(garments, { date: localToday(), weather: context, occasion, seed }, 1);
+  return { outfit, occasion, demo: true };
+}
+
+/** What the stylist needs to know about each garment, nothing more (privacy + tokens). */
+export function compactGarment(g: Garment) {
+  return {
+    id: g.id,
+    name: g.name,
+    category: g.category,
+    colors: g.colors.map((c) => c.family),
+    pattern: g.pattern,
+    formality: g.formality,
+    styles: g.styles,
+    status: g.status,
+    seasons: g.seasons,
+  };
+}
