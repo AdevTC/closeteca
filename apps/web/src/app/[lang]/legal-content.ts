@@ -34,10 +34,11 @@ function es(d: LegalDetails): Docs {
                 'Tu cuenta: el correo con el que entras y, si usas Apple o Google, el identificador que te dan (con Apple puede ser un correo anónimo). Tu nombre visible, tu nombre de usuario, tu ciudad si la pones, tu idioma y tus ajustes de privacidad y de notificaciones.',
                 'Tu armario: las prendas (nombre, categoría, colores, marca, talla, precio, fecha, tienda y enlace de compra, notas y estado de la colada), el recorte de cada prenda, lo que te pones cada día, tus conjuntos, tu plan semanal y tu pasaporte de tallas.',
                 'Las fotos que escaneas: se suben a un almacenamiento privado, se analizan y se borran en cuanto termina el análisis, salga bien o mal. Solo guardamos el recorte de cada prenda, sin el fondo.',
+                'Las prendas que importas desde el enlace de una tienda: nuestro servidor abre la página (la tienda ve esa visita, no la de tu móvil) y lee el nombre, la marca, el precio y la foto de la prenda. La foto se trata igual que las que escaneas. Guardamos la prenda como cualquier otra, con su recorte, la tienda y el enlace; la página, no.',
                 'Tu actividad social: a quién sigues y quién te sigue, a quién bloqueas, tus me gusta, comentarios, preguntas y respuestas de "¿de dónde es?" y las denuncias que haces.',
                 'Notificaciones: si las activas, el identificador de tu dispositivo para enviártelas.',
                 'Ubicación: solo si das permiso y solo para la previsión del tiempo. Al servicio meteorológico le llega tu posición redondeada a unos 10 km. No la guardamos.',
-                'Uso: cuántos escaneos y sugerencias con IA usas, para aplicar los límites de tu plan.',
+                'Uso: cuántos escaneos, importaciones desde tiendas y sugerencias con IA usas, para aplicar los límites de tu plan.',
               ],
             },
             'No hay publicidad, no vendemos datos y, por ahora, no usamos herramientas de analítica. Si eso cambia, lo verás aquí antes.',
@@ -63,7 +64,7 @@ function es(d: LegalDetails): Docs {
             {
               list: [
                 'Supabase: base de datos, cuentas y almacenamiento, en servidores de la Unión Europea (Fráncfort).',
-                'Anthropic (Claude): analiza las fotos que escaneas y tus prendas para sugerirte conjuntos. Estados Unidos. Según sus condiciones comerciales, no entrena sus modelos con estos datos.',
+                'Anthropic (Claude): analiza las fotos que escaneas, las páginas de tienda que importas y tus prendas para sugerirte conjuntos. Estados Unidos. Según sus condiciones comerciales, no entrena sus modelos con estos datos.',
                 'fal.ai: separa cada prenda del fondo de la foto. Estados Unidos.',
                 'Expo: hace llegar las notificaciones a tu móvil a través de Apple y Google. Estados Unidos.',
                 'Vercel: aloja esta web.',
@@ -87,7 +88,7 @@ function es(d: LegalDetails): Docs {
             {
               list: [
                 'Mientras tengas la cuenta. Si la eliminas, se borran para siempre tu perfil, tu armario, tus recortes, tu historial y tu actividad social.',
-                'Las fotos que escaneas no se guardan nunca.',
+                'Las fotos que escaneas y las páginas de tienda que importas no se guardan nunca.',
                 'Una denuncia guarda una copia del contenido denunciado para poder revisarla. Esa copia y el registro de decisiones de moderación se conservan aunque se borre la cuenta, desvinculados del perfil, para atender reclamaciones y cumplir la ley.',
                 'Las copias de seguridad del proveedor se renuevan en unos días.',
               ],
@@ -101,6 +102,7 @@ function es(d: LegalDetails): Docs {
             {
               list: [
                 'Casi todo lo puedes hacer desde la app: editar tus datos, cambiar tu privacidad y eliminar tu cuenta (perfil → Cuenta → Eliminar cuenta).',
+                'Para llevártelos: perfil → Cuenta → Descargar mis datos. Es un archivo JSON con tu armario, tu historial y tu actividad, con enlaces a tus fotos que caducan a los 7 días.',
                 `Para lo demás, escríbenos a ${d.email}. Te respondemos en un mes como máximo.`,
                 'Si crees que no lo hemos hecho bien, puedes reclamar ante la Agencia Española de Protección de Datos (aepd.es).',
               ],
@@ -228,10 +230,11 @@ function en(d: LegalDetails): Docs {
                 'Your account: the email you sign in with and, if you use Apple or Google, the identifier they give us (Apple may give an anonymous email). Your display name, your username, your city if you add it, your language and your privacy and notification settings.',
                 'Your closet: your garments (name, category, colours, brand, size, price, purchase date, shop and link, notes and laundry status), the cut-out of each garment, what you wear each day, your outfits, your weekly plan and your size passport.',
                 'The photos you scan: they are uploaded to private storage, analysed and deleted as soon as the analysis ends, whether it works or not. We only keep the cut-out of each garment, without the background.',
+                'The garments you import from a shop link: our server opens the page (the shop sees that visit, not one from your phone) and reads the garment’s name, brand, price and photo. The photo is handled like the ones you scan. We keep the garment like any other, with its cut-out, the shop and the link; not the page.',
                 'Your social activity: who you follow and who follows you, who you block, your likes, comments, "where is it from?" questions and answers, and the reports you make.',
                 'Notifications: if you turn them on, your device identifier to send them.',
                 'Location: only if you allow it, and only for the weather forecast. The weather service receives your position rounded to about 10 km. We don’t store it.',
-                'Usage: how many scans and AI suggestions you use, to apply your plan’s limits.',
+                'Usage: how many scans, shop imports and AI suggestions you use, to apply your plan’s limits.',
               ],
             },
             'There is no advertising, we don’t sell data and, for now, we don’t use analytics tools. If that changes, you’ll see it here first.',
@@ -257,7 +260,7 @@ function en(d: LegalDetails): Docs {
             {
               list: [
                 'Supabase: database, accounts and storage, on servers in the European Union (Frankfurt).',
-                'Anthropic (Claude): analyses the photos you scan and your garments to suggest outfits. United States. Under its commercial terms, it doesn’t train its models on this data.',
+                'Anthropic (Claude): analyses the photos you scan, the shop pages you import and your garments to suggest outfits. United States. Under its commercial terms, it doesn’t train its models on this data.',
                 'fal.ai: separates each garment from the photo’s background. United States.',
                 'Expo: delivers notifications to your phone through Apple and Google. United States.',
                 'Vercel: hosts this website.',
@@ -281,7 +284,7 @@ function en(d: LegalDetails): Docs {
             {
               list: [
                 'As long as you have an account. If you delete it, your profile, closet, cut-outs, history and social activity are deleted for good.',
-                'The photos you scan are never stored.',
+                'The photos you scan and the shop pages you import are never stored.',
                 'A report keeps a copy of the reported content so it can be reviewed. That copy and the log of moderation decisions are kept after an account is deleted, unlinked from the profile, to handle claims and comply with the law.',
                 'The provider’s backups roll over within a few days.',
               ],
@@ -295,6 +298,7 @@ function en(d: LegalDetails): Docs {
             {
               list: [
                 'You can do most of it in the app: edit your details, change your privacy and delete your account (profile → Account → Delete account).',
+                'To take it with you: profile → Account → Download my data. It’s a JSON file with your closet, your history and your activity, with links to your pictures that expire after 7 days.',
                 `For anything else, write to ${d.email}. We answer within a month at most.`,
                 'If you think we got it wrong, you can complain to the Spanish Data Protection Agency (aepd.es) or the authority where you live.',
               ],
