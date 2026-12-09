@@ -11,5 +11,8 @@ export * from './filters';
 export * from './weather';
 export * from './theme';
 export * from './demo';
+export * from './ids';
+export * from './handles';
+export * from './sync';
 export { es, type Messages } from './i18n/es';
 export { en } from './i18n/en';

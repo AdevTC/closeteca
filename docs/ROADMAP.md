@@ -23,8 +23,11 @@ Cada fase termina con algo que se puede usar y enseñar. Las casillas marcadas y
 - [x] Planificador semanal
 - [x] ADN de estilo y estadísticas
 - [x] Flujo de escaneo con revisión de prendas detectadas (modo demo sin claves)
-- [ ] Conectar autenticación (Apple, Google, email con enlace mágico) con Supabase Auth
-- [ ] Sincronización local ↔ Supabase (local-first, cola de cambios offline)
+- [x] Autenticación con Supabase Auth: email con código de 6 cifras, Apple nativo en iOS y Google
+      por navegador (PKCE), elección de @usuario, modo invitado con el armario de ejemplo
+- [ ] Activar Apple y Google (necesitan cuenta de Apple Developer y cliente OAuth de Google)
+- [x] Sincronización local ↔ Supabase (local-first, cola de cambios offline, lápidas, URLs firmadas)
+- [ ] Sincronización en vivo entre dispositivos abiertos (Supabase Realtime) en lugar de sondeo
 - [x] Funciones `scan-garments` (Claude + SAM 3, recorte transparente, borra la foto) y `suggest-outfits`, con tipos verificados
 - [ ] Probar el escaneo real con claves (Supabase, Anthropic, fal) y ajustar el prompt con fotos de verdad
 - [ ] Eliminación de fondo en el dispositivo (Vision en iOS / ML Kit en Android) como vista previa instantánea
@@ -57,7 +60,8 @@ Cada fase termina con algo que se puede usar y enseñar. Las casillas marcadas y
 - [ ] Analítica de producto (PostHog) y errores (Sentry)
 - [ ] Builds con EAS, TestFlight y pruebas internas de Google Play
 - [ ] Ficha de tienda en ES/EN, capturas, vídeo
-- [ ] Política de privacidad, términos, exportación y borrado de cuenta (RGPD)
+- [x] Borrado de cuenta desde la app (fotos y datos), como piden App Store y Google Play
+- [ ] Política de privacidad, términos y exportación de datos (RGPD)
 
 ## Fase 5 — Más allá
 

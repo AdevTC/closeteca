@@ -17,6 +17,8 @@ import { haptic, toast } from '@/lib/feedback';
 import { useI18n } from '@/lib/i18n';
 import { useVault } from '@/lib/store';
 import { useTheme } from '@/lib/theme';
+import { timeSeed } from '@/lib/format';
+import { goBack } from '@/lib/nav';
 
 type Phase = 'analyzing' | 'review' | 'error';
 const STEPS = ['scan.analyzing', 'scan.reading', 'scan.finishing'] as const;
@@ -57,10 +59,8 @@ export default function ScanReviewScreen() {
   useEffect(() => {
     if (!uri) return;
     let alive = true;
-    setPhase('analyzing');
-    setStep(0);
     const timer = setInterval(() => setStep((s) => Math.min(s + 1, STEPS.length - 1)), 1100);
-    scanPhoto(uri, Date.now() % 1000, locale)
+    scanPhoto(uri, timeSeed(1000), locale)
       .then((r) => {
         if (!alive) return;
         setItems(r.garments);
@@ -98,7 +98,7 @@ export default function ScanReviewScreen() {
     <View style={{ flex: 1, backgroundColor: colors.bg }}>
       <ScrollView contentContainerStyle={{ paddingHorizontal: 20, paddingTop: insets.top + 8, paddingBottom: insets.bottom + 120, gap: 20 }}>
         <View style={styles.header}>
-          <IconButton icon="close" label={t('scan.discard')} onPress={() => router.back()} />
+          <IconButton icon="close" label={t('scan.discard')} onPress={() => goBack('/scan')} />
         </View>
 
         {phase === 'analyzing' && uri ? (
@@ -111,7 +111,11 @@ export default function ScanReviewScreen() {
         ) : null}
 
         {phase === 'error' ? (
-          <EmptyState icon="scan" message={t('scan.error')} action={t('common.retry')} onAction={() => setAttempt((a) => a + 1)} />
+          <EmptyState icon="scan" message={t('scan.error')} action={t('common.retry')} onAction={() => {
+            setPhase('analyzing');
+            setStep(0);
+            setAttempt((a) => a + 1);
+          }} />
         ) : null}
 
         {phase === 'review' ? (

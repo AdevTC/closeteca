@@ -1,4 +1,4 @@
-import { router, useLocalSearchParams } from 'expo-router';
+import { useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 
@@ -12,6 +12,7 @@ import { useI18n } from '@/lib/i18n';
 import { findFriendGarment } from '@/lib/social';
 import { useVault } from '@/lib/store';
 import { useTheme } from '@/lib/theme';
+import { goBack } from '@/lib/nav';
 
 /** "Where's it from?" — the question that turns a friend's closet into a shopping list. */
 export default function AskSheet() {
@@ -52,7 +53,7 @@ export default function AskSheet() {
               askWhere(garment.id);
               haptic.success();
               toast(t('social.askSent'));
-              router.back();
+              goBack();
             }}
           />
         </>

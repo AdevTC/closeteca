@@ -1,0 +1,184 @@
+import { HANDLE_MAX, isPlaceholderHandle, isValidHandle, normalizeHandle, suggestHandle } from '@vaultrobe/core';
+import { useEffect, useState } from 'react';
+import { ActivityIndicator, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
+import { Avatar, Field } from '@/components/ui/bits';
+import { Button } from '@/components/ui/button';
+import { Icon } from '@/components/ui/icon';
+import { Txt } from '@/components/ui/text';
+import { useAuth } from '@/lib/auth';
+import { haptic } from '@/lib/feedback';
+import { useI18n } from '@/lib/i18n';
+import { useVault } from '@/lib/store';
+import { supabase } from '@/lib/supabase';
+import { syncNow, useSyncStatus } from '@/lib/sync';
+import { useTheme } from '@/lib/theme';
+
+type HandleState = 'idle' | 'checking' | 'free' | 'taken' | 'invalid';
+
+/** First sign-in: pick the name and @username friends will see. */
+export default function OnboardingScreen() {
+  const { t } = useI18n();
+  const { colors } = useTheme();
+  const loaded = useVault((s) => s.profile.handle !== '');
+  const sync = useSyncStatus((s) => s.status);
+
+  // The profile arrives with the first pull; until then there's nothing to prefill from.
+  if (!loaded) {
+    return (
+      <View style={[styles.center, { backgroundColor: colors.bg }]}>
+        {sync === 'offline' || sync === 'error' ? (
+          <>
+            <Icon name="cloudOff" size={28} color={colors.textMuted} />
+            <Txt color="textMuted" align="center">
+              {t('account.offline')}
+            </Txt>
+            <Button label={t('common.retry')} variant="secondary" size="sm" onPress={() => void syncNow()} />
+          </>
+        ) : (
+          <ActivityIndicator color={colors.accent} />
+        )}
+      </View>
+    );
+  }
+  return <OnboardingForm />;
+}
+
+function OnboardingForm() {
+  const { t } = useI18n();
+  const { colors } = useTheme();
+  const insets = useSafeAreaInsets();
+  const profile = useVault((s) => s.profile);
+  const account = useVault((s) => s.account);
+  const authName = useAuth((s) => s.name);
+
+  // Prefilled with the name Apple/Google gave us, and a handle made from it or from the email.
+  const [name, setName] = useState(() => profile.name || authName || '');
+  const [handle, setHandle] = useState(() => suggestHandle(profile.name || authName || '', account?.email));
+  const [edited, setEdited] = useState(false);
+  const [checked, setChecked] = useState<{ handle: string; free: boolean } | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  const state: HandleState = !handle
+    ? 'idle'
+    : !isValidHandle(handle)
+      ? 'invalid'
+      : checked?.handle === handle
+        ? checked.free
+          ? 'free'
+          : 'taken'
+        : 'checking';
+
+  // Live availability, debounced; only the async answer touches state.
+  useEffect(() => {
+    if (!supabase || !isValidHandle(handle)) return;
+    const client = supabase;
+    let stale = false;
+    const timer = setTimeout(async () => {
+      const { data, error } = await client.rpc('handle_available', { candidate: handle });
+      if (!stale && !error) setChecked({ handle, free: data === true });
+    }, 350);
+    return () => {
+      stale = true;
+      clearTimeout(timer);
+    };
+  }, [handle]);
+
+  const finish = async () => {
+    if (!supabase || !account || state !== 'free') return;
+    setBusy(true);
+    const trimmed = name.trim();
+    const { error } = await supabase.from('profiles').update({ name: trimmed, handle }).eq('id', account.userId);
+    if (error) {
+      setBusy(false);
+      haptic.warning();
+      if (error.code === '23505') setChecked({ handle, free: false });
+      return;
+    }
+    haptic.success();
+    // A real handle lifts the onboarding guard.
+    useVault.setState((s) => ({ profile: { ...s.profile, name: trimmed, handle } }));
+  };
+
+  const hint =
+    state === 'invalid' ? t('auth.handleInvalid') : state === 'taken' ? t('auth.handleTaken') : state === 'free' ? t('auth.handleFree') : t('auth.handleHint');
+  const hintColor = state === 'invalid' || state === 'taken' ? 'danger' : state === 'free' ? 'success' : 'textMuted';
+
+  return (
+    <KeyboardAvoidingView style={{ flex: 1, backgroundColor: colors.bg }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+      <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={[styles.content, { paddingTop: insets.top + 32, paddingBottom: insets.bottom + 32 }]}>
+        <Avatar name={name || handle || '?'} hue={profile.avatarHue} size={72} />
+        <View style={{ gap: 10 }}>
+          <Txt variant="title" accessibilityRole="header">
+            {t('auth.onboardingTitle')}
+          </Txt>
+          <Txt color="textMuted">{t('auth.onboardingBody')}</Txt>
+        </View>
+
+        <View style={{ gap: 8 }}>
+          <Txt variant="label" color="textMuted">
+            {t('auth.nameLabel')}
+          </Txt>
+          <Field
+            value={name}
+            onChangeText={(v) => {
+              setName(v);
+              if (!edited) setHandle(suggestHandle(v, account?.email));
+            }}
+            placeholder={t('auth.namePlaceholder')}
+            accessibilityLabel={t('auth.nameLabel')}
+            autoComplete="name"
+            textContentType="name"
+            maxLength={60}
+          />
+        </View>
+
+        <View style={{ gap: 8 }}>
+          <Txt variant="label" color="textMuted">
+            {t('auth.handleLabel')}
+          </Txt>
+          <View style={styles.handleRow}>
+            <Txt variant="subheading" color="textMuted" style={styles.at}>
+              @
+            </Txt>
+            <View style={{ flex: 1 }}>
+              <Field
+                value={handle}
+                onChangeText={(v) => {
+                  setEdited(true);
+                  setHandle(normalizeHandle(v.replace(/\s/g, '_')).slice(0, HANDLE_MAX));
+                }}
+                accessibilityLabel={t('auth.handleLabel')}
+                autoCapitalize="none"
+                autoCorrect={false}
+                autoComplete="username"
+                textContentType="username"
+                maxLength={HANDLE_MAX}
+              />
+            </View>
+            {state === 'checking' ? <ActivityIndicator color={colors.textMuted} /> : null}
+          </View>
+          <Txt variant="caption" color={hintColor} accessibilityLiveRegion="polite">
+            {hint}
+          </Txt>
+        </View>
+
+        <Button
+          label={t('auth.finish')}
+          size="lg"
+          loading={busy}
+          disabled={state !== 'free' || name.trim().length === 0 || isPlaceholderHandle(handle)}
+          onPress={() => void finish()}
+        />
+      </ScrollView>
+    </KeyboardAvoidingView>
+  );
+}
+
+const styles = StyleSheet.create({
+  center: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 14, padding: 32 },
+  content: { paddingHorizontal: 20, gap: 24, maxWidth: 560, width: '100%', alignSelf: 'center' },
+  handleRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  at: { width: 16 },
+});

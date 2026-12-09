@@ -18,6 +18,7 @@ import { formatDate, formatMoney, localToday } from '@/lib/format';
 import { useI18n } from '@/lib/i18n';
 import { useGarment, useVault } from '@/lib/store';
 import { useTheme } from '@/lib/theme';
+import { goBack } from '@/lib/nav';
 
 export default function GarmentScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -172,7 +173,7 @@ export default function GarmentScreen() {
           onPress={() =>
             confirmDestructive(t('garment.deleteTitle'), t('garment.deleteBody'), t('common.delete'), t('common.cancel'), () => {
               removeGarment(garment.id);
-              router.back();
+              goBack('/closet');
             })
           }
         />

@@ -16,13 +16,13 @@ import { haptic, toast } from '@/lib/feedback';
 import { localToday, longToday } from '@/lib/format';
 import { useI18n } from '@/lib/i18n';
 import { STATUS_ICONS } from '@/lib/icons';
-import { useVault } from '@/lib/store';
-import { isDemoMode } from '@/lib/supabase';
+import { useSampleMode, useVault } from '@/lib/store';
 import { useTheme } from '@/lib/theme';
 import { useForecast } from '@/lib/use-forecast';
 
 export default function TodayScreen() {
   const { t, locale } = useI18n();
+  const sample = useSampleMode();
   const { colors, status: tones } = useTheme();
   const { width } = useWindowDimensions();
   const garments = useVault((s) => s.garments);
@@ -68,7 +68,7 @@ export default function TodayScreen() {
         </Pressable>
       </View>
 
-      {isDemoMode ? (
+      {sample ? (
         <View style={{ marginTop: -12 }}>
           <Chip label={t('common.demoBadge')} icon="bolt" tone={colors.brass} />
         </View>
@@ -104,31 +104,35 @@ export default function TodayScreen() {
             <Button label={t('today.another')} icon="shuffle" variant="secondary" size="lg" onPress={shuffle} />
           </View>
         </Section>
+      ) : garments.length === 0 ? (
+        <EmptyState icon="scan" message={t('today.emptyCloset')} action={t('closet.emptyAction')} onAction={() => router.push('/scan')} />
       ) : (
         <EmptyState icon="outfits" message={t('today.noOutfit')} action={t('today.noOutfitAction')} onAction={() => router.push('/laundry')} />
       )}
 
-      <Card onPress={() => router.push('/laundry')}>
-        <View style={styles.cardHead}>
-          <Txt variant="heading" style={{ flex: 1 }}>
-            {t('today.laundryTitle')}
-          </Txt>
-          <Icon name="chevron" size={18} color={colors.textMuted} />
-        </View>
-        {laundry.basket + laundry.washing + laundry.ironing === 0 ? (
-          <Txt color="textMuted">{t('today.laundryClean')}</Txt>
-        ) : (
-          <View style={styles.laundryRow}>
-            {(['basket', 'washing', 'ironing'] as const).map((s) => (
-              <View key={s} style={styles.laundryCell}>
-                <Icon name={STATUS_ICONS[s]} size={22} color={tones[s]} />
-                <Txt variant="number">{laundry[s]}</Txt>
-                <Txt variant="caption">{t(`status.${s}`)}</Txt>
-              </View>
-            ))}
+      {garments.length === 0 ? null : (
+        <Card onPress={() => router.push('/laundry')}>
+          <View style={styles.cardHead}>
+            <Txt variant="heading" style={{ flex: 1 }}>
+              {t('today.laundryTitle')}
+            </Txt>
+            <Icon name="chevron" size={18} color={colors.textMuted} />
           </View>
-        )}
-      </Card>
+          {laundry.basket + laundry.washing + laundry.ironing === 0 ? (
+            <Txt color="textMuted">{t('today.laundryClean')}</Txt>
+          ) : (
+            <View style={styles.laundryRow}>
+              {(['basket', 'washing', 'ironing'] as const).map((s) => (
+                <View key={s} style={styles.laundryCell}>
+                  <Icon name={STATUS_ICONS[s]} size={22} color={tones[s]} />
+                  <Txt variant="number">{laundry[s]}</Txt>
+                  <Txt variant="caption">{t(`status.${s}`)}</Txt>
+                </View>
+              ))}
+            </View>
+          )}
+        </Card>
+      )}
 
       {stale.length > 0 ? (
         <Section title={t('today.forgottenTitle')}>

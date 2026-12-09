@@ -162,8 +162,8 @@ export function demoWearLogs(garments: Garment[], today: ISODate): WearLog[] {
 }
 
 export const DEMO_PROFILE: Profile = {
-  name: 'Adrián',
-  handle: 'adrian',
+  name: 'Alex',
+  handle: 'alex',
   avatarHue: 352,
   city: 'Madrid',
   sizePassport: [

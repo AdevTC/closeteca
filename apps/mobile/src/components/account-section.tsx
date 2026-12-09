@@ -1,0 +1,102 @@
+import { normalizeOutbox, pendingCount } from '@vaultrobe/core';
+import { router } from 'expo-router';
+import { useState } from 'react';
+import { StyleSheet, View } from 'react-native';
+
+import { deleteAccount, pendingChanges, signOut } from '@/lib/auth';
+import { confirmDestructive, toast } from '@/lib/feedback';
+import { useI18n } from '@/lib/i18n';
+import { useVault } from '@/lib/store';
+import { isDemoMode } from '@/lib/supabase';
+import { syncNow, useSyncStatus } from '@/lib/sync';
+import { useTheme } from '@/lib/theme';
+
+import { Card } from './ui/bits';
+import { Button } from './ui/button';
+import { Icon } from './ui/icon';
+import { Section } from './ui/screen';
+import { Txt } from './ui/text';
+
+/** Sign-in state, sync health and the account's way out (sign out, delete). */
+export function AccountSection() {
+  const { t, locale } = useI18n();
+  const { colors } = useTheme();
+  const account = useVault((s) => s.account);
+  const guest = useVault((s) => s.guest);
+  const pending = useVault((s) => pendingCount(normalizeOutbox(s.outbox)));
+  const lastSyncedAt = useVault((s) => s.lastSyncedAt);
+  const status = useSyncStatus((s) => s.status);
+  const [busy, setBusy] = useState<'out' | 'delete' | null>(null);
+
+  if (isDemoMode) {
+    return (
+      <Card>
+        <Txt variant="subheading">{t('account.demoTitle')}</Txt>
+        <Txt color="textMuted">{t('account.demoBody')}</Txt>
+      </Card>
+    );
+  }
+
+  if (!account) {
+    return (
+      <Card tone="accent">
+        <Txt variant="subheading">{t(guest ? 'account.guestTitle' : 'account.title')}</Txt>
+        <Txt>{t('account.guestBody')}</Txt>
+        <Button label={t('account.guestAction')} onPress={() => router.push('/welcome')} />
+      </Card>
+    );
+  }
+
+  const time = lastSyncedAt ? new Date(lastSyncedAt).toLocaleTimeString(locale === 'es' ? 'es-ES' : 'en-GB', { hour: '2-digit', minute: '2-digit' }) : null;
+  const line =
+    status === 'syncing'
+      ? { icon: 'sync' as const, text: t('account.syncing'), color: colors.textMuted }
+      : status === 'offline'
+        ? { icon: 'cloudOff' as const, text: t('account.offline'), color: colors.textMuted }
+        : status === 'error'
+          ? { icon: 'cloudOff' as const, text: t('account.syncError'), color: colors.danger }
+          : pending > 0
+            ? { icon: 'sync' as const, text: t('account.pending', { count: pending }), color: colors.textMuted }
+            : { icon: 'cloud' as const, text: time ? t('account.syncedAt', { time }) : t('account.synced'), color: colors.success };
+
+  const doSignOut = () => {
+    const unsent = pendingChanges();
+    const body = unsent > 0 ? `${t('account.signOutBody')}\n\n${t('account.signOutPending', { count: unsent })}` : t('account.signOutBody');
+    confirmDestructive(t('account.signOut'), body, t('account.signOut'), t('common.cancel'), () => {
+      setBusy('out');
+      void signOut().finally(() => setBusy(null));
+    });
+  };
+
+  const doDelete = () =>
+    confirmDestructive(t('account.deleteAccount'), t('account.deleteAccountBody'), t('account.deleteConfirm'), t('common.cancel'), () => {
+      setBusy('delete');
+      deleteAccount()
+        .then(() => toast(t('account.deleted')))
+        .catch(() => toast(t('account.deleteFailed')))
+        .finally(() => setBusy(null));
+    });
+
+  return (
+    <Section title={t('account.title')}>
+      <View style={{ gap: 6 }}>
+        <Txt>{t('account.signedInAs', { email: account.email ?? '' })}</Txt>
+        <View style={styles.row} accessibilityLiveRegion="polite">
+          <Icon name={line.icon} size={16} color={line.color} />
+          <Txt variant="label" style={{ color: line.color, flex: 1 }}>
+            {line.text}
+          </Txt>
+        </View>
+      </View>
+      <View style={styles.row}>
+        <Button label={t('account.syncNow')} icon="sync" variant="secondary" size="sm" loading={status === 'syncing'} onPress={() => void syncNow()} />
+        <Button label={t('account.signOut')} icon="logout" variant="ghost" size="sm" loading={busy === 'out'} onPress={doSignOut} />
+      </View>
+      <Button label={t('account.deleteAccount')} variant="danger" size="sm" loading={busy === 'delete'} onPress={doDelete} style={{ alignSelf: 'flex-start' }} />
+    </Section>
+  );
+}
+
+const styles = StyleSheet.create({
+  row: { flexDirection: 'row', alignItems: 'center', gap: 8, flexWrap: 'wrap' },
+});

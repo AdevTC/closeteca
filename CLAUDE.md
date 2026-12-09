@@ -43,9 +43,13 @@ npm run typecheck         # TypeScript en todos los paquetes
 npm test                  # tests del dominio (incluye paridad del vocabulario con las Edge Functions)
 node scripts/dev.mjs mobile   # Expo web en :8081 desde cualquier carpeta (lo usa la vista previa)
 node scripts/dev.mjs landing  # landing en :3000
+npx supabase start        # Supabase local en Docker (API :54321, correos de prueba en Mailpit :54324)
+npx supabase test db      # pruebas de RLS y sincronización (supabase/tests/database)
 ```
 
 Edge Functions (`supabase/functions`, Deno): no se pueden importar desde `packages/core`. Si cambias
 un vocabulario (categorías, estilos…), cámbialo también en `_shared/vocab.ts`; el test de paridad avisa.
+Para probar con backend en local, crea `apps/mobile/.env.local` con la URL y la clave publicable que
+imprime `npx supabase start`; sin ese archivo la app arranca en modo demo.
 Despliegue: `npx supabase db push`, `npx supabase secrets set --env-file supabase/functions/.env`,
 `npx supabase functions deploy`.

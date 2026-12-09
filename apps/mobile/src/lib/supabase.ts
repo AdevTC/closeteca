@@ -18,9 +18,22 @@ export const supabase: SupabaseClient | null =
           storage: AsyncStorage,
           autoRefreshToken: true,
           persistSession: true,
+          // PKCE: OAuth redirects come back with a one-time ?code= instead of tokens in the URL.
+          flowType: 'pkce',
           detectSessionInUrl: Platform.OS === 'web',
         },
       })
     : null;
 
 export const isDemoMode = supabase === null;
+
+export type SocialProvider = 'apple' | 'google';
+
+/**
+ * Sign-in methods besides email, as enabled in the Supabase project (they need Apple and Google
+ * developer accounts): EXPO_PUBLIC_AUTH_PROVIDERS=apple,google
+ */
+export const SOCIAL_PROVIDERS: SocialProvider[] = (process.env.EXPO_PUBLIC_AUTH_PROVIDERS ?? '')
+  .split(',')
+  .map((p) => p.trim())
+  .filter((p): p is SocialProvider => p === 'apple' || p === 'google');

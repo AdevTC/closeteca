@@ -1,5 +1,8 @@
 import type { ISODate, Locale } from '@vaultrobe/core';
 
+/** A varying seed for "show me another" style shuffles. */
+export const timeSeed = (mod: number) => Date.now() % mod;
+
 /** Today's date in the device's local time zone (not UTC). */
 export function localToday(now = new Date()): ISODate {
   const y = now.getFullYear();

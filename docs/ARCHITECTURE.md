@@ -70,6 +70,37 @@ nota corta. Claude solo ve una descripción compacta de cada prenda (sin fotos, 
 La respuesta se valida: ids que existen, disponibles, una prenda por hueco, y look completo.
 Si falla, la app usa el motor local. Plan gratis: 3 looks IA al día.
 
+## Cuentas y sincronización
+
+**Acceso.** Email con código de 6 cifras (sin contraseñas ni enlaces que abrir en otro dispositivo),
+Apple nativo en iOS (`expo-apple-authentication` + `signInWithIdToken`) y Google (y Apple fuera de
+iOS) por navegador con PKCE (`expo-web-browser`). Apple y Google se activan con
+`EXPO_PUBLIC_AUTH_PROVIDERS=apple,google` cuando existan las credenciales. La primera vez se elige
+nombre y @usuario (`handle_available` comprueba mientras escribes).
+
+**Quién ve qué.** `_layout.tsx` usa `Stack.Protected`: sin backend, la app siempre (modo demo); sin
+sesión, la bienvenida y el acceso, o la app con el armario de ejemplo como invitado; con sesión y sin
+usuario elegido, la pantalla de usuario; con sesión, la app.
+
+**Local-first.** El dispositivo manda en lo que ves; cada cambio entra en una cola (`outbox`) y se
+sube cuando hay sesión y red (al cambiar algo, con 1,5 s de margen; al volver a primer plano; cada
+3 min con la app abierta). Después se bajan las filas cambiadas desde el último cursor
+(`updated_at`, puesto por el servidor, con 5 s de solape) y se fusionan: gana la última escritura,
+salvo lo que sigue en tu cola, que gana a una copia más vieja del servidor. Los borrados son
+lápidas (`deleted_at`) que solo ve su dueño. Las reglas puras están en `@vaultrobe/core/sync` con
+tests; la parte de red en `apps/mobile/src/lib/sync.ts`.
+
+- Al entrar desde la demo o como invitado, el armario de ejemplo se queda atrás (sus ids no son
+  UUID) y lo que hayas creado tú se sube. Si entra otra persona en el mismo dispositivo, se empieza
+  de cero.
+- Al cerrar sesión se intenta subir lo pendiente y se borra el armario del dispositivo.
+- Eliminar cuenta (`delete-account`) borra las fotos de los buckets y el usuario; todo lo demás cae
+  en cascada. Lo exigen App Store y Google Play.
+- Las fotos recortadas viven en el bucket privado `garments`; la app guarda su ruta y pide URLs
+  firmadas de un año, que renueva un mes antes de caducar.
+- Una fila que Postgres rechaza por sus datos se descarta de la cola (con aviso en consola) para
+  que no bloquee el resto.
+
 ## Outfits
 
 - **Motor local (`@vaultrobe/core/outfits`)**: genera candidatos (parte de arriba + abajo +
@@ -81,8 +112,10 @@ Si falla, la app usa el motor local. Plan gratis: 3 looks IA al día.
 
 ## Modelo de datos (resumen)
 
-`profiles` · `size_passport` · `garments` · `garment_images` · `wear_logs` · `outfits` ·
-`outfit_items` · `planned_outfits` · `follows` · `where_from_questions` · `listings` · `offers`
+`profiles` · `size_passport` · `garments` · `wear_logs` · `outfits` · `planned_outfits` ·
+`usage_events` · `follows` · `where_from_questions` · `listings` · `offers`
+
+Pruebas de RLS y de sincronización en `supabase/tests/database` (`npx supabase test db`).
 
 Ver `supabase/migrations/` para el esquema completo con políticas RLS.
 
@@ -90,7 +123,9 @@ Ver `supabase/migrations/` para el esquema completo con políticas RLS.
 
 | Variable | Dónde | Para qué |
 |---|---|---|
-| `EXPO_PUBLIC_SUPABASE_URL` / `EXPO_PUBLIC_SUPABASE_ANON_KEY` | `apps/mobile/.env` | Conectar la app con Supabase. Sin ellas → modo demo |
+| `EXPO_PUBLIC_SUPABASE_URL` / `EXPO_PUBLIC_SUPABASE_ANON_KEY` | `apps/mobile/.env.local` | Conectar la app con Supabase. Sin ellas → modo demo. En local: `http://127.0.0.1:54321` y la clave publicable que imprime `npx supabase start` |
+| `EXPO_PUBLIC_AUTH_PROVIDERS` | `apps/mobile/.env.local` | `apple,google` para mostrar esos botones (vacío: solo email) |
+| `SUPABASE_AUTH_EXTERNAL_APPLE_SECRET`, `SUPABASE_AUTH_EXTERNAL_GOOGLE_CLIENT_ID` / `_SECRET` | entorno del CLI / panel de Supabase | Acceso con Apple y Google |
 | `ANTHROPIC_API_KEY` | secretos de Supabase | Claude en las Edge Functions |
 | `FAL_KEY` | secretos de Supabase | SAM 3 para separar prendas |
 | `NEXT_PUBLIC_IOS_URL` / `NEXT_PUBLIC_ANDROID_URL` | `apps/web/.env` | Enlaces de las tiendas en la landing |

@@ -7,6 +7,7 @@ export const haptic = {
   tap: () => Platform.OS !== 'web' && void Haptics.selectionAsync().catch(() => {}),
   success: () => Platform.OS !== 'web' && void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {}),
   impact: () => Platform.OS !== 'web' && void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium).catch(() => {}),
+  warning: () => Platform.OS !== 'web' && void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning).catch(() => {}),
 };
 
 /** Alert.alert does nothing on web, so fall back to window.confirm there. */

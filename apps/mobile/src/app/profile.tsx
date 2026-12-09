@@ -3,6 +3,7 @@ import Constants from 'expo-constants';
 import { ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { AccountSection } from '@/components/account-section';
 import { GarmentTile } from '@/components/garment-tile';
 import { Avatar, Card } from '@/components/ui/bits';
 import { Button } from '@/components/ui/button';
@@ -24,6 +25,7 @@ export default function ProfileScreen() {
   const logs = useVault((s) => s.wearLogs);
   const profile = useVault((s) => s.profile);
   const settings = useVault((s) => s.settings);
+  const signedIn = useVault((s) => s.account !== null);
   const { setTheme, setLanguage, resetDemo } = useVault.getState();
 
   const today = localToday();
@@ -136,6 +138,8 @@ export default function ProfileScreen() {
           ))}
         </Section>
 
+        <AccountSection />
+
         <Section title={t('profile.settings')}>
           <View style={{ gap: 8 }}>
             <Txt variant="label" color="textMuted">
@@ -175,11 +179,13 @@ export default function ProfileScreen() {
           <Button label={t('profile.proAction')} variant="brass" onPress={() => toast(t('scan.soon'))} />
         </Card>
 
-        <Button
-          label={t('profile.resetDemo')}
+        {signedIn ? null : (
+          <Button
+            label={t('profile.resetDemo')}
           variant="ghost"
-          onPress={() => confirmDestructive(t('profile.resetDemo'), t('profile.resetDemoBody'), t('common.apply'), t('common.cancel'), resetDemo)}
-        />
+            onPress={() => confirmDestructive(t('profile.resetDemo'), t('profile.resetDemoBody'), t('common.apply'), t('common.cancel'), resetDemo)}
+          />
+        )}
         <Txt variant="caption" align="center">
           Vaultrobe. {t('profile.version', { value: Constants.expoConfig?.version ?? '0.1.0' })}
         </Txt>

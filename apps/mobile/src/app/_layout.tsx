@@ -2,6 +2,7 @@ import '@/lib/i18n';
 
 import { BigShoulders_700Bold, BigShoulders_800ExtraBold, useFonts } from '@expo-google-fonts/big-shoulders';
 import { InstrumentSans_400Regular, InstrumentSans_500Medium, InstrumentSans_600SemiBold, InstrumentSans_700Bold } from '@expo-google-fonts/instrument-sans';
+import { isPlaceholderHandle } from '@vaultrobe/core';
 import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
@@ -9,8 +10,11 @@ import { useEffect, useState } from 'react';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 import { ToastHost } from '@/components/ui/bits';
+import { startAuthListener, useAuth } from '@/lib/auth';
 import { i18n, resolveLocale } from '@/lib/i18n';
 import { useVault } from '@/lib/store';
+import { isDemoMode } from '@/lib/supabase';
+import { useSyncEngine } from '@/lib/sync';
 import { AppThemeProvider, useTheme } from '@/lib/theme';
 
 void SplashScreen.preventAutoHideAsync();
@@ -19,6 +23,29 @@ function useHydrated() {
   const [hydrated, setHydrated] = useState(() => useVault.persist.hasHydrated());
   useEffect(() => useVault.persist.onFinishHydration(() => setHydrated(true)), []);
   return hydrated;
+}
+
+/**
+ * Who is using the app decides which screens exist:
+ * - no backend (demo mode): the app, always;
+ * - signed out: the welcome and sign-in screens, or the app with the sample closet as a guest;
+ * - signed in without a username yet: onboarding;
+ * - signed in: the app, synced with the account.
+ */
+function useAccess() {
+  const auth = useAuth((s) => s.status);
+  const account = useVault((s) => s.account);
+  const guest = useVault((s) => s.guest);
+  const handle = useVault((s) => s.profile.handle);
+  const signedIn = !isDemoMode && auth === 'signedIn' && account !== null;
+  const needsOnboarding = signedIn && (handle === '' || isPlaceholderHandle(handle));
+  return {
+    loading: auth === 'loading',
+    signedIn,
+    signedOut: !isDemoMode && auth === 'signedOut',
+    needsOnboarding,
+    inApp: isDemoMode || (signedIn ? !needsOnboarding : auth === 'signedOut' && guest),
+  };
 }
 
 function useLanguageSync() {
@@ -40,7 +67,10 @@ export default function RootLayout() {
   });
   const hydrated = useHydrated();
   useLanguageSync();
-  const ready = fontsLoaded && hydrated;
+  // The session is read after the closet is restored, so signing in/out acts on the real state.
+  useEffect(() => (hydrated ? startAuthListener() : undefined), [hydrated]);
+  const authLoading = useAuth((s) => s.status === 'loading');
+  const ready = fontsLoaded && hydrated && !authLoading;
 
   useEffect(() => {
     if (ready) void SplashScreen.hideAsync();
@@ -58,6 +88,8 @@ export default function RootLayout() {
 
 function Navigation() {
   const theme = useTheme();
+  const access = useAccess();
+  useSyncEngine(access.signedIn);
   const base = theme.name === 'dark' ? DarkTheme : DefaultTheme;
   const navTheme = {
     ...base,
@@ -78,16 +110,26 @@ function Navigation() {
     <ThemeProvider value={navTheme}>
       <StatusBar style={theme.name === 'dark' ? 'light' : 'dark'} />
       <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: theme.colors.bg } }}>
-        <Stack.Screen name="(tabs)" />
-        <Stack.Screen name="garment/[id]" />
-        <Stack.Screen name="laundry" />
-        <Stack.Screen name="profile" />
-        <Stack.Screen name="friend/[id]" />
-        <Stack.Screen name="camera" options={{ presentation: 'fullScreenModal', animation: 'fade' }} />
-        <Stack.Screen name="scan-review" options={{ presentation: 'fullScreenModal', animation: 'fade' }} />
-        <Stack.Screen name="filters" options={{ ...sheet, sheetAllowedDetents: [0.8, 1] }} />
-        <Stack.Screen name="listing/[id]" options={{ ...sheet, sheetAllowedDetents: [0.85] }} />
-        <Stack.Screen name="ask/[id]" options={{ ...sheet, sheetAllowedDetents: [0.55, 0.9] }} />
+        <Stack.Protected guard={access.inApp} redirectTo={access.needsOnboarding ? '/onboarding' : '/welcome'}>
+          <Stack.Screen name="(tabs)" />
+          <Stack.Screen name="garment/[id]" />
+          <Stack.Screen name="laundry" />
+          <Stack.Screen name="profile" />
+          <Stack.Screen name="friend/[id]" />
+          <Stack.Screen name="camera" options={{ presentation: 'fullScreenModal', animation: 'fade' }} />
+          <Stack.Screen name="scan-review" options={{ presentation: 'fullScreenModal', animation: 'fade' }} />
+          <Stack.Screen name="filters" options={{ ...sheet, sheetAllowedDetents: [0.8, 1] }} />
+          <Stack.Screen name="listing/[id]" options={{ ...sheet, sheetAllowedDetents: [0.85] }} />
+          <Stack.Screen name="ask/[id]" options={{ ...sheet, sheetAllowedDetents: [0.55, 0.9] }} />
+        </Stack.Protected>
+        <Stack.Protected guard={access.signedOut}>
+          <Stack.Screen name="welcome" options={{ animation: 'fade' }} />
+          <Stack.Screen name="sign-in" />
+        </Stack.Protected>
+        <Stack.Protected guard={access.needsOnboarding}>
+          <Stack.Screen name="onboarding" options={{ animation: 'fade', gestureEnabled: false }} />
+        </Stack.Protected>
+        <Stack.Screen name="auth-callback" options={{ animation: 'none' }} />
       </Stack>
       <ToastHost />
     </ThemeProvider>

@@ -1,5 +1,4 @@
 import { CATEGORIES, familyDef, facetValues, filterGarments, type GarmentStatus, type Season, type SortKey } from '@vaultrobe/core';
-import { router } from 'expo-router';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -11,6 +10,7 @@ import { SEGMENT_STATUSES, useClosetFilters } from '@/lib/closet-filters';
 import { useI18n } from '@/lib/i18n';
 import { useVault } from '@/lib/store';
 import { useTheme } from '@/lib/theme';
+import { goBack } from '@/lib/nav';
 
 const SORTS: Array<{ key: SortKey; label: 'closet.sortRecent' | 'closet.sortOldest' | 'closet.sortPriceDesc' | 'closet.sortPriceAsc' | 'closet.sortMostWorn' | 'closet.sortLeastWorn' | 'closet.sortCostPerWear' | 'closet.sortSize' }> = [
   { key: 'recent', label: 'closet.sortRecent' },
@@ -115,7 +115,7 @@ export default function FiltersSheet() {
         </Group>
       </ScrollView>
       <View style={[styles.footer, { paddingBottom: insets.bottom + 16, backgroundColor: colors.surface, borderColor: colors.line }]}>
-        <Button label={t('closet.showResults', { count })} size="lg" onPress={() => router.back()} />
+        <Button label={t('closet.showResults', { count })} size="lg" onPress={() => goBack('/closet')} />
       </View>
     </View>
   );

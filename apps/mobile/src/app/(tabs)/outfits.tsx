@@ -13,7 +13,7 @@ import { Screen, Section } from '@/components/ui/screen';
 import { Txt } from '@/components/ui/text';
 import { askStylist, type StylistAnswer } from '@/lib/ai';
 import { haptic, toast } from '@/lib/feedback';
-import { localToday, weekdayShort } from '@/lib/format';
+import { localToday, weekdayShort, timeSeed } from '@/lib/format';
 import { useI18n } from '@/lib/i18n';
 import { WEATHER_ICONS } from '@/lib/icons';
 import { useVault } from '@/lib/store';
@@ -72,7 +72,7 @@ export default function OutfitsScreen() {
     if (!prompt.trim()) return;
     setThinking(true);
     try {
-      setStylist(await askStylist(prompt, garments, weather, Date.now() % 997, locale));
+      setStylist(await askStylist(prompt, garments, weather, timeSeed(997), locale));
     } finally {
       setThinking(false);
     }
@@ -80,7 +80,7 @@ export default function OutfitsScreen() {
 
   const makePlan = () => {
     const days = forecast.slice(0, 7).map((w) => ({ date: w.date, weather: w }));
-    setPlan(planWeek(garments, days, { seed: Date.now() % 1000, lastWorn: index.last, preferredStyles: [dna.primary] }));
+    setPlan(planWeek(garments, days, { seed: timeSeed(1000), lastWorn: index.last, preferredStyles: [dna.primary] }));
     haptic.success();
   };
 
@@ -103,7 +103,9 @@ export default function OutfitsScreen() {
         ) : null}
       </View>
 
-      {outfits.length === 0 ? (
+      {garments.length === 0 ? (
+        <EmptyState icon="scan" message={t('today.emptyCloset')} action={t('closet.emptyAction')} onAction={() => router.push('/scan')} />
+      ) : outfits.length === 0 ? (
         <EmptyState icon="outfits" message={`${t('outfits.noneTitle')}. ${t('outfits.noneBody')}`} action={t('today.noOutfitAction')} onAction={() => router.push('/laundry')} />
       ) : (
         <View style={{ gap: 14 }}>

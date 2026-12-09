@@ -1,5 +1,5 @@
 import { formatSize } from '@vaultrobe/core';
-import { router, useLocalSearchParams } from 'expo-router';
+import { useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 
@@ -16,6 +16,7 @@ import { useI18n } from '@/lib/i18n';
 import { findFriend, findListing } from '@/lib/social';
 import { useVault } from '@/lib/store';
 import { useTheme } from '@/lib/theme';
+import { goBack } from '@/lib/nav';
 
 export default function ListingSheet() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -35,7 +36,7 @@ export default function ListingSheet() {
     makeOffer({ listingId: listing.id, amount: value, date: new Date().toISOString() });
     haptic.success();
     toast(t('social.offerSent', { price: formatMoney(value, locale), name: seller?.name ?? '' }));
-    router.back();
+    goBack('/social');
   };
 
   return (

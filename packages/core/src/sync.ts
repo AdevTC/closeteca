@@ -1,0 +1,400 @@
+// Local-first sync, the pure half. The phone is the source of truth for what you see; every change
+// lands in an outbox and is pushed when there is a session and a connection. Pulls bring rows
+// changed since the last cursor and merge them, last write wins, except for anything still waiting
+// in the outbox (your unsent edit beats an older server copy).
+//
+// The IO half (Supabase calls, scheduling) lives in apps/mobile/src/lib/sync.ts.
+
+import { isUuid } from './ids';
+import type {
+  CategoryId,
+  Fit,
+  Formality,
+  Garment,
+  GarmentColor,
+  GarmentStatus,
+  ISODate,
+  ISODateTime,
+  Occasion,
+  Outfit,
+  Pattern,
+  PlannedDay,
+  Profile,
+  Season,
+  SizePassportEntry,
+  SizeSpec,
+  Slot,
+  StyleArchetype,
+  Visibility,
+  WearLog,
+} from './types';
+
+// ------------------------------------------------------------------------------------- outbox
+
+export type SyncTable = 'garments' | 'wear_logs' | 'outfits' | 'planned_outfits';
+export type SyncOp = 'upsert' | 'delete';
+
+/** A pending change. `rev` lets a push clear only what it actually sent. */
+export interface OutboxEntry {
+  op: SyncOp;
+  rev: number;
+}
+
+/**
+ * Keys: garment and outfit ids; dates for wear logs and planned days (one per day and person).
+ * `profile` covers name, city and avatar; `sizePassport` the whole passport.
+ */
+export interface Outbox {
+  rev: number;
+  garments: Record<string, OutboxEntry>;
+  wear_logs: Record<ISODate, OutboxEntry>;
+  outfits: Record<string, OutboxEntry>;
+  planned_outfits: Record<ISODate, OutboxEntry>;
+  profile: number | null;
+  sizePassport: number | null;
+  /** Cut-outs in the 'garments' bucket to delete (their garment is gone). Path → rev. */
+  removeFiles: Record<string, number>;
+}
+
+export const SYNC_TABLES: readonly SyncTable[] = ['garments', 'wear_logs', 'outfits', 'planned_outfits'];
+
+export function emptyOutbox(): Outbox {
+  return { rev: 0, garments: {}, wear_logs: {}, outfits: {}, planned_outfits: {}, profile: null, sizePassport: null, removeFiles: {} };
+}
+
+/** Records changes. A later op on the same key replaces the earlier one. */
+export function mark(outbox: Outbox, table: SyncTable, keys: Iterable<string>, op: SyncOp = 'upsert'): Outbox {
+  let rev = outbox.rev;
+  const entries = { ...outbox[table] };
+  for (const key of keys) entries[key] = { op, rev: ++rev };
+  return rev === outbox.rev ? outbox : { ...outbox, rev, [table]: entries };
+}
+
+export function markFileRemoval(outbox: Outbox, paths: Iterable<string | undefined>): Outbox {
+  let rev = outbox.rev;
+  const removeFiles = { ...outbox.removeFiles };
+  for (const path of paths) if (path) removeFiles[path] = ++rev;
+  return rev === outbox.rev ? outbox : { ...outbox, rev, removeFiles };
+}
+
+export function markProfile(outbox: Outbox, part: 'profile' | 'sizePassport'): Outbox {
+  const rev = outbox.rev + 1;
+  return { ...outbox, rev, [part]: rev };
+}
+
+/** After a push: drops the entries that were sent and haven't changed since. */
+export function acknowledge(outbox: Outbox, sent: Outbox): Outbox {
+  const next: Outbox = { ...outbox };
+  for (const table of SYNC_TABLES) {
+    const entries = { ...outbox[table] };
+    for (const [key, entry] of Object.entries(sent[table])) {
+      if (entries[key]?.rev === entry.rev) delete entries[key];
+    }
+    next[table] = entries;
+  }
+  const removeFiles = { ...outbox.removeFiles };
+  for (const [path, rev] of Object.entries(sent.removeFiles)) if (removeFiles[path] === rev) delete removeFiles[path];
+  next.removeFiles = removeFiles;
+  if (sent.profile !== null && outbox.profile === sent.profile) next.profile = null;
+  if (sent.sizePassport !== null && outbox.sizePassport === sent.sizePassport) next.sizePassport = null;
+  return next;
+}
+
+export function pendingCount(outbox: Outbox): number {
+  return SYNC_TABLES.reduce((n, t) => n + Object.keys(outbox[t]).length, 0) + (outbox.profile !== null ? 1 : 0) + (outbox.sizePassport !== null ? 1 : 0);
+}
+
+/** Outboxes persisted by an older build may lack newer fields. */
+export function normalizeOutbox(o: Partial<Outbox> | undefined): Outbox {
+  return { ...emptyOutbox(), ...o };
+}
+
+/** Everything a device already holds, queued for its first push (e.g. after signing in). */
+export function outboxFor(state: { garments: Garment[]; wearLogs: WearLog[]; savedOutfits: Outfit[]; plan: PlannedDay[] }): Outbox {
+  let o = emptyOutbox();
+  o = mark(o, 'garments', state.garments.filter((g) => isUuid(g.id)).map((g) => g.id));
+  o = mark(o, 'wear_logs', state.wearLogs.map((l) => l.date));
+  o = mark(o, 'outfits', state.savedOutfits.filter((x) => isUuid(x.id)).map((x) => x.id));
+  o = mark(o, 'planned_outfits', state.plan.map((d) => d.date));
+  return o;
+}
+
+// ------------------------------------------------------------------------------------- rows
+
+/** public.garments, as PostgREST returns it. */
+export interface GarmentRow {
+  id: string;
+  owner_id: string;
+  name: string;
+  category: string;
+  brand: string | null;
+  colors: GarmentColor[];
+  pattern: string;
+  material: string | null;
+  seasons: string[];
+  formality: number;
+  styles: string[];
+  size: SizeSpec | null;
+  fit: string | null;
+  purchase_price: number | string | null;
+  purchase_currency: string | null;
+  purchase_date: string | null;
+  purchase_store: string | null;
+  purchase_url: string | null;
+  image_path: string | null;
+  status: string;
+  wears_since_wash: number;
+  wears_before_wash: number | null;
+  needs_ironing: boolean | null;
+  lent_to: string | null;
+  visibility: string;
+  favorite: boolean;
+  notes: string | null;
+  created_at: string;
+  updated_at: string;
+  deleted_at: string | null;
+}
+
+export interface WearLogRow {
+  id?: string;
+  owner_id: string;
+  worn_on: string;
+  garment_ids: string[];
+  outfit_id: string | null;
+  updated_at?: string;
+  deleted_at: string | null;
+}
+
+export interface OutfitRow {
+  id: string;
+  owner_id: string;
+  name: string | null;
+  occasion: string | null;
+  source: string;
+  garment_ids: string[];
+  created_at: string;
+  updated_at?: string;
+  deleted_at: string | null;
+}
+
+export interface PlannedRow {
+  owner_id: string;
+  planned_on: string;
+  garment_ids: string[];
+  occasion: string | null;
+  locked: boolean;
+  updated_at?: string;
+}
+
+export interface ProfileRow {
+  id: string;
+  handle: string;
+  name: string;
+  avatar_hue: number;
+  city: string | null;
+  locale: string;
+  plan: string;
+}
+
+export interface SizePassportRow {
+  slot: string;
+  brand: string | null;
+  size: SizeSpec;
+  fit: string | null;
+}
+
+/** Columns the client writes; server-owned ones (updated_at) are left out. */
+export type GarmentUpsert = Omit<GarmentRow, 'updated_at' | 'deleted_at'> & { deleted_at: null };
+
+const nil = <T>(v: T | undefined): T | null => (v === undefined ? null : v);
+const opt = <T>(v: T | null | undefined): T | undefined => (v === null || v === undefined ? undefined : v);
+
+export function garmentToRow(g: Garment, ownerId: string): GarmentUpsert {
+  return {
+    id: g.id,
+    owner_id: ownerId,
+    name: g.name,
+    category: g.category,
+    brand: nil(g.brand),
+    colors: g.colors,
+    pattern: g.pattern,
+    material: nil(g.material),
+    seasons: g.seasons,
+    formality: g.formality,
+    styles: g.styles,
+    size: nil(g.size),
+    fit: nil(g.fit),
+    purchase_price: nil(g.purchase?.price),
+    purchase_currency: g.purchase?.currency ?? 'EUR',
+    purchase_date: nil(g.purchase?.date),
+    purchase_store: nil(g.purchase?.store),
+    purchase_url: nil(g.purchase?.url),
+    image_path: nil(g.imagePath),
+    status: g.status,
+    wears_since_wash: g.wearsSinceWash,
+    wears_before_wash: nil(g.wearsBeforeWash),
+    needs_ironing: nil(g.needsIroning),
+    lent_to: nil(g.lentTo),
+    visibility: g.visibility,
+    favorite: g.favorite ?? false,
+    notes: nil(g.notes),
+    created_at: g.createdAt,
+    deleted_at: null,
+  };
+}
+
+/**
+ * Server row → local garment. `imageUri` isn't stored on the server (it's a signed URL or a local
+ * file), so the caller passes the one it already has, if any.
+ */
+export function rowToGarment(r: GarmentRow, imageUri?: string): Garment {
+  const price = r.purchase_price === null ? undefined : Number(r.purchase_price);
+  const purchase =
+    price !== undefined || r.purchase_date || r.purchase_store || r.purchase_url
+      ? { price, currency: opt(r.purchase_currency), date: opt(r.purchase_date), store: opt(r.purchase_store), url: opt(r.purchase_url) }
+      : undefined;
+  return {
+    id: r.id,
+    name: r.name,
+    category: r.category as CategoryId,
+    brand: opt(r.brand),
+    colors: r.colors ?? [],
+    pattern: r.pattern as Pattern,
+    material: opt(r.material),
+    seasons: r.seasons as Season[],
+    formality: r.formality as Formality,
+    styles: r.styles as StyleArchetype[],
+    size: opt(r.size),
+    fit: opt(r.fit) as Fit | undefined,
+    purchase,
+    imageUri,
+    imagePath: opt(r.image_path),
+    status: r.status as GarmentStatus,
+    wearsSinceWash: r.wears_since_wash,
+    wearsBeforeWash: opt(r.wears_before_wash),
+    needsIroning: opt(r.needs_ironing),
+    lentTo: opt(r.lent_to),
+    visibility: r.visibility as Visibility,
+    favorite: r.favorite || undefined,
+    notes: opt(r.notes),
+    createdAt: r.created_at,
+    updatedAt: r.updated_at,
+  };
+}
+
+export function wearLogToRow(l: WearLog, ownerId: string, deleted = false): WearLogRow {
+  return { owner_id: ownerId, worn_on: l.date, garment_ids: l.garmentIds, outfit_id: nil(l.outfitId), deleted_at: deleted ? new Date().toISOString() : null };
+}
+
+export function rowToWearLog(r: WearLogRow): WearLog {
+  return { id: r.id ?? `log_${r.worn_on}`, date: r.worn_on, garmentIds: r.garment_ids, outfitId: opt(r.outfit_id) };
+}
+
+export function outfitToRow(o: Outfit, ownerId: string): OutfitRow {
+  return {
+    id: o.id,
+    owner_id: ownerId,
+    name: nil(o.name),
+    occasion: nil(o.occasion),
+    source: o.source,
+    garment_ids: o.garmentIds,
+    created_at: o.createdAt,
+    deleted_at: null,
+  };
+}
+
+export function rowToOutfit(r: OutfitRow): Outfit {
+  return { id: r.id, garmentIds: r.garment_ids, name: opt(r.name), occasion: opt(r.occasion) as Occasion | undefined, createdAt: r.created_at, source: r.source as Outfit['source'] };
+}
+
+/** A cleared day travels as an empty list so other devices drop it too. */
+export function planDayToRow(d: PlannedDay | undefined, date: ISODate, ownerId: string): PlannedRow {
+  return { owner_id: ownerId, planned_on: date, garment_ids: d?.garmentIds ?? [], occasion: nil(d?.occasion), locked: d?.locked ?? false };
+}
+
+export function rowToPlanDay(r: PlannedRow): PlannedDay | null {
+  if (r.garment_ids.length === 0) return null;
+  return { date: r.planned_on, garmentIds: r.garment_ids, occasion: opt(r.occasion) as Occasion | undefined, locked: r.locked || undefined };
+}
+
+export function profileToRow(p: Profile): Pick<ProfileRow, 'name' | 'avatar_hue' | 'city'> {
+  return { name: p.name, avatar_hue: p.avatarHue, city: nil(p.city) };
+}
+
+export function rowToProfile(r: ProfileRow, passport: SizePassportEntry[]): Profile {
+  return { name: r.name, handle: r.handle, avatarHue: r.avatar_hue, city: opt(r.city), sizePassport: passport };
+}
+
+export function passportToRows(entries: SizePassportEntry[]): SizePassportRow[] {
+  return entries.map((e) => ({ slot: e.slot, brand: nil(e.brand), size: e.size, fit: nil(e.fit) }));
+}
+
+export function rowsToPassport(rows: SizePassportRow[]): SizePassportEntry[] {
+  return rows.map((r) => ({ slot: r.slot as Slot, brand: opt(r.brand), size: r.size, fit: opt(r.fit) as Fit | undefined }));
+}
+
+// ------------------------------------------------------------------------------------- merge
+
+export interface RemoteChange<T> {
+  key: string;
+  /** null = deleted on the server. */
+  value: T | null;
+}
+
+/**
+ * Applies remote changes to a local list. Keys still in the outbox are skipped: the local edit
+ * is newer and will be pushed. Unchanged keys keep their object identity (cheap re-renders).
+ */
+export function mergeRemote<T>(local: T[], changes: RemoteChange<T>[], keyOf: (item: T) => string, pending: Record<string, unknown>): T[] {
+  if (changes.length === 0) return local;
+  const byKey = new Map(local.map((item) => [keyOf(item), item]));
+  for (const change of changes) {
+    if (change.key in pending) continue;
+    if (change.value === null) byKey.delete(change.key);
+    else byKey.set(change.key, change.value);
+  }
+  return [...byKey.values()];
+}
+
+/** Newest server timestamp in a batch, to use as the next pull cursor. */
+export function latestCursor(current: ISODateTime | null, rows: Array<{ updated_at?: string }>): ISODateTime | null {
+  let best = current;
+  for (const r of rows) if (r.updated_at && (!best || r.updated_at > best)) best = r.updated_at;
+  return best;
+}
+
+/**
+ * Pull window start. Rows committed slightly out of timestamp order would be missed by a strict
+ * "after the cursor", so pulls overlap a few seconds; merging is idempotent.
+ */
+export function pullSince(cursor: ISODateTime | null, overlapMs = 5000): ISODateTime | null {
+  if (!cursor) return null;
+  return new Date(new Date(cursor).getTime() - overlapMs).toISOString();
+}
+
+// ------------------------------------------------------------------------------------- images
+
+/**
+ * Expiry (ms since epoch) of a Supabase signed URL, read from its token. null when the URL isn't
+ * a signed one (a local file, a public URL) or can't be read.
+ */
+export function signedUrlExpiry(url: string | undefined): number | null {
+  const token = url?.match(/[?&]token=([^&#]+)/)?.[1];
+  const payload = token?.split('.')[1];
+  if (!payload) return null;
+  try {
+    const b64 = payload.replace(/-/g, '+').replace(/_/g, '/').padEnd(Math.ceil(payload.length / 4) * 4, '=');
+    const exp = (JSON.parse(globalThis.atob(b64)) as { exp?: unknown }).exp;
+    return typeof exp === 'number' ? exp * 1000 : null;
+  } catch {
+    return null;
+  }
+}
+
+/** Should this garment get a fresh signed URL for its cut-out? */
+export function needsImageUrl(g: Pick<Garment, 'imagePath' | 'imageUri'>, now: number, marginMs = 30 * 86_400_000): boolean {
+  if (!g.imagePath) return false;
+  if (!g.imageUri) return true;
+  const exp = signedUrlExpiry(g.imageUri);
+  return exp !== null && exp - now < marginMs;
+}

@@ -14,8 +14,12 @@
       "icon": "./assets/expo.icon",
       "infoPlist": {
         "CFBundleAllowMixedLocalizations": true,
-        "CFBundleLocalizations": ["es", "en"]
-      }
+        "CFBundleLocalizations": [
+          "es",
+          "en"
+        ]
+      },
+      "usesAppleSignIn": true
     },
     "android": {
       "package": "app.vaultrobe",
@@ -63,7 +67,8 @@
           "locationWhenInUsePermission": "Vaultrobe uses your approximate location to suggest outfits for today's weather."
         }
       ],
-      "expo-localization"
+      "expo-localization",
+      "expo-apple-authentication"
     ],
     "experiments": {
       "typedRoutes": true,

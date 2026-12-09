@@ -9,6 +9,7 @@ import { Txt } from '@/components/ui/text';
 import { haptic } from '@/lib/feedback';
 import { useI18n } from '@/lib/i18n';
 import { useTheme } from '@/lib/theme';
+import { goBack } from '@/lib/nav';
 
 export default function CameraScreen() {
   const { t } = useI18n();
@@ -25,7 +26,7 @@ export default function CameraScreen() {
     return (
       <View style={[styles.permission, { backgroundColor: colors.bg, paddingTop: insets.top + 12 }]}>
         <View style={{ alignSelf: 'flex-start' }}>
-          <IconButton icon="close" label={t('common.close')} onPress={() => router.back()} />
+          <IconButton icon="close" label={t('common.close')} onPress={() => goBack()} />
         </View>
         <View style={styles.permissionBody}>
           <Txt variant="title" align="center">
@@ -56,7 +57,7 @@ export default function CameraScreen() {
     <View style={styles.fill}>
       <CameraView ref={camera} style={StyleSheet.absoluteFill} facing={facing} />
       <View style={[styles.top, { paddingTop: insets.top + 12 }]}>
-        <IconButton icon="close" label={t('common.close')} onPress={() => router.back()} />
+        <IconButton icon="close" label={t('common.close')} onPress={() => goBack()} />
         <Txt variant="label" style={styles.hint}>
           {t('scan.tipSpread')}
         </Txt>

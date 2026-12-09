@@ -46,6 +46,11 @@ export const ICONS = {
   ruler: { ios: 'ruler', md: 'straighten' },
   send: { ios: 'paperplane', md: 'send' },
   thermometer: { ios: 'thermometer.medium', md: 'thermostat' },
+  mail: { ios: 'envelope', md: 'mail' },
+  cloud: { ios: 'checkmark.icloud', md: 'cloud_done' },
+  cloudOff: { ios: 'icloud.slash', md: 'cloud_off' },
+  sync: { ios: 'arrow.triangle.2.circlepath', md: 'sync' },
+  logout: { ios: 'rectangle.portrait.and.arrow.right', md: 'logout' },
 } satisfies Record<string, IconDef>;
 
 export type IconName = keyof typeof ICONS;

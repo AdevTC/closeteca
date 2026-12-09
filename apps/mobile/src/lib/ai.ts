@@ -1,6 +1,7 @@
 import {
   createId,
   demoScanResult,
+  newId,
   generateOutfits,
   nearestFamily,
   category as categoryDef,
@@ -17,6 +18,7 @@ import {
 import { ImageManipulator, SaveFormat } from 'expo-image-manipulator';
 
 import { localToday } from './format';
+import { accountId } from './store';
 import { supabase } from './supabase';
 
 export interface ScanResult {
@@ -36,6 +38,7 @@ interface DetectedGarment {
   styles: StyleArchetype[];
   brand: string | null;
   cutoutUrl: string | null;
+  imagePath: string | null;
 }
 
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
@@ -58,7 +61,7 @@ function fromDetected(d: DetectedGarment): Garment {
   const def = categoryDef(d.category);
   const now = new Date().toISOString();
   return {
-    id: createId('g'),
+    id: newId(),
     name: d.name,
     category: d.category,
     brand: d.brand ?? undefined,
@@ -69,6 +72,7 @@ function fromDetected(d: DetectedGarment): Garment {
     formality: Math.min(5, Math.max(1, Math.round(d.formality))) as Garment['formality'],
     styles: d.styles,
     imageUri: d.cutoutUrl ?? undefined,
+    imagePath: d.imagePath ?? undefined,
     status: 'available',
     wearsSinceWash: 0,
     visibility: 'private',
@@ -78,18 +82,17 @@ function fromDetected(d: DetectedGarment): Garment {
 }
 
 /**
- * Photo → garments. With a backend: upload to the private `scans` bucket and run the
- * SAM 3 + Claude pipeline. Without one: a convincing simulation so the flow can be tried.
+ * Photo → garments. Signed in: upload to the private `scans` bucket and run the SAM 3 + Claude
+ * pipeline. In the demo or as a guest: a convincing simulation so the flow can be tried.
  */
 export async function scanPhoto(uri: string, seed: number, locale: Locale): Promise<ScanResult> {
-  if (!supabase) {
+  const owner = accountId();
+  if (!supabase || !owner) {
     await wait(3200);
     return { garments: demoScanResult(seed, localToday()), demo: true };
   }
   const prepared = await prepare(uri);
   const body = await (await fetch(prepared.uri)).arrayBuffer();
-  const { data: auth } = await supabase.auth.getUser();
-  const owner = auth.user?.id ?? 'anonymous';
   const path = `${owner}/${createId('scan')}.jpg`;
   const upload = await supabase.storage.from('scans').upload(path, body, { contentType: 'image/jpeg' });
   if (upload.error) throw upload.error;
@@ -132,7 +135,7 @@ export async function askStylist(prompt: string, garments: Garment[], weather: W
   const temp = guessTemperature(prompt);
   const context = temp !== undefined ? { date: localToday(), tempMax: temp + 3, tempMin: temp - 5, precipitation: 0, condition: 'clear' as const } : weather;
 
-  if (supabase) {
+  if (supabase && accountId()) {
     const { data, error } = await supabase.functions.invoke<{ garmentIds: string[]; note: string }>('suggest-outfits', {
       body: { prompt, occasion, weather: context, garments: garments.map(compactGarment), locale },
     });

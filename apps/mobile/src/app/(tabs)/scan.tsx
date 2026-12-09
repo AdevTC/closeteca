@@ -13,7 +13,7 @@ import { Txt } from '@/components/ui/text';
 import { localToday } from '@/lib/format';
 import { useI18n } from '@/lib/i18n';
 import type { IconName } from '@/lib/icons';
-import { isDemoMode } from '@/lib/supabase';
+import { useSampleMode } from '@/lib/store';
 import { useTheme } from '@/lib/theme';
 
 const SAMPLE = demoCloset(localToday());
@@ -52,6 +52,7 @@ function ScanIllustration({ width }: { width: number }) {
 
 export default function ScanScreen() {
   const { t } = useI18n();
+  const sample = useSampleMode();
   const { colors } = useTheme();
   const { width } = useWindowDimensions();
   const contentWidth = Math.min(width, 560) - 40;
@@ -88,7 +89,7 @@ export default function ScanScreen() {
         </View>
       </View>
 
-      {isDemoMode ? (
+      {sample ? (
         <Card tone="brass">
           <View style={styles.tip}>
             <Icon name="bolt" size={18} color={colors.brass} />
