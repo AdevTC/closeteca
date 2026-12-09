@@ -75,7 +75,8 @@
           "color": "#E5484D",
           "defaultChannel": "social"
         }
-      ]
+      ],
+      "expo-sharing"
     ],
     "experiments": {
       "typedRoutes": true,

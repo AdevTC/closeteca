@@ -124,6 +124,12 @@ tests; la parte de red en `apps/mobile/src/lib/sync.ts`.
 - Al cerrar sesión se intenta subir lo pendiente y se borra el armario del dispositivo.
 - Eliminar cuenta (`delete-account`) borra las fotos de los buckets y el usuario; todo lo demás cae
   en cascada. Lo exigen App Store y Google Play.
+- Descargar mis datos (RGPD, acceso y portabilidad): `export_my_data()` devuelve en un JSON todo lo
+  que guardamos de ti. Exporta las filas enteras, así que las columnas nuevas entran solas. Deja fuera
+  los campos internos, el token de push y la copia del contenido ajeno que guarda una denuncia; a las
+  demás personas las nombra por su @usuario. La app añade enlaces firmados de 7 días a cada foto
+  (`@vaultrobe/core/export`) y comparte el archivo con la hoja del sistema (en la web, lo descarga).
+  Si añades una tabla con datos de una persona, añádela también a la exportación.
 - Las fotos recortadas viven en el bucket privado `garments`; la app guarda su ruta y pide URLs
   firmadas de un año, que renueva un mes antes de caducar.
 - Una fila que Postgres rechaza por sus datos se descarta de la cola (con aviso en consola) para

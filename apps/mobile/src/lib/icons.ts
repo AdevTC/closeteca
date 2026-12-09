@@ -54,6 +54,7 @@ export const ICONS = {
   clock: { ios: 'clock', md: 'schedule' },
   comment: { ios: 'bubble.right', md: 'chat_bubble_outline' },
   share: { ios: 'square.and.arrow.up', md: 'share' },
+  download: { ios: 'square.and.arrow.down', md: 'download' },
   flag: { ios: 'flag', md: 'outlined_flag' },
   block: { ios: 'hand.raised', md: 'block' },
   personAdd: { ios: 'person.badge.plus', md: 'person_add' },
