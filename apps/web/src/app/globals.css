@@ -779,11 +779,106 @@ a {
 /* Footer */
 .footer {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
-  gap: 16px;
+  gap: 12px 24px;
   padding: 24px var(--gutter) 40px;
   color: var(--thread-muted);
   font-size: 0.9rem;
+}
+
+.footer__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+}
+
+.footer__links a {
+  text-underline-offset: 3px;
+  text-decoration-color: var(--seam);
+}
+
+.footer__links a:hover {
+  color: var(--thread);
+  text-decoration-color: currentColor;
+}
+
+/* ---------------------------------------------------------------- legal pages (/privacy, /terms, /delete-account) */
+
+/* One column at reading width, like the care label sewn into a seam. */
+.legal {
+  max-width: calc(40rem + 2 * var(--gutter));
+  padding: clamp(24px, 5vw, 56px) var(--gutter) clamp(40px, 6vw, 72px);
+}
+
+.legal__title {
+  margin: 0;
+  font-family: var(--display);
+  font-weight: 800;
+  font-size: clamp(2.4rem, 6vw, 3.8rem);
+  line-height: 0.95;
+  text-wrap: balance;
+}
+
+.legal__updated {
+  margin: 14px 0 0;
+  color: var(--thread-muted);
+  font-size: 0.95rem;
+}
+
+/* A kraft tag still pinned to the garment: this text isn't final yet. */
+.legal__draft {
+  margin: 24px 0 0;
+  padding: 12px 16px;
+  border-radius: 6px;
+  background: var(--kraft);
+  color: var(--kraft-ink);
+  font-size: 0.95rem;
+}
+
+.legal__section {
+  margin-top: 36px;
+  padding-top: 20px;
+  border-top: 1px solid var(--seam);
+}
+
+.legal__section h2 {
+  margin: 0 0 10px;
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: 1.6rem;
+  line-height: 1.1;
+}
+
+.legal p,
+.legal li {
+  max-width: 40rem;
+}
+
+.legal__section p {
+  margin: 0 0 12px;
+}
+
+.legal ul {
+  margin: 0 0 12px;
+  padding-left: 1.2em;
+}
+
+.legal li {
+  margin-bottom: 8px;
+}
+
+.legal li::marker {
+  color: var(--selvedge);
+}
+
+.legal > p:last-child {
+  margin-top: 40px;
+}
+
+.legal a {
+  color: var(--brass);
+  text-underline-offset: 3px;
 }
 
 /* ---------------------------------------------------------------- public profile (/u/<handle>) */

@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { deleteAccount, pendingChanges, signOut } from '@/lib/auth';
+import { exportMyData } from '@/lib/export';
 import { confirmDestructive, toast } from '@/lib/feedback';
 import { useI18n } from '@/lib/i18n';
 import { shareLink } from '@/lib/share';
@@ -19,7 +20,7 @@ import { Section } from './ui/screen';
 import { Segmented } from './ui/segmented';
 import { Txt } from './ui/text';
 
-/** Sign-in state, sync health and the account's way out (sign out, delete). */
+/** Sign-in state, sync health, your data and the account's way out (sign out, delete). */
 export function AccountSection() {
   const { t, locale } = useI18n();
   const { colors } = useTheme();
@@ -28,7 +29,7 @@ export function AccountSection() {
   const pending = useVault((s) => pendingCount(normalizeOutbox(s.outbox)));
   const lastSyncedAt = useVault((s) => s.lastSyncedAt);
   const status = useSyncStatus((s) => s.status);
-  const [busy, setBusy] = useState<'out' | 'delete' | null>(null);
+  const [busy, setBusy] = useState<'out' | 'delete' | 'export' | null>(null);
 
   if (isDemoMode) {
     return (
@@ -70,6 +71,17 @@ export function AccountSection() {
     });
   };
 
+  const doExport = () => {
+    setBusy('export');
+    // Unsent changes go up first, so the file has everything you see.
+    syncNow()
+      .catch(() => undefined)
+      .then(exportMyData)
+      .then(() => toast(t('account.exportReady')))
+      .catch(() => toast(t('account.exportFailed')))
+      .finally(() => setBusy(null));
+  };
+
   const doDelete = () =>
     confirmDestructive(t('account.deleteAccount'), t('account.deleteAccountBody'), t('account.deleteConfirm'), t('common.cancel'), () => {
       setBusy('delete');
@@ -93,6 +105,10 @@ export function AccountSection() {
       <View style={styles.row}>
         <Button label={t('account.syncNow')} icon="sync" variant="secondary" size="sm" loading={status === 'syncing'} onPress={() => void syncNow()} />
         <Button label={t('account.signOut')} icon="logout" variant="ghost" size="sm" loading={busy === 'out'} onPress={doSignOut} />
+      </View>
+      <View style={{ gap: 8 }}>
+        <Button label={t('account.export')} icon="download" variant="secondary" size="sm" loading={busy === 'export'} onPress={doExport} style={{ alignSelf: 'flex-start' }} />
+        <Txt variant="caption">{t('account.exportBody')}</Txt>
       </View>
       <Button label={t('account.deleteAccount')} variant="danger" size="sm" loading={busy === 'delete'} onPress={doDelete} style={{ alignSelf: 'flex-start' }} />
     </Section>

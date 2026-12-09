@@ -23,13 +23,21 @@ export const FALLBACK_COORDINATES: Coordinates = { latitude: 40.4168, longitude:
  * 7-day forecast from Open-Meteo (free, no API key, CORS-enabled).
  * Works in React Native, browsers and Deno.
  */
-export async function fetchForecast(coords: Coordinates, signal?: AbortSignal): Promise<WeatherSnapshot[]> {
-  const url =
+/**
+ * The Open-Meteo request. Coordinates go to one decimal (about 10 km): plenty for a forecast, and
+ * a third party never learns where you live.
+ */
+export function forecastUrl(coords: Coordinates): string {
+  return (
     'https://api.open-meteo.com/v1/forecast' +
-    `?latitude=${coords.latitude.toFixed(3)}&longitude=${coords.longitude.toFixed(3)}` +
+    `?latitude=${coords.latitude.toFixed(1)}&longitude=${coords.longitude.toFixed(1)}` +
     '&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max' +
-    '&timezone=auto&forecast_days=7';
-  const res = await fetch(url, { signal });
+    '&timezone=auto&forecast_days=7'
+  );
+}
+
+export async function fetchForecast(coords: Coordinates, signal?: AbortSignal): Promise<WeatherSnapshot[]> {
+  const res = await fetch(forecastUrl(coords), { signal });
   if (!res.ok) throw new Error(`Open-Meteo ${res.status}`);
   const json = (await res.json()) as {
     daily: {

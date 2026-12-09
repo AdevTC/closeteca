@@ -14,6 +14,8 @@ cuentas, publicar).
 - `docs/ROADMAP.md` — fases y qué falta (marca las casillas al terminar algo)
 - `docs/ARCHITECTURE.md` — stack, pipeline de IA, modelo de datos, variables de entorno
 - `docs/DESIGN.md` — sistema de diseño "Selvedge" (colores, tipografía, voz)
+- `docs/LAUNCH.md` — lo que depende del fundador (nombre, cuentas, pagos, legal), paso a paso;
+  marca las casillas cuando te diga que ha terminado uno
 
 ## Estructura
 

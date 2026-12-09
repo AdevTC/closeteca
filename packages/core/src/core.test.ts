@@ -5,6 +5,7 @@ import {
   demoWearLogs,
   filterGarments,
   fitVerdict,
+  forecastUrl,
   forgotten,
   generateOutfits,
   indexWears,
@@ -183,6 +184,14 @@ describe('stats, filters and style', () => {
     const dna = computeStyleDNA(closet);
     expect(Object.values(dna.scores).reduce((a, b) => a + b, 0)).toBeCloseTo(1);
     expect(['minimal', 'classic', 'smart_casual', 'streetwear']).toContain(dna.primary);
+  });
+});
+
+describe('weather', () => {
+  it('only tells Open-Meteo roughly where you are', () => {
+    const url = forecastUrl({ latitude: 40.41678, longitude: -3.70379 });
+    expect(url).toContain('latitude=40.4&longitude=-3.7&');
+    expect(url).not.toContain('40.41');
   });
 });
 
