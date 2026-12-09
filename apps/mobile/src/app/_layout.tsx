@@ -12,6 +12,7 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { ToastHost } from '@/components/ui/bits';
 import { startAuthListener, useAuth } from '@/lib/auth';
 import { i18n, resolveLocale } from '@/lib/i18n';
+import { useLiveSync } from '@/lib/live';
 import { useNotificationRouting } from '@/lib/notifications';
 import { useReminderEngine } from '@/lib/reminders';
 import { useVault } from '@/lib/store';
@@ -92,6 +93,7 @@ function Navigation() {
   const theme = useTheme();
   const access = useAccess();
   useSyncEngine(access.signedIn);
+  useLiveSync(useVault((s) => (access.signedIn ? (s.account?.userId ?? null) : null)));
   useNotificationRouting();
   useReminderEngine();
   const base = theme.name === 'dark' ? DarkTheme : DefaultTheme;
