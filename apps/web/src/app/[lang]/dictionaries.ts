@@ -57,7 +57,12 @@ const es = {
     ],
   },
   closing: { title: 'Tu armario cabe en el bolsillo', body: 'Escanea la etiqueta con la cámara del móvil para descargar Vaultrobe.' },
-  footer: { rights: 'Vaultrobe' },
+  footer: { rights: 'Vaultrobe', privacy: 'Privacidad', terms: 'Condiciones', deleteAccount: 'Eliminar tu cuenta' },
+  legal: {
+    updated: (date: string) => `Última actualización: ${date}`,
+    draft: 'Borrador pendiente de revisión legal. Los datos entre corchetes se completarán antes del lanzamiento.',
+    back: 'Volver a Vaultrobe',
+  },
   profile: {
     metaTitle: (name: string, handle: string) => `${name} (@${handle}) en Vaultrobe`,
     metaPublic: (name: string, count: number) =>
@@ -135,7 +140,12 @@ const en: Dictionary = {
     ],
   },
   closing: { title: 'Your closet fits in your pocket', body: 'Scan the tag with your phone camera to download Vaultrobe.' },
-  footer: { rights: 'Vaultrobe' },
+  footer: { rights: 'Vaultrobe', privacy: 'Privacy', terms: 'Terms', deleteAccount: 'Delete your account' },
+  legal: {
+    updated: (date: string) => `Last updated: ${date}`,
+    draft: 'Draft pending legal review. Details in brackets will be filled in before launch.',
+    back: 'Back to Vaultrobe',
+  },
   profile: {
     metaTitle: (name: string, handle: string) => `${name} (@${handle}) on Vaultrobe`,
     metaPublic: (name: string, count: number) =>

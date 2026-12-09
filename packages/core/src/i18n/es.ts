@@ -645,6 +645,16 @@ export const es = {
     handleFree: 'Disponible',
     finish: 'Empezar',
   },
+  legal: {
+    privacy: 'Política de privacidad',
+    terms: 'Condiciones de uso',
+    accept: 'Acepto las <terms>condiciones de uso</terms> y la <privacy>política de privacidad</privacy>, y tengo 16 años o más.',
+    zeroTolerance: 'En Vaultrobe no se tolera el contenido ofensivo ni el acoso: puedes denunciar y bloquear a cualquiera, y revisamos cada denuncia en menos de 24 horas.',
+    updatedTitle: 'Hemos actualizado las condiciones',
+    updatedBody: 'Léelas y acéptalas para seguir usando Vaultrobe.',
+    acceptAndContinue: 'Aceptar y seguir',
+    saveError: 'No se ha podido guardar. Inténtalo otra vez.',
+  },
   account: {
     title: 'Cuenta',
     signedInAs: 'Has entrado como {{email}}',

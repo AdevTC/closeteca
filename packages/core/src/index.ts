@@ -21,5 +21,6 @@ export * from './sync';
 export * from './signature';
 export * from './duplicates';
 export * from './export';
+export * from './legal';
 export { es, type Messages } from './i18n/es';
 export { en } from './i18n/en';

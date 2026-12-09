@@ -189,6 +189,8 @@ export interface Profile {
   suspendedAt?: string;
   /** Which activity reaches your phone. Default: everything but likes. */
   pushPrefs?: PushPrefs;
+  /** The version of the terms this account accepted (TERMS_VERSION). Set by the server only. */
+  termsVersion?: string;
 }
 
 export type WeatherCondition = 'clear' | 'cloudy' | 'fog' | 'rain' | 'snow' | 'storm';

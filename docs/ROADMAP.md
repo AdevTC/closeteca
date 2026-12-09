@@ -78,7 +78,8 @@ Cada fase termina con algo que se puede usar y enseñar. Las casillas marcadas y
 - [ ] Builds con EAS, TestFlight y pruebas internas de Google Play
 - [ ] Ficha de tienda en ES/EN, capturas, vídeo
 - [x] Borrado de cuenta desde la app (fotos y datos), como piden App Store y Google Play
-- [ ] Política de privacidad, términos y exportación de datos (RGPD)
+- [x] Política de privacidad, condiciones de uso y página de borrado de cuenta en la web; aceptar las condiciones al crear la cuenta
+- [x] Exportación de tus datos (RGPD): "Descargar mis datos" en el perfil, un JSON con enlaces a tus fotos
 
 ## Fase 5 — Más allá
 
