@@ -48,6 +48,14 @@ const CHUNK = 200;
 const IMAGE_URL_TTL = 60 * 60 * 24 * 365; // seconds; refreshed a month before it runs out
 const DEBOUNCE_MS = 1500;
 const POLL_MS = 3 * 60_000;
+/** With live sync connected, polling is only a safety net: every this many rounds. */
+const LIVE_POLL_EVERY = 5;
+
+let live = false;
+/** Set by the live channel (live.ts): connected means other devices' changes arrive on their own. */
+export function setLive(connected: boolean): void {
+  live = connected;
+}
 
 class SyncAborted extends Error {}
 
@@ -296,8 +304,9 @@ export async function settleSync(): Promise<void> {
 
 /**
  * Mount once at the root: syncs on sign-in, shortly after each local change, when the app comes
- * back to the foreground and every few minutes while it's open. Also pauses token refresh in the
- * background, as Supabase recommends for React Native.
+ * back to the foreground, when another device changes something (live.ts) and, as a safety net,
+ * every few minutes while it's open (every quarter of an hour while live sync is connected). Also
+ * pauses token refresh in the background, as Supabase recommends for React Native.
  */
 export function useSyncEngine(enabled: boolean) {
   useEffect(() => {
@@ -322,8 +331,10 @@ export function useSyncEngine(enabled: boolean) {
         client.auth.stopAutoRefresh();
       }
     });
+    let rounds = 0;
     const poll = setInterval(() => {
-      if (AppState.currentState === 'active') void syncNow();
+      rounds++;
+      if (AppState.currentState === 'active' && (!live || rounds % LIVE_POLL_EVERY === 0)) void syncNow();
     }, POLL_MS);
 
     return () => {

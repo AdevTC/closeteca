@@ -27,7 +27,8 @@ Cada fase termina con algo que se puede usar y enseñar. Las casillas marcadas y
       por navegador (PKCE), elección de @usuario, modo invitado con el armario de ejemplo
 - [ ] Activar Apple y Google (necesitan cuenta de Apple Developer y cliente OAuth de Google)
 - [x] Sincronización local ↔ Supabase (local-first, cola de cambios offline, lápidas, URLs firmadas)
-- [ ] Sincronización en vivo entre dispositivos abiertos (Supabase Realtime) en lugar de sondeo
+- [x] Sincronización en vivo entre dispositivos abiertos (Supabase Realtime): un aviso sin datos por
+  canal privado dispara la sincronización normal; el sondeo queda como red de seguridad
 - [x] Funciones `scan-garments` (Claude + SAM 3, recorte transparente, borra la foto) y `suggest-outfits`, con tipos verificados
 - [ ] Probar el escaneo real con claves (Supabase, Anthropic, fal) y ajustar el prompt con fotos de verdad
 - [ ] Eliminación de fondo en el dispositivo (Vision en iOS / ML Kit en Android) como vista previa instantánea

@@ -83,8 +83,9 @@ sesión, la bienvenida y el acceso, o la app con el armario de ejemplo como invi
 usuario elegido, la pantalla de usuario; con sesión, la app.
 
 **Local-first.** El dispositivo manda en lo que ves; cada cambio entra en una cola (`outbox`) y se
-sube cuando hay sesión y red (al cambiar algo, con 1,5 s de margen; al volver a primer plano; cada
-3 min con la app abierta). Después se bajan las filas cambiadas desde el último cursor
+sube cuando hay sesión y red (al cambiar algo, con 1,5 s de margen; al volver a primer plano; cuando
+otro dispositivo cambia algo, ver abajo; y como red de seguridad cada 3 min con la app abierta, o
+cada 15 min mientras la sincronización en vivo está conectada). Después se bajan las filas cambiadas desde el último cursor
 (`updated_at`, puesto por el servidor, con 5 s de solape) y se fusionan: gana la última escritura,
 salvo lo que sigue en tu cola, que gana a una copia más vieja del servidor. Los borrados son
 lápidas (`deleted_at`) que solo ve su dueño. Las reglas puras están en `@vaultrobe/core/sync` con
@@ -100,6 +101,13 @@ tests; la parte de red en `apps/mobile/src/lib/sync.ts`.
   firmadas de un año, que renueva un mes antes de caducar.
 - Una fila que Postgres rechaza por sus datos se descarta de la cola (con aviso en consola) para
   que no bloquee el resto.
+- **En vivo entre dispositivos** (`apps/mobile/src/lib/live.ts`): cuando cambian tus prendas, tus
+  registros de uso, tus conjuntos, tu plan, tu pasaporte de tallas o tu perfil, un trigger manda un
+  aviso sin datos (`realtime.send`) a tu canal privado de Realtime `sync:<tu id>`: uno por sentencia,
+  no por fila. Cada dispositivo abierto escucha su canal y, al oírlo, hace la sincronización
+  normal. La actividad nueva avisa igual a quien la recibe (evento `activity`), y la campana y
+  Social se actualizan solas. Solo tú puedes escuchar tu canal y nadie puede escribir en él
+  (políticas en `realtime.messages`). Al reconectar se sincroniza para recuperar lo perdido.
 
 ## Social
 
