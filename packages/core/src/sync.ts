@@ -83,22 +83,40 @@ export function markProfile(outbox: Outbox, part: 'profile' | 'sizePassport'): O
   return { ...outbox, rev, [part]: rev };
 }
 
-/** After a push: drops the entries that were sent and haven't changed since. */
+/**
+ * After a push: drops the entries that were sent and haven't changed since. Returns the same
+ * outbox when nothing went, so rows the server is holding back don't set off another push.
+ */
 export function acknowledge(outbox: Outbox, sent: Outbox): Outbox {
+  let changed = false;
   const next: Outbox = { ...outbox };
   for (const table of SYNC_TABLES) {
     const entries = { ...outbox[table] };
     for (const [key, entry] of Object.entries(sent[table])) {
-      if (entries[key]?.rev === entry.rev) delete entries[key];
+      if (entries[key]?.rev === entry.rev) {
+        delete entries[key];
+        changed = true;
+      }
     }
     next[table] = entries;
   }
   const removeFiles = { ...outbox.removeFiles };
-  for (const [path, rev] of Object.entries(sent.removeFiles)) if (removeFiles[path] === rev) delete removeFiles[path];
+  for (const [path, rev] of Object.entries(sent.removeFiles)) {
+    if (removeFiles[path] === rev) {
+      delete removeFiles[path];
+      changed = true;
+    }
+  }
   next.removeFiles = removeFiles;
-  if (sent.profile !== null && outbox.profile === sent.profile) next.profile = null;
-  if (sent.sizePassport !== null && outbox.sizePassport === sent.sizePassport) next.sizePassport = null;
-  return next;
+  if (sent.profile !== null && outbox.profile === sent.profile) {
+    next.profile = null;
+    changed = true;
+  }
+  if (sent.sizePassport !== null && outbox.sizePassport === sent.sizePassport) {
+    next.sizePassport = null;
+    changed = true;
+  }
+  return changed ? next : outbox;
 }
 
 export function pendingCount(outbox: Outbox): number {
@@ -201,6 +219,8 @@ export interface ProfileRow {
   /** Read-only for the owner: only moderation sets it. */
   suspended_at?: string | null;
   push_prefs?: unknown;
+  /** Read-only for the owner: subscriptions set it. */
+  plan_expires_at?: string | null;
 }
 
 export interface SizePassportRow {
@@ -348,6 +368,8 @@ export function rowToProfile(r: ProfileRow, passport: SizePassportEntry[]): Prof
     closetVisibility: (r.closet_visibility as Visibility | undefined) ?? 'friends',
     suspendedAt: opt(r.suspended_at),
     pushPrefs: parsePushPrefs(r.push_prefs),
+    plan: r.plan === 'pro' || r.plan === 'pro_plus' ? r.plan : 'free',
+    planExpiresAt: opt(r.plan_expires_at),
   };
 }
 

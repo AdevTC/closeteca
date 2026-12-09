@@ -20,5 +20,6 @@ export * from './reminders';
 export * from './sync';
 export * from './signature';
 export * from './duplicates';
+export * from './plans';
 export { es, type Messages } from './i18n/es';
 export { en } from './i18n/en';
