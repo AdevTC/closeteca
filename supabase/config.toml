@@ -1,14 +1,14 @@
-# Supabase CLI config. Only what Vaultrobe changes from the defaults; run `npx supabase start`
+# Supabase CLI config. Only what Closeteca changes from the defaults; run `npx supabase start`
 # for a local stack and `npx supabase db push` / `npx supabase functions deploy` for the cloud.
-project_id = "vaultrobe"
+project_id = "closeteca"
 
 [api]
 max_rows = 1000
 
 [auth]
-site_url = "vaultrobe://"
+site_url = "closeteca://"
 # The app (native scheme), Expo Go and the web build on localhost while developing.
-additional_redirect_urls = ["vaultrobe://auth-callback", "https://vaultrobe.app/auth-callback", "exp://**", "http://localhost:8081/**"]
+additional_redirect_urls = ["closeteca://auth-callback", "https://closeteca.com/auth-callback", "exp://**", "http://localhost:8081/**"]
 enable_signup = true
 
 [auth.email]
@@ -22,18 +22,18 @@ max_frequency = "30s"
 # Branded, bilingual emails. On the hosted project, paste these in Auth > Email templates
 # (or run `npx supabase config push`).
 [auth.email.template.magic_link]
-subject = "Tu código de Vaultrobe / Your Vaultrobe code"
+subject = "Tu código de Closeteca / Your Closeteca code"
 content_path = "./supabase/templates/code.html"
 
 [auth.email.template.confirmation]
-subject = "Tu código de Vaultrobe / Your Vaultrobe code"
+subject = "Tu código de Closeteca / Your Closeteca code"
 content_path = "./supabase/templates/code.html"
 
 # Social sign-in. Needs an Apple Developer account and a Google Cloud OAuth client; then set
 # EXPO_PUBLIC_AUTH_PROVIDERS=apple,google in the app.
 [auth.external.apple]
 enabled = false
-client_id = "app.vaultrobe"
+client_id = "com.closeteca"
 secret = "env(SUPABASE_AUTH_EXTERNAL_APPLE_SECRET)"
 
 [auth.external.google]
@@ -68,5 +68,5 @@ verify_jwt = false
 project_id = "tqkjpqovfhmiltyqrulz"
 
 [remotes.production.auth]
-site_url = "vaultrobe://"
-additional_redirect_urls = ["vaultrobe://auth-callback"]
+site_url = "closeteca://"
+additional_redirect_urls = ["closeteca://auth-callback"]

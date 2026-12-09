@@ -1,4 +1,4 @@
-import type { Palette } from '@vaultrobe/core';
+import type { Palette } from '@closeteca/core';
 import { Text, type TextProps, type TextStyle } from 'react-native';
 
 import { useTheme } from '@/lib/theme';

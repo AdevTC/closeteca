@@ -33,13 +33,13 @@ import {
   type SocialGraph,
   type SocialPerson,
   type WhereFromQuestion,
-} from '@vaultrobe/core';
+} from '@closeteca/core';
 import { useFocusEffect } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
 import { create } from 'zustand';
 
 import { localToday } from './format';
-import { accountId, useSampleMode, useVault } from './store';
+import { accountId, useSampleMode, useCloset } from './store';
 import { supabase } from './supabase';
 import { check, chunks, isNetworkError } from './sync';
 
@@ -75,7 +75,7 @@ export type SocialMode = 'demo' | 'live';
 /** Signed in → real people from Supabase; demo build or guest → the sample friends. */
 export function useSocialMode(): SocialMode {
   const sample = useSampleMode();
-  const signedIn = useVault((s) => s.account !== null);
+  const signedIn = useCloset((s) => s.account !== null);
   return !sample && signedIn && supabase ? 'live' : 'demo';
 }
 
@@ -137,7 +137,7 @@ function me(): string {
 }
 
 function myCard(): PersonSummary {
-  const { profile } = useVault.getState();
+  const { profile } = useCloset.getState();
   return { id: accountId() ?? 'me', handle: profile.handle, name: profile.name || profile.handle, avatarHue: profile.avatarHue };
 }
 
@@ -202,8 +202,8 @@ async function load(): Promise<void> {
     const friendLogs = following.length
       ? (check(await db.from('wear_logs').select('id, owner_id, worn_on, garment_ids, updated_at').in('owner_id', following).gte('worn_on', since).is('deleted_at', null)) as Array<{ id: string; owner_id: string; worn_on: string; garment_ids: string[]; updated_at: string }>)
       : [];
-    const vault = useVault.getState();
-    const myLogs = vault.wearLogs.filter((l) => l.date >= since && l.date <= today && isUuid(l.id)).map((l) => ({ id: l.id, ownerId: userId, date: l.date, garmentIds: l.garmentIds }));
+    const closet = useCloset.getState();
+    const myLogs = closet.wearLogs.filter((l) => l.date >= since && l.date <= today && isUuid(l.id)).map((l) => ({ id: l.id, ownerId: userId, date: l.date, garmentIds: l.garmentIds }));
     const logs = [...friendLogs.map((l) => ({ id: l.id, ownerId: l.owner_id, date: l.worn_on, garmentIds: l.garment_ids, updatedAt: l.updated_at })), ...myLogs];
     const logIds = logs.map((l) => l.id);
 
@@ -223,7 +223,7 @@ async function load(): Promise<void> {
       today,
       people,
       logs,
-      garments: [...shared.map((s) => s.garment), ...vault.garments],
+      garments: [...shared.map((s) => s.garment), ...closet.garments],
       likes: likes.map((l) => ({ wearLogId: l.wear_log_id, userId: l.user_id })),
       comments: comments.map((c) => ({ id: c.id, wearLogId: c.wear_log_id, authorId: c.author_id, body: c.body, createdAt: c.created_at })),
     });
@@ -249,7 +249,7 @@ const STALE_MS = 20_000;
 
 /** Loads social data when a social screen comes into view, if it's missing, stale or someone else's. */
 export function useSocialLoader(mode: SocialMode) {
-  const account = useVault((s) => s.account?.userId ?? null);
+  const account = useCloset((s) => s.account?.userId ?? null);
   useFocusEffect(
     useCallback(() => {
       if (mode !== 'live' || !account) return;
@@ -337,7 +337,7 @@ export async function removeFollower(personId: string): Promise<void> {
 // Blocking and reports
 // ---------------------------------------------------------------------------------------------
 
-export { REPORT_REASONS, type ReportReason } from '@vaultrobe/core';
+export { REPORT_REASONS, type ReportReason } from '@closeteca/core';
 
 export async function block(personId: string): Promise<void> {
   const userId = me();
@@ -509,7 +509,7 @@ export async function searchPeople(query: string, mode: SocialMode): Promise<Soc
   const q = normalizeQuery(query);
   if (!q) return [];
   if (mode === 'demo') {
-    const following = useVault.getState().following;
+    const following = useCloset.getState().following;
     return demoPeople(socialData().friends, following).filter((p) => p.handle.includes(q) || p.name.toLowerCase().includes(q));
   }
   me();
@@ -584,7 +584,7 @@ function demoPosts(): FeedPost[] {
 function demoPerson(id: string | undefined): PersonPage | null {
   const friend = socialData().friends.find((f) => f.id === id);
   if (!friend) return null;
-  const following = useVault.getState().following;
+  const following = useCloset.getState().following;
   const [person] = demoPeople([friend], following);
   return { person: person!, counts: null, garments: friend.closet.map((garment) => ({ garment, ownerId: friend.id })), locked: false };
 }
@@ -610,8 +610,8 @@ export interface SocialView {
 /** What the social tab shows, in either mode. */
 export function useSocialView(mode: SocialMode): SocialView {
   const live = useSocial();
-  const following = useVault((s) => s.following);
-  const account = useVault((s) => s.account?.userId ?? null);
+  const following = useCloset((s) => s.following);
+  const account = useCloset((s) => s.account?.userId ?? null);
   if (mode === 'live') {
     // Never show the previous account's people while the new one loads.
     if (live.userId !== account) return { status: 'loading', graph: EMPTY_GRAPH, feed: [], mine: [], questions: [], stories: [] };

@@ -1,4 +1,4 @@
-import { computeStyleDNA, generateOutfits, indexWears, planWeek, type Garment, type Occasion, type ScoredOutfit } from '@vaultrobe/core';
+import { computeStyleDNA, generateOutfits, indexWears, planWeek, type Garment, type Occasion, type ScoredOutfit } from '@closeteca/core';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
@@ -16,7 +16,7 @@ import { haptic, toast } from '@/lib/feedback';
 import { localToday, weekdayShort, timeSeed } from '@/lib/format';
 import { useI18n } from '@/lib/i18n';
 import { WEATHER_ICONS } from '@/lib/icons';
-import { useVault } from '@/lib/store';
+import { useCloset } from '@/lib/store';
 import { useTheme } from '@/lib/theme';
 import { useForecast } from '@/lib/use-forecast';
 
@@ -27,11 +27,11 @@ export default function OutfitsScreen() {
   const { t, locale } = useI18n();
   const { colors, radii } = useTheme();
   const { width } = useWindowDimensions();
-  const garments = useVault((s) => s.garments);
-  const logs = useVault((s) => s.wearLogs);
-  const plan = useVault((s) => s.plan);
-  const saved = useVault((s) => s.savedOutfits);
-  const { saveOutfit, removeOutfit, logWear, setPlan } = useVault.getState();
+  const garments = useCloset((s) => s.garments);
+  const logs = useCloset((s) => s.wearLogs);
+  const plan = useCloset((s) => s.plan);
+  const saved = useCloset((s) => s.savedOutfits);
+  const { saveOutfit, removeOutfit, logWear, setPlan } = useCloset.getState();
   const forecast = useForecast();
   const [occasion, setOccasion] = useState<Occasion>('everyday');
   const [seed, setSeed] = useState(17);

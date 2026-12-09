@@ -1,9 +1,9 @@
-import { groupQueue, queueSummary, type ModerationCase, type ModerationDecision, type QueueRow } from '@vaultrobe/core';
+import { groupQueue, queueSummary, type ModerationCase, type ModerationDecision, type QueueRow } from '@closeteca/core';
 import { useFocusEffect } from 'expo-router';
 import { useCallback } from 'react';
 import { create } from 'zustand';
 
-import { accountId, useVault } from './store';
+import { accountId, useCloset } from './store';
 import { supabase } from './supabase';
 import { check } from './sync';
 
@@ -96,7 +96,7 @@ export async function loadModeration(): Promise<void> {
 
 /** Refreshes on focus when the data is old or belongs to another account. */
 export function useModerationLoader(enabled = true) {
-  const account = useVault((s) => s.account?.userId ?? null);
+  const account = useCloset((s) => s.account?.userId ?? null);
   useFocusEffect(
     useCallback(() => {
       if (!enabled || !account) return;
@@ -108,7 +108,7 @@ export function useModerationLoader(enabled = true) {
 
 /** True only for the signed-in moderator; checked once per account. */
 export function useIsModerator(): boolean {
-  const account = useVault((s) => s.account?.userId ?? null);
+  const account = useCloset((s) => s.account?.userId ?? null);
   const state = useModeration((s) => (s.userId === account ? s.isModerator : false));
   useFocusEffect(
     useCallback(() => {

@@ -1,4 +1,4 @@
-import { ANSWER_MAX, normalizeShopUrl, storeFromUrl } from '@vaultrobe/core';
+import { ANSWER_MAX, normalizeShopUrl, storeFromUrl } from '@closeteca/core';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
@@ -12,7 +12,7 @@ import { haptic, toast } from '@/lib/feedback';
 import { useI18n } from '@/lib/i18n';
 import { goBack } from '@/lib/nav';
 import { answerQuestion, dismissQuestion, useSocial } from '@/lib/social';
-import { useVault } from '@/lib/store';
+import { useCloset } from '@/lib/store';
 import { useTheme } from '@/lib/theme';
 
 /** Answer "where's it from?" with words, a shop and a link — prefilled from the garment's purchase. */
@@ -21,7 +21,7 @@ export default function AnswerSheet() {
   const { t } = useI18n();
   const { colors } = useTheme();
   const question = useSocial((s) => s.questions.find((q) => q.id === id));
-  const garment = useVault((s) => s.garments.find((g) => g.id === question?.garmentId));
+  const garment = useCloset((s) => s.garments.find((g) => g.id === question?.garmentId));
   const asker = useSocial((s) => (question ? s.people[question.askerId] : undefined));
 
   if (!question || question.status !== 'open') {
@@ -35,7 +35,7 @@ export default function AnswerSheet() {
   return <AnswerForm id={question.id} message={question.message} askerName={asker?.name ?? ''} askerId={question.askerId} garment={garment} />;
 }
 
-function AnswerForm({ id, message, askerName, askerId, garment }: { id: string; message?: string; askerName: string; askerId: string; garment?: ReturnType<typeof useVault.getState>['garments'][number] }) {
+function AnswerForm({ id, message, askerName, askerId, garment }: { id: string; message?: string; askerName: string; askerId: string; garment?: ReturnType<typeof useCloset.getState>['garments'][number] }) {
   const { t } = useI18n();
   const { colors, radii } = useTheme();
   const store0 = garment?.purchase?.store ?? '';

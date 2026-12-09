@@ -1,4 +1,4 @@
-import { availableActions, type Garment, type LaundryAction } from '@vaultrobe/core';
+import { availableActions, type Garment, type LaundryAction } from '@closeteca/core';
 import { router } from 'expo-router';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import Animated, { LinearTransition } from 'react-native-reanimated';
@@ -12,7 +12,7 @@ import { Txt } from '@/components/ui/text';
 import { haptic, toast } from '@/lib/feedback';
 import { useI18n } from '@/lib/i18n';
 import { STATUS_ICONS } from '@/lib/icons';
-import { useVault } from '@/lib/store';
+import { useCloset } from '@/lib/store';
 import { useTheme } from '@/lib/theme';
 
 type Stage = 'basket' | 'washing' | 'ironing';
@@ -28,8 +28,8 @@ export default function LaundryScreen() {
   const { t } = useI18n();
   const { colors, radii, status: tones } = useTheme();
   const insets = useSafeAreaInsets();
-  const garments = useVault((s) => s.garments);
-  const { applyBulk, applyAction } = useVault.getState();
+  const garments = useCloset((s) => s.garments);
+  const { applyBulk, applyAction } = useCloset.getState();
 
   const move = (items: Garment[], action: LaundryAction) => {
     const moved = applyBulk(

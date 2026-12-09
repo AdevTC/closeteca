@@ -1,4 +1,4 @@
-import { TERMS_VERSION } from '@vaultrobe/core';
+import { TERMS_VERSION } from '@closeteca/core';
 
 import { SITE_URL } from './site';
 

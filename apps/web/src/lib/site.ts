@@ -1,5 +1,5 @@
 /** Public URL of this site; the QR code points at its /get route. */
-export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL ?? 'https://vaultrobe.app').replace(/\/$/, '');
+export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL ?? 'https://closeteca.com').replace(/\/$/, '');
 
 /** Store listings. Empty until the apps are published; the page then says "coming soon". */
 export const STORE_URLS = {

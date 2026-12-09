@@ -281,8 +281,8 @@ describe('shop links', () => {
   });
 
   it('tags links once', () => {
-    expect(shopLink('https://cos.com/shirt')).toBe('https://cos.com/shirt?utm_source=vaultrobe&utm_medium=social&utm_campaign=where_from');
-    expect(shopLink('https://cos.com/s?c=1#top', 'friend')).toBe('https://cos.com/s?c=1&utm_source=vaultrobe&utm_medium=social&utm_campaign=friend#top');
+    expect(shopLink('https://cos.com/shirt')).toBe('https://cos.com/shirt?utm_source=closeteca&utm_medium=social&utm_campaign=where_from');
+    expect(shopLink('https://cos.com/s?c=1#top', 'friend')).toBe('https://cos.com/s?c=1&utm_source=closeteca&utm_medium=social&utm_campaign=friend#top');
     expect(shopLink('https://cos.com/s?utm_source=ig')).toBe('https://cos.com/s?utm_source=ig');
   });
 });
@@ -294,7 +294,7 @@ describe('privacy', () => {
     expect(visibleTo('friends', 'follower')).toBe(true);
     expect(visibleTo('friends', 'anyone')).toBe(false);
     expect(visibleTo('private', 'follower')).toBe(false);
-    expect(profileUrl('ana.garcia')).toBe('https://vaultrobe.app/u/ana.garcia');
+    expect(profileUrl('ana.garcia')).toBe('https://closeteca.com/u/ana.garcia');
     const row: ProfileRow = { id: 'x', handle: 'ana', name: 'Ana', avatar_hue: 3, city: null, locale: 'es', plan: 'free', is_private: false, closet_visibility: 'public' };
     const profile = rowToProfile(row, []);
     expect(profile).toMatchObject({ isPrivate: false, closetVisibility: 'public' });
@@ -326,7 +326,7 @@ describe('public web profile', () => {
   it('keeps what it can show and drops anything unexpected', () => {
     const p = parsePublicProfile(row)!;
     expect(p.garments.map((g) => g.id)).toEqual(['g1', 'g3']);
-    expect(p.garments[0]).toMatchObject({ store: 'Levi', url: 'https://levi.com/es/501?utm_source=vaultrobe&utm_medium=social&utm_campaign=profile' });
+    expect(p.garments[0]).toMatchObject({ store: 'Levi', url: 'https://levi.com/es/501?utm_source=closeteca&utm_medium=social&utm_campaign=profile' });
     expect(p.garments[1]).toMatchObject({ pattern: 'solid', styles: ['minimal'], url: undefined });
     expect(p.garments[1]!.colors[0]!.hex).toMatch(/^#/);
   });

@@ -1,4 +1,4 @@
-import { en as enLabels, es as esLabels, publicStyles, type PublicGarment, type PublicProfile } from '@vaultrobe/core';
+import { en as enLabels, es as esLabels, publicStyles, type PublicGarment, type PublicProfile } from '@closeteca/core';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
@@ -32,13 +32,13 @@ export async function generateMetadata({ params }: PageProps<'/[lang]/u/[handle]
     title,
     description,
     alternates: { canonical: path(lang), languages: { es: path('es'), en: path('en') } },
-    openGraph: { title, description, type: 'profile', username: profile.handle, siteName: 'Vaultrobe', url: path(lang), locale: lang === 'es' ? 'es_ES' : 'en_GB' },
+    openGraph: { title, description, type: 'profile', username: profile.handle, siteName: 'Closeteca', url: path(lang), locale: lang === 'es' ? 'es_ES' : 'en_GB' },
     twitter: { card: 'summary_large_image', title, description },
     robots: profile.isPrivate ? { index: false } : undefined,
   };
 }
 
-/** vaultrobe.app/u/<handle>: someone's public pieces on a rail, with where to buy them. */
+/** closeteca.com/u/<handle>: someone's public pieces on a rail, with where to buy them. */
 export default function PublicProfilePage({ params }: PageProps<'/[lang]/u/[handle]'>) {
   return (
     <Suspense fallback={<div className="person-skeleton" aria-busy />}>

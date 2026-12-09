@@ -1,4 +1,4 @@
-import { legalUrl, type LegalPage } from '@vaultrobe/core';
+import { legalUrl, type LegalPage } from '@closeteca/core';
 import * as WebBrowser from 'expo-web-browser';
 
 /** The privacy policy, the terms or the deletion page, in an in-app browser. */

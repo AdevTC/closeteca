@@ -1,4 +1,4 @@
-# Vaultrobe — Hoja de ruta
+# Closeteca — Hoja de ruta
 
 Cada fase termina con algo que se puede usar y enseñar. Las casillas marcadas ya están en el repo.
 
@@ -8,7 +8,7 @@ Cada fase termina con algo que se puede usar y enseñar. Las casillas marcadas y
 - [x] Monorepo: `apps/mobile` (Expo SDK 58), `apps/web` (Next.js 16), `packages/core`, `supabase/`
 - [x] Sistema de diseño "Selvedge": tokens, tipografía, tema oscuro por defecto + claro + sistema
 - [x] i18n español / inglés con detección del idioma del dispositivo
-- [x] Dominio compartido en `@vaultrobe/core`: tipos, taxonomía de prendas, máquina de estados de
+- [x] Dominio compartido en `@closeteca/core`: tipos, taxonomía de prendas, máquina de estados de
       la colada, motor de outfits, tallas, estadísticas, ADN de estilo
 - [x] Esquema de base de datos con RLS y funciones IA (escaneo y outfits) en Supabase
 - [x] Landing de escritorio con QR y redirección a la tienda en móvil
@@ -38,7 +38,7 @@ Cada fase termina con algo que se puede usar y enseñar. Las casillas marcadas y
   estampado, nombre y marca; lo que seguro ya tienes queda sin marcar y lo dudoso pregunta
 - [x] Importar prenda desde un enlace de tienda (lee la página si la tienda lo permite; si no, la deduce del enlace y de lo que comparte la tienda)
 - [ ] Importar de las tiendas que bloquean lectores (Zara, H&M, Mango…) leyendo la página en el móvil
-- [ ] Compartir a Vaultrobe desde la app de una tienda (extensión de compartir en iOS, intent en Android)
+- [ ] Compartir a Closeteca desde la app de una tienda (extensión de compartir en iOS, intent en Android)
 - [x] Recordatorios en el móvil: "tienes 8 prendas en el cesto" (19:00, como mucho cada 3 días) y,
   los días de lluvia, nieve, frío o calor, "hoy llueve: aquí tu outfit" (7:30), que es el mismo que
   luego enseña Hoy. Funcionan sin cuenta y sin conexión
@@ -62,11 +62,11 @@ Cada fase termina con algo que se puede usar y enseñar. Las casillas marcadas y
 - [x] Actividad y notificaciones push de solicitudes, seguidores, comentarios, me gusta, preguntas y
   respuestas, con preferencias por tipo (la entrega real necesita un proyecto de EAS y las credenciales
   de Apple y Firebase)
-- [x] Páginas públicas en la web: `vaultrobe.app/u/<usuario>` con imagen OG
+- [x] Páginas públicas en la web: `closeteca.com/u/<usuario>` con imagen OG
 
 ## Fase 3 — Compraventa
 
-Oculta en la v1 (`FEATURES.marketplace` en `@vaultrobe/core`): se enciende cuando funcione de verdad.
+Oculta en la v1 (`FEATURES.marketplace` en `@closeteca/core`): se enciende cuando funcione de verdad.
 
 - [x] Pantalla de mercado, ofertas y "te queda bien" según tu pasaporte de tallas (demo)
 - [ ] Ofertas y contraofertas reales, chat, estado "reservada"

@@ -1,4 +1,4 @@
-import { FALLBACK_COORDINATES, fetchForecast, syntheticForecast, type WeatherSnapshot } from '@vaultrobe/core';
+import { FALLBACK_COORDINATES, fetchForecast, syntheticForecast, type WeatherSnapshot } from '@closeteca/core';
 import * as Location from 'expo-location';
 import { useEffect, useState } from 'react';
 

@@ -1,4 +1,4 @@
-import { normalizeQuery, profileUrl, type SocialPerson } from '@vaultrobe/core';
+import { normalizeQuery, profileUrl, type SocialPerson } from '@closeteca/core';
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -12,7 +12,7 @@ import { Txt } from '@/components/ui/text';
 import { useI18n } from '@/lib/i18n';
 import { shareLink } from '@/lib/share';
 import { searchPeople, useSocial, useSocialMode } from '@/lib/social';
-import { useVault } from '@/lib/store';
+import { useCloset } from '@/lib/store';
 import { useTheme } from '@/lib/theme';
 
 type Found = { query: string; people: SocialPerson[]; failed: boolean };
@@ -23,8 +23,8 @@ export default function SearchScreen() {
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
   const mode = useSocialMode();
-  const handle = useVault((s) => s.profile.handle);
-  const demoFollowing = useVault((s) => s.following);
+  const handle = useCloset((s) => s.profile.handle);
+  const demoFollowing = useCloset((s) => s.following);
   const relations = useSocial((s) => s.relations);
   const [text, setText] = useState('');
   const [found, setFound] = useState<Found | null>(null);

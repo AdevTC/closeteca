@@ -1,4 +1,4 @@
-import { FEATURES, formatSize } from '@vaultrobe/core';
+import { FEATURES, formatSize } from '@closeteca/core';
 import { useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
@@ -14,7 +14,7 @@ import { haptic, toast } from '@/lib/feedback';
 import { formatMoney } from '@/lib/format';
 import { useI18n } from '@/lib/i18n';
 import { findFriend, findListing } from '@/lib/social';
-import { useVault } from '@/lib/store';
+import { useCloset } from '@/lib/store';
 import { useTheme } from '@/lib/theme';
 import { goBack } from '@/lib/nav';
 
@@ -23,8 +23,8 @@ export default function ListingSheet() {
   const listing = findListing(id);
   const { t, locale } = useI18n();
   const { colors, radii } = useTheme();
-  const previous = useVault((s) => s.offers.find((o) => o.listingId === id));
-  const makeOffer = useVault((s) => s.makeOffer);
+  const previous = useCloset((s) => s.offers.find((o) => o.listingId === id));
+  const makeOffer = useCloset((s) => s.makeOffer);
   const [amount, setAmount] = useState(() => (listing ? String(Math.round(listing.price * 0.9)) : ''));
 
   // Old links land here while the marketplace is switched off.

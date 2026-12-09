@@ -1,4 +1,4 @@
-import { luminance, shade, SILHOUETTE_OF, SILHOUETTES, type CategoryId, type Pattern } from '@vaultrobe/core';
+import { luminance, shade, SILHOUETTE_OF, SILHOUETTES, type CategoryId, type Pattern } from '@closeteca/core';
 
 interface Props {
   category: CategoryId;

@@ -1,4 +1,4 @@
-import { FEATURES, formatSize, profileUrl, questionBoxes } from '@vaultrobe/core';
+import { FEATURES, formatSize, profileUrl, questionBoxes } from '@closeteca/core';
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
@@ -18,7 +18,7 @@ import { formatMoney } from '@/lib/format';
 import { useI18n } from '@/lib/i18n';
 import { shareLink } from '@/lib/share';
 import { refreshSocial, socialData, useSocialLoader, useSocialMode, useSocialView, type SocialMode, type SocialView } from '@/lib/social';
-import { accountId, useVault } from '@/lib/store';
+import { accountId, useCloset } from '@/lib/store';
 import { useTheme } from '@/lib/theme';
 
 type Tab = 'friends' | 'market';
@@ -69,11 +69,11 @@ function Friends({ mode, view, badge }: { mode: SocialMode; view: SocialView; ba
   const { t } = useI18n();
   const { colors } = useTheme();
   const { width } = useWindowDimensions();
-  const handle = useVault((s) => s.profile.handle);
+  const handle = useCloset((s) => s.profile.handle);
   const contentWidth = Math.min(width, 560) - 40;
   const requests = view.graph.requests.length;
   const today = view.mine[0];
-  const suspended = useVault((s) => !!s.profile.suspendedAt) && mode === 'live';
+  const suspended = useCloset((s) => !!s.profile.suspendedAt) && mode === 'live';
   const share = () => void shareLink(t('social.inviteMessage', { url: profileUrl(handle) }), profileUrl(handle));
 
   if (mode === 'live' && view.status === 'loading') {

@@ -1,4 +1,4 @@
-import { durationParts, slaStatus } from '@vaultrobe/core';
+import { durationParts, slaStatus } from '@closeteca/core';
 import { useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 

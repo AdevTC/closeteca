@@ -1,4 +1,4 @@
-import { luminance, shade, SILHOUETTE_OF as KIND, SILHOUETTES as SHAPES, type Garment } from '@vaultrobe/core';
+import { luminance, shade, SILHOUETTE_OF as KIND, SILHOUETTES as SHAPES, type Garment } from '@closeteca/core';
 import { Image } from 'expo-image';
 import { memo, useId } from 'react';
 import { View, type StyleProp, type ViewStyle } from 'react-native';

@@ -1,4 +1,4 @@
-import { availableActions, costPerWear, daysSince, FEATURES, formatSize, indexWears, wearsBeforeWash, wearsLeft, type LaundryAction, type Visibility } from '@vaultrobe/core';
+import { availableActions, costPerWear, daysSince, FEATURES, formatSize, indexWears, wearsBeforeWash, wearsLeft, type LaundryAction, type Visibility } from '@closeteca/core';
 import { router, useLocalSearchParams } from 'expo-router';
 import * as WebBrowser from 'expo-web-browser';
 import { useMemo } from 'react';
@@ -16,15 +16,15 @@ import { Txt } from '@/components/ui/text';
 import { confirmDestructive, haptic, toast } from '@/lib/feedback';
 import { formatDate, formatMoney, localToday } from '@/lib/format';
 import { useI18n } from '@/lib/i18n';
-import { useGarment, useVault } from '@/lib/store';
+import { useGarment, useCloset } from '@/lib/store';
 import { useTheme } from '@/lib/theme';
 import { goBack } from '@/lib/nav';
 
 export default function GarmentScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const garment = useGarment(id);
-  const logs = useVault((s) => s.wearLogs);
-  const { applyAction, logWear, updateGarment, removeGarment } = useVault.getState();
+  const logs = useCloset((s) => s.wearLogs);
+  const { applyAction, logWear, updateGarment, removeGarment } = useCloset.getState();
   const { t, locale } = useI18n();
   const { colors, radii } = useTheme();
   const { width } = useWindowDimensions();
@@ -52,7 +52,7 @@ export default function GarmentScreen() {
     haptic.success();
     if (action === 'wear') logWear([...(logs.find((l) => l.date === today)?.garmentIds ?? []), garment.id], today);
     else applyAction(garment.id, action, action === 'lend' ? { lentTo: undefined } : undefined);
-    toast(t(`status.${useVault.getState().garments.find((g) => g.id === garment.id)?.status ?? 'available'}`));
+    toast(t(`status.${useCloset.getState().garments.find((g) => g.id === garment.id)?.status ?? 'available'}`));
   };
 
   const info: Array<[string, string]> = [

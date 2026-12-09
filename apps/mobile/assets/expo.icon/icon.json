@@ -6,13 +6,13 @@
     {
       "layers": [
         {
-          "image-name": "hanger.svg",
-          "name": "hanger",
+          "image-name": "tag.svg",
+          "name": "tag",
           "position": {
             "scale": 1,
             "translation-in-points": [
               0,
-              -12
+              8
             ]
           }
         }

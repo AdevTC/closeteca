@@ -1,7 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 
-import { palettes, showcase } from '@vaultrobe/core';
+import { palettes, showcase } from '@closeteca/core';
 import { ImageResponse } from 'next/og';
 
 import { Garment } from '@/components/garment';
@@ -9,15 +9,17 @@ import { getPublicProfile } from '@/lib/profiles';
 
 import { getDictionary, hasLocale } from '../../dictionaries';
 
-export const alt = 'Vaultrobe';
+export const alt = 'Closeteca';
 export const size = { width: 1200, height: 630 };
 export const contentType = 'image/png';
 
 const fonts = join(process.cwd(), 'assets/fonts');
-const [display, body] = await Promise.all([
+const [display, body, icon] = await Promise.all([
   readFile(join(fonts, 'BigShoulders_800ExtraBold.ttf')),
   readFile(join(fonts, 'InstrumentSans_500Medium.ttf')),
+  readFile(join(process.cwd(), 'src/app/icon.svg')),
 ]);
+const mark = `data:image/svg+xml;base64,${icon.toString('base64')}`;
 
 const c = palettes.dark;
 const PIECE = 200;
@@ -35,11 +37,12 @@ export default async function Image({ params }: { params: Promise<{ lang: string
       <div style={{ display: 'flex', width: '100%', height: '100%', background: c.bg, color: c.text, fontFamily: 'Instrument Sans', position: 'relative' }}>
         <div style={{ display: 'flex', flexDirection: 'column', justifyContent: 'space-between', width: pieces.length ? 560 : 1100, padding: '64px 0 84px 72px' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 14, fontFamily: 'Big Shoulders', fontSize: 40 }}>
-            <div style={{ width: 30, height: 30, borderRadius: 15, background: c.accent }} />
-            Vaultrobe
+            {/* eslint-disable-next-line @next/next/no-img-element -- next/og draws plain <img> only */}
+            <img src={mark} width={34} height={34} alt="" />
+            closeteca
           </div>
           <div style={{ display: 'flex', flexDirection: 'column' }}>
-            <div style={{ fontFamily: 'Big Shoulders', fontSize: profile && profile.name.length > 14 ? 92 : 124, lineHeight: 0.9 }}>{profile?.name ?? 'Vaultrobe'}</div>
+            <div style={{ fontFamily: 'Big Shoulders', fontSize: profile && profile.name.length > 14 ? 92 : 124, lineHeight: 0.9 }}>{profile?.name ?? 'Closeteca'}</div>
             {profile ? <div style={{ marginTop: 18, fontSize: 36, color: c.brass }}>{`@${profile.handle}`}</div> : null}
             {profile ? (
               <div style={{ marginTop: 14, fontSize: 30, color: c.textMuted }}>

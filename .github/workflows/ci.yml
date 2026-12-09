@@ -37,13 +37,13 @@ jobs:
         run: npm test
 
       - name: Lint the app
-        run: npm run lint -w @vaultrobe/mobile
+        run: npm run lint -w @closeteca/mobile
 
       - name: Lint the landing
-        run: npm run lint -w @vaultrobe/web
+        run: npm run lint -w @closeteca/web
 
       - name: Build the landing (no Supabase variables, so it uses the sample profiles)
-        run: npm run build -w @vaultrobe/web
+        run: npm run build -w @closeteca/web
 
   database:
     name: Database (RLS, sync and social tests)

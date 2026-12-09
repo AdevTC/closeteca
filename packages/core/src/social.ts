@@ -405,13 +405,13 @@ export function storeFromUrl(url: string): string | undefined {
   return words.map((w) => w[0]!.toUpperCase() + w.slice(1)).join(' ');
 }
 
-/** Opening a shop link from Vaultrobe: tagged so shops (and later, affiliate networks) see where it came from. */
+/** Opening a shop link from Closeteca: tagged so shops (and later, affiliate networks) see where it came from. */
 export function shopLink(url: string, campaign = 'where_from'): string {
   const m = URL_PARTS.exec(url);
   if (!m) return url;
   const query = m[5] ?? '';
   if (/[?&]utm_source=/.test(query)) return url;
-  const tag = `utm_source=vaultrobe&utm_medium=social&utm_campaign=${encodeURIComponent(campaign)}`;
+  const tag = `utm_source=closeteca&utm_medium=social&utm_campaign=${encodeURIComponent(campaign)}`;
   const base = `${m[1]}://${m[2]}${m[3] ?? ''}${m[4] ?? ''}`;
   return `${base}${query ? `${query}&` : '?'}${tag}${m[6] ?? ''}`;
 }
@@ -420,7 +420,7 @@ export function shopLink(url: string, campaign = 'where_from'): string {
 // Privacy defaults and the public page
 // ---------------------------------------------------------------------------------------------
 
-export const PUBLIC_WEB = 'https://vaultrobe.app';
+export const PUBLIC_WEB = 'https://closeteca.com';
 
 export const profileUrl = (handle: string) => `${PUBLIC_WEB}/u/${encodeURIComponent(handle)}`;
 
@@ -484,7 +484,7 @@ export interface PublicGarment {
   url?: string;
 }
 
-/** vaultrobe.app/u/<handle>. Private accounts show their name and nothing else. */
+/** closeteca.com/u/<handle>. Private accounts show their name and nothing else. */
 export interface PublicProfile {
   handle: string;
   name: string;

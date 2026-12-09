@@ -1,4 +1,4 @@
-import type { SocialPerson } from '@vaultrobe/core';
+import type { SocialPerson } from '@closeteca/core';
 import { useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, ScrollView, View } from 'react-native';

@@ -7,7 +7,7 @@ import { Platform } from 'react-native';
 
 import { refreshActivity } from './activity';
 import { i18n } from './i18n';
-import { accountId, useVault } from './store';
+import { accountId, useCloset } from './store';
 import { supabase } from './supabase';
 import { check } from './sync';
 
@@ -76,7 +76,7 @@ async function register(): Promise<PushState> {
     return 'unavailable';
   }
   check(await supabase.rpc('register_push_token', { p_token: token, p_platform: Platform.OS, p_locale: localeTag() }));
-  useVault.getState().setPushToken(token);
+  useCloset.getState().setPushToken(token);
   return 'on';
 }
 
@@ -89,14 +89,14 @@ export async function enablePush(): Promise<PushState> {
 
 /** Stops sending to this device (on sign-out too). */
 export async function disablePush(): Promise<void> {
-  const token = useVault.getState().settings.pushToken;
-  useVault.getState().setPushToken(null);
+  const token = useCloset.getState().settings.pushToken;
+  useCloset.getState().setPushToken(null);
   if (token && supabase && accountId()) await supabase.rpc('unregister_push_token', { p_token: token });
 }
 
 /** At launch and on sign-in: keeps the token and language current, without asking anything. */
 export async function refreshPush(): Promise<void> {
-  if (!pushSupported || !useVault.getState().settings.pushToken || !accountId()) return;
+  if (!pushSupported || !useCloset.getState().settings.pushToken || !accountId()) return;
   const permission = await Notifications.getPermissionsAsync();
   if (permission.status !== 'granted') return;
   await ensureChannels();
@@ -127,7 +127,7 @@ export function usePermission(): Permission | null {
 
 /** This device's push state. */
 export function usePushState(): PushState {
-  const token = useVault((s) => s.settings.pushToken);
+  const token = useCloset((s) => s.settings.pushToken);
   const permission = usePermission();
   if (!pushSupported) return 'unsupported';
   if (!projectId()) return 'unavailable';

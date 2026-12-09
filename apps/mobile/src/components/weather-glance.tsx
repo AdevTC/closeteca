@@ -1,4 +1,4 @@
-import { feltTemperature, type WeatherSnapshot } from '@vaultrobe/core';
+import { feltTemperature, type WeatherSnapshot } from '@closeteca/core';
 import { StyleSheet, View } from 'react-native';
 
 import { useI18n } from '@/lib/i18n';

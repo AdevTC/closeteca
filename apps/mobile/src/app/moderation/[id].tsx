@@ -1,4 +1,4 @@
-import { decisionsFor, MODERATION_NOTE_MAX, type ModerationCase, type ModerationDecision } from '@vaultrobe/core';
+import { decisionsFor, MODERATION_NOTE_MAX, type ModerationCase, type ModerationDecision } from '@closeteca/core';
 import { Image } from 'expo-image';
 import { useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';

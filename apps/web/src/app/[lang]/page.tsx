@@ -1,4 +1,4 @@
-import { statusColors, type CategoryId, type GarmentStatus, type Pattern } from '@vaultrobe/core';
+import { statusColors, type CategoryId, type GarmentStatus, type Pattern } from '@closeteca/core';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 

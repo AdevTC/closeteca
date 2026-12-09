@@ -1,7 +1,7 @@
-import { fitVerdict, type Garment } from '@vaultrobe/core';
+import { fitVerdict, type Garment } from '@closeteca/core';
 
 import { useI18n } from '@/lib/i18n';
-import { useVault } from '@/lib/store';
+import { useCloset } from '@/lib/store';
 import { useTheme } from '@/lib/theme';
 
 import { Chip } from './ui/chip';
@@ -10,7 +10,7 @@ import { Chip } from './ui/chip';
 export function FitBadge({ garment }: { garment: Garment }) {
   const { t } = useI18n();
   const { colors } = useTheme();
-  const passport = useVault((s) => s.profile.sizePassport);
+  const passport = useCloset((s) => s.profile.sizePassport);
   const verdict = fitVerdict(passport, garment.category, garment.size, garment.brand);
   const map = {
     fits: { label: t('social.fits'), tone: colors.success },

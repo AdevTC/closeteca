@@ -1,8 +1,8 @@
 {
-  "name": "@vaultrobe/core",
+  "name": "@closeteca/core",
   "version": "0.1.0",
   "private": true,
-  "description": "Vaultrobe domain: types, taxonomy, laundry, outfits, sizes, stats, i18n and design tokens.",
+  "description": "Closeteca domain: types, taxonomy, laundry, outfits, sizes, stats, i18n and design tokens.",
   "main": "src/index.ts",
   "types": "src/index.ts",
   "sideEffects": false,

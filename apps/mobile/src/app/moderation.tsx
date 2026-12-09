@@ -1,4 +1,4 @@
-import { REPORT_REASONS, type ModerationCase, type ReportReason } from '@vaultrobe/core';
+import { REPORT_REASONS, type ModerationCase, type ReportReason } from '@closeteca/core';
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { ActivityIndicator, ScrollView, StyleSheet, View } from 'react-native';
@@ -14,7 +14,7 @@ import { confirmDestructive, haptic, toast } from '@/lib/feedback';
 import { formatDateTime } from '@/lib/format';
 import { useI18n } from '@/lib/i18n';
 import { liftSuspension, loadModeration, useModeration, useModerationLoader, type SuspendedAccount } from '@/lib/moderation';
-import { useVault } from '@/lib/store';
+import { useCloset } from '@/lib/store';
 import { useTheme } from '@/lib/theme';
 
 type Tab = 'pending' | 'suspended';
@@ -24,7 +24,7 @@ export default function ModerationScreen() {
   const { t } = useI18n();
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
-  const signedIn = useVault((s) => s.account !== null);
+  const signedIn = useCloset((s) => s.account !== null);
   const status = useModeration((s) => s.status);
   const cases = useModeration((s) => s.cases);
   const suspended = useModeration((s) => s.suspended);

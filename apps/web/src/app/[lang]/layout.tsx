@@ -23,7 +23,7 @@ export async function generateMetadata({ params }: LayoutProps<'/[lang]'>): Prom
     title: dict.meta.title,
     description: dict.meta.description,
     alternates: { canonical: `/${lang}`, languages: { es: '/es', en: '/en' } },
-    openGraph: { title: dict.meta.title, description: dict.meta.description, siteName: 'Vaultrobe', locale: lang === 'es' ? 'es_ES' : 'en_GB', type: 'website' },
+    openGraph: { title: dict.meta.title, description: dict.meta.description, siteName: 'Closeteca', locale: lang === 'es' ? 'es_ES' : 'en_GB', type: 'website' },
   };
 }
 

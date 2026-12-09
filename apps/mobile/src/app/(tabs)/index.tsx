@@ -1,4 +1,4 @@
-import { computeStyleDNA, fixedForDay, forgotten, indexWears, laundrySummary, outfitForDay, wearStreak, type Garment } from '@vaultrobe/core';
+import { computeStyleDNA, fixedForDay, forgotten, indexWears, laundrySummary, outfitForDay, wearStreak, type Garment } from '@closeteca/core';
 import { router } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
@@ -16,7 +16,7 @@ import { haptic, toast } from '@/lib/feedback';
 import { localToday, longToday } from '@/lib/format';
 import { useI18n } from '@/lib/i18n';
 import { STATUS_ICONS } from '@/lib/icons';
-import { useSampleMode, useVault } from '@/lib/store';
+import { useSampleMode, useCloset } from '@/lib/store';
 import { useTheme } from '@/lib/theme';
 import { useForecast } from '@/lib/use-forecast';
 
@@ -25,15 +25,15 @@ export default function TodayScreen() {
   const sample = useSampleMode();
   const { colors, status: tones } = useTheme();
   const { width } = useWindowDimensions();
-  const garments = useVault((s) => s.garments);
-  const logs = useVault((s) => s.wearLogs);
-  const profile = useVault((s) => s.profile);
-  const seed = useVault((s) => s.todaySeed);
-  const shuffle = useVault((s) => s.shuffleToday);
-  const plan = useVault((s) => s.plan);
-  const pins = useVault((s) => s.dayPins);
-  const shuffledOn = useVault((s) => s.shuffledOn);
-  const logWear = useVault((s) => s.logWear);
+  const garments = useCloset((s) => s.garments);
+  const logs = useCloset((s) => s.wearLogs);
+  const profile = useCloset((s) => s.profile);
+  const seed = useCloset((s) => s.todaySeed);
+  const shuffle = useCloset((s) => s.shuffleToday);
+  const plan = useCloset((s) => s.plan);
+  const pins = useCloset((s) => s.dayPins);
+  const shuffledOn = useCloset((s) => s.shuffledOn);
+  const logWear = useCloset((s) => s.logWear);
   const forecast = useForecast();
   const [changing, setChanging] = useState(false);
 

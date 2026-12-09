@@ -16,29 +16,33 @@ Precios: los de diciembre de 2026. Compruébalos al pagar.
 
 ---
 
-## 0. El nombre (urgente: antes de pagar nada con él)
+## 0. El nombre: Closeteca
 
-Lo que he encontrado el 9 de diciembre de 2026:
-- **`vaultrobe.com` es de otra persona.** Se registró el 12 de noviembre de 2026 en Cloudflare.
-- **Ahí hay otra app llamada Vaultrobe**, del mismo sector: "Privacy-first digital wardrobe for
-  Android". Hace escaneo con IA, quita el fondo, tiene probador virtual, outfits según el tiempo y
-  perfiles familiares. Enlaza a Google Play (`com.vaultrobe.app`), aunque la ficha todavía no es
-  pública.
-- **`vaultrobe.app` está libre.**
-- **No hay ninguna marca "VAULTROBE" registrada** en TMview (UE y oficinas nacionales). Lo único
-  parecido es "VAULTROVE", en India, de cajas de seguridad y caducada.
+El nombre anterior, Vaultrobe, ya lo usaba otra app de armario virtual, que además tenía el `.com`.
+El nuevo es **Closeteca**: *closet* + *-teca*, como biblioteca (VISION.md explica el nombre y
+DESIGN.md el logo; los logos están en `docs/brand`).
 
-Opciones:
-- **Mantener Vaultrobe.** Habría que registrar la marca cuanto antes (paso 2). Aun así, la otra app
-  la usa desde antes: habrá confusión, ellos tienen el .com, pueden oponerse a tu marca y, si
-  publican antes en iOS, el nombre exacto no estará libre en el App Store.
-- **Cambiar de nombre ahora**, que es cuando sale más barato: no hay usuarios, dominio, marca ni
-  fichas en las tiendas. Yo te propongo nombres, compruebo dominios y marcas, y lo cambio en todo el
-  código.
+Lo que comprobé el 9 de diciembre de 2026:
+- **Dominios:** los 15 que miré están libres en los registros oficiales: `.com`, `.app`, `.es`,
+  `.net`, `.org`, `.io`, `.co`, `.ai`, `.eu`, `.me`, `.dev`, `.shop`, `.store`,
+  `.fashion` y `.style`. El `.es` lo comprobé por DNS, porque Red.es no deja consultarlo de forma
+  automática; confírmalo al comprarlo.
+- **Tiendas:** ninguna app se llama así, ni en el App Store (España, Estados Unidos, Reino Unido y
+  México) ni en Google Play.
+- **Web:** buscar "Closeteca" no devuelve nada.
+- **Marcas (TMview: la UE y las oficinas nacionales):** no hay ninguna "CLOSETECA". Lo más parecido
+  es "CLASETECA", en México, de educación (clase 41), caducada en 2022.
+- **Un riesgo:** "closet" es una palabra corriente, y la EUIPO podría ver el nombre poco distintivo
+  para una app de armario. Registrarla como marca mixta (nombre y logo) lo refuerza. Que lo valore
+  el abogado (paso 13).
 
-- [ ] Decide el nombre y dímelo. **Hasta entonces no compres el dominio, no registres la marca y no
-  reserves el nombre en las tiendas.** Los pasos 3 a 9 no dependen del nombre: puedes empezar por
-  ellos.
+Descarté otros candidatos que también tenían los dominios libres: Selvedo y Selvedi (se parecen
+demasiado a SELVENDO y SOLVEDI, marcas de software ya registradas) y Sastrino (se parece a ASTRINO,
+una marca textil).
+
+- [x] Nombre y logo elegidos: Closeteca.
+- [ ] **Compra el dominio cuanto antes** (paso 2): mientras no sea tuyo, cualquiera puede
+  registrarlo.
 
 ## 1. Cómo vas a facturar
 
@@ -54,10 +58,12 @@ compraventa. Consúltalo con un gestor.
 
 - [ ] Decidido: autónomo o sociedad.
 
-## 2. Dominio y marca (después del paso 0)
+## 2. Dominio y marca
 
-- [ ] **Compra el dominio.** Recomiendo Cloudflare Registrar, que vende a precio de coste y su DNS
-  es bueno. Un `.app` cuesta unos 15 $ al año y solo funciona con HTTPS, cosa que Vercel ya da.
+- [ ] **Compra `closeteca.com`.** Recomiendo Cloudflare Registrar, que vende a precio de coste y
+  tiene buen DNS: un `.com` cuesta unos 10 $ al año. Si quieres proteger el nombre, compra también
+  `closeteca.app` (unos 15 $) y `closeteca.es`. Si Cloudflare no te ofrece el `.es`, cualquier
+  registrador español lo vende. La web y los enlaces de la app usan `closeteca.com`.
   - Yo, con tu sesión en Cloudflare: los registros DNS de la web y del correo.
 - [ ] **Registra la marca:**
   - En la EUIPO, para toda la UE: unos 850 € con una clase, 50 € la segunda y 150 € cada una a
@@ -65,15 +71,15 @@ compraventa. Consúltalo con un gestor.
   - O en la OEPM, solo para España: bastante menos.
   - Clases recomendadas: **9** (app), **42** (software como servicio) y, más adelante, **35**
     (compraventa).
-  - Busca antes en [TMview](https://www.tmdn.org/tmview/).
+  - Mejor como marca mixta, con el logo (paso 0).
 
 ## 3. Supabase (el servidor) — desbloquea: cuentas reales, sincronización y escaneo
 
-Hecho el 9 de diciembre de 2026. Es el proyecto `vaultrobe` (`tqkjpqovfhmiltyqrulz`), en su propia
-organización (Vaultrobe), con plan Free y región Fráncfort.
+Hecho el 9 de diciembre de 2026. Es el proyecto `closeteca` (`tqkjpqovfhmiltyqrulz`), en su propia
+organización (Closeteca), con plan Free y región Fráncfort.
 
 1. [x] Cuenta en Supabase.
-2. [x] **New project** `vaultrobe` en **Central EU (Frankfurt)**, plan **Free**.
+2. [x] **New project** `closeteca` en **Central EU (Frankfurt)**, plan **Free**.
    - La contraseña de la base de datos está en tu gestor. Si se pierde, se cambia en Project Settings →
      Database; yo no la necesito.
    - El Pro, a 25 $ al mes, conviene antes de lanzar: copias diarias y el proyecto no se pausa por
@@ -81,7 +87,7 @@ organización (Vaultrobe), con plan Free y región Fráncfort.
 3. [x] `npx supabase login` en tu terminal.
    - **Hecho por mí:**
      - Proyecto enlazado, las 11 migraciones aplicadas y las 5 funciones desplegadas.
-     - Acceso: solo la app (`vaultrobe://auth-callback`) puede recibir un inicio de sesión, con un
+     - Acceso: solo la app (`closeteca://auth-callback`) puede recibir un inicio de sesión, con un
        código de 6 cifras que vale 15 minutos.
      - La URL y la clave publicable están en `apps/mobile/.env.production`, que es lo que leen los
        builds. Al desarrollar, la app sigue usando el Supabase local.
@@ -97,7 +103,7 @@ organización (Vaultrobe), con plan Free y región Fráncfort.
    console.anthropic.com).
 2. [ ] En **Billing**, añade saldo (20 $ dan para muchas pruebas) y pon un **límite de gasto
    mensual**.
-3. [ ] En **API Keys**, crea una clave `vaultrobe-prod`. Crea el archivo
+3. [ ] En **API Keys**, crea una clave `closeteca-prod`. Crea el archivo
    `supabase/functions/.env` copiando `supabase/functions/.env.example` y pégala ahí:
    `ANTHROPIC_API_KEY=sk-ant-...`
    - **Yo:** subo los secretos (`npx supabase secrets set --env-file supabase/functions/.env`) y
@@ -151,7 +157,7 @@ por hora muy bajo. Necesita el dominio (paso 2).
 ## 9. Vercel (la web) — desbloquea: landing, perfiles públicos y páginas legales
 
 1. [ ] Crea la cuenta en [vercel.com/signup](https://vercel.com/signup) con GitHub.
-2. [ ] **Add New → Project** e importa `AdevTC/vaultrobe`.
+2. [ ] **Add New → Project** e importa `AdevTC/closeteca`.
    - **Yo**, con tu sesión: carpeta raíz `apps/web`, variables, primer despliegue y el dominio.
 
 ## 10. Apple Developer Program (99 € al año) — desbloquea: iPhone, TestFlight y App Store

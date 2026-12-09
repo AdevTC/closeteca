@@ -1,4 +1,4 @@
-import { computeStyleDNA, profileUrl, shopLink } from '@vaultrobe/core';
+import { computeStyleDNA, profileUrl, shopLink } from '@closeteca/core';
 import { router, useLocalSearchParams } from 'expo-router';
 import * as WebBrowser from 'expo-web-browser';
 import { useState } from 'react';
@@ -17,7 +17,7 @@ import { useI18n } from '@/lib/i18n';
 import { goBack } from '@/lib/nav';
 import { shareLink } from '@/lib/share';
 import { block, usePerson, useSocial, useSocialMode } from '@/lib/social';
-import { useVault } from '@/lib/store';
+import { useCloset } from '@/lib/store';
 import { useTheme } from '@/lib/theme';
 
 /** Someone's profile: who they are, how you relate, and the part of their closet you can see. */
@@ -31,7 +31,7 @@ export default function FriendScreen() {
   const { width } = useWindowDimensions();
   // Follow changes made here (or elsewhere) show up without refetching the whole page.
   const liveFollow = useSocial((s) => (id ? s.relations[id] : undefined));
-  const demoFollowing = useVault((s) => s.following.includes(id ?? ''));
+  const demoFollowing = useCloset((s) => s.following.includes(id ?? ''));
   const [busy, setBusy] = useState(false);
   const contentWidth = Math.min(width, 560) - 40;
   const tile = (contentWidth - 14) / 2;

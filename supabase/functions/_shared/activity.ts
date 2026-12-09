@@ -1,4 +1,4 @@
-// Activity copy and routing for push. Deno can't import @vaultrobe/core, so this mirrors
+// Activity copy and routing for push. Deno can't import @closeteca/core, so this mirrors
 // packages/core/src/activity.ts and the `activity.text_*` strings of its i18n;
 // packages/core/src/backend-parity.test.ts fails if they drift apart.
 

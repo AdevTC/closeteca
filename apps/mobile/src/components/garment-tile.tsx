@@ -1,4 +1,4 @@
-import { formatSize, isWearable, type Garment } from '@vaultrobe/core';
+import { formatSize, isWearable, type Garment } from '@closeteca/core';
 import { router } from 'expo-router';
 import { Pressable, StyleSheet, View } from 'react-native';
 

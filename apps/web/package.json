@@ -1,5 +1,5 @@
 {
-  "name": "@vaultrobe/web",
+  "name": "@closeteca/web",
   "version": "0.1.0",
   "private": true,
   "scripts": {
@@ -10,7 +10,7 @@
     "typecheck": "next typegen && tsc --noEmit"
   },
   "dependencies": {
-    "@vaultrobe/core": "*",
+    "@closeteca/core": "*",
     "next": "16.5.1",
     "qrcode": "^1.5.4",
     "react": "19.3.0",
