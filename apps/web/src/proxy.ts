@@ -25,5 +25,6 @@ export function proxy(request: NextRequest) {
 
 export const config = {
   // Pages only: skip Next internals, the store redirect and files with an extension.
-  matcher: ['/((?!_next|get|.*\\..*).*)'],
+  // Profile links (/u/carla.vidal) are pages even though handles can contain dots.
+  matcher: ['/((?!_next|get|.*\\..*).*)', '/u/:handle*'],
 };

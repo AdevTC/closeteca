@@ -3,7 +3,7 @@ import Constants from 'expo-constants';
 import { ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { AccountSection } from '@/components/account-section';
+import { AccountSection, PrivacySection } from '@/components/account-section';
 import { GarmentTile } from '@/components/garment-tile';
 import { Avatar, Card } from '@/components/ui/bits';
 import { Button } from '@/components/ui/button';
@@ -139,6 +139,7 @@ export default function ProfileScreen() {
         </Section>
 
         <AccountSection />
+        <PrivacySection />
 
         <Section title={t('profile.settings')}>
           <View style={{ gap: 8 }}>

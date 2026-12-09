@@ -56,17 +56,17 @@ interface PgError {
   message: string;
 }
 
-function check<T>(res: { data: T; error: PgError | null }): T {
+export function check<T>(res: { data: T; error: PgError | null }): T {
   if (res.error) throw Object.assign(new Error(res.error.message), { code: res.error.code });
   return res.data;
 }
 
-const chunks = <T,>(items: T[], size = CHUNK) => Array.from({ length: Math.ceil(items.length / size) }, (_, i) => items.slice(i * size, (i + 1) * size));
+export const chunks = <T,>(items: T[], size = CHUNK) => Array.from({ length: Math.ceil(items.length / size) }, (_, i) => items.slice(i * size, (i + 1) * size));
 
 /** Postgres rejected the data itself (bad value, failed check): retrying won't help. */
 const isDataError = (e: unknown) => /^(22|23)/.test(String((e as { code?: string }).code ?? ''));
 
-function isNetworkError(e: unknown): boolean {
+export function isNetworkError(e: unknown): boolean {
   const msg = String((e as Error)?.message ?? e);
   return /network|fetch|timeout|offline|Failed to fetch|AuthRetryableFetchError/i.test(msg);
 }
@@ -190,7 +190,7 @@ async function pull(userId: string): Promise<void> {
     fetchSince<WearLogRow>('wear_logs', userId, cursors.wear_logs),
     fetchSince<OutfitRow>('outfits', userId, cursors.outfits),
     fetchSince<PlannedRow>('planned_outfits', userId, cursors.planned_outfits),
-    supabase.from('profiles').select('id, handle, name, avatar_hue, city, locale, plan').eq('id', userId).then((r) => check(r) as ProfileRow[]),
+    supabase.from('profiles').select('id, handle, name, avatar_hue, city, locale, plan, is_private, closet_visibility').eq('id', userId).then((r) => check(r) as ProfileRow[]),
     supabase.from('size_passport').select('slot, brand, size, fit').eq('owner_id', userId).order('created_at').then((r) => check(r) as SizePassportRow[]),
   ]);
   if (useVault.getState().account?.userId !== userId) throw new SyncAborted();

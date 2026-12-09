@@ -1,4 +1,4 @@
-import { normalizeOutbox, pendingCount } from '@vaultrobe/core';
+import { normalizeOutbox, pendingCount, profileUrl, type Visibility } from '@vaultrobe/core';
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
@@ -6,15 +6,17 @@ import { StyleSheet, View } from 'react-native';
 import { deleteAccount, pendingChanges, signOut } from '@/lib/auth';
 import { confirmDestructive, toast } from '@/lib/feedback';
 import { useI18n } from '@/lib/i18n';
+import { shareLink } from '@/lib/share';
 import { useVault } from '@/lib/store';
 import { isDemoMode } from '@/lib/supabase';
 import { syncNow, useSyncStatus } from '@/lib/sync';
 import { useTheme } from '@/lib/theme';
 
-import { Card } from './ui/bits';
+import { Card, Toggle } from './ui/bits';
 import { Button } from './ui/button';
 import { Icon } from './ui/icon';
 import { Section } from './ui/screen';
+import { Segmented } from './ui/segmented';
 import { Txt } from './ui/text';
 
 /** Sign-in state, sync health and the account's way out (sign out, delete). */
@@ -97,6 +99,44 @@ export function AccountSection() {
   );
 }
 
+/** Who can follow me and who sees new garments. Synced with the rest of the profile. */
+export function PrivacySection() {
+  const { t } = useI18n();
+  const account = useVault((s) => s.account);
+  const profile = useVault((s) => s.profile);
+  const updateProfile = useVault((s) => s.updateProfile);
+  if (isDemoMode || !account) return null;
+  const isPrivate = profile.isPrivate ?? true;
+  const url = profileUrl(profile.handle);
+
+  return (
+    <Section title={t('social.privacy')}>
+      <View style={styles.switchRow}>
+        <View style={{ flex: 1, gap: 2 }}>
+          <Txt variant="bodyStrong">{t('social.privateAccount')}</Txt>
+          <Txt variant="caption">{t('social.privateAccountHint')}</Txt>
+        </View>
+        <Toggle value={isPrivate} onValueChange={(v) => updateProfile({ isPrivate: v })} label={t('social.privateAccount')} />
+      </View>
+      <View style={{ gap: 8 }}>
+        <Txt variant="bodyStrong">{t('social.newGarmentsVisibility')}</Txt>
+        <Segmented<Visibility>
+          value={profile.closetVisibility ?? 'friends'}
+          onChange={(closetVisibility) => updateProfile({ closetVisibility })}
+          options={[
+            { value: 'private', label: t('garment.visibilityPrivate') },
+            { value: 'friends', label: t('garment.visibilityFriends') },
+            { value: 'public', label: t('garment.visibilityPublic') },
+          ]}
+        />
+        <Txt variant="caption">{t('social.newGarmentsHint')}</Txt>
+      </View>
+      <Button label={t('social.shareProfile')} icon="share" variant="secondary" size="sm" onPress={() => void shareLink(t('social.inviteMessage', { url }), url)} style={{ alignSelf: 'flex-start' }} />
+    </Section>
+  );
+}
+
 const styles = StyleSheet.create({
+  switchRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 8, flexWrap: 'wrap' },
 });

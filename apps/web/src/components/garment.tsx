@@ -7,10 +7,12 @@ interface Props {
   pattern?: Pattern;
   className?: string;
   title?: string;
+  /** Fixed pixel size (the share image needs one); otherwise CSS sizes it. */
+  size?: number;
 }
 
 /** The app's garment illustration, as plain SVG for the web. */
-export function Garment({ category, color, second, pattern = 'solid', className, title }: Props) {
+export function Garment({ category, color, second, pattern = 'solid', className, title, size }: Props) {
   const kind = SILHOUETTE_OF[category];
   const shape = SILHOUETTES[kind];
   const light = luminance(color) > 0.45;
@@ -21,7 +23,7 @@ export function Garment({ category, color, second, pattern = 'solid', className,
   const clip = `clip-${category}-${color.slice(1)}`;
 
   return (
-    <svg viewBox="0 0 100 100" className={className} role={title ? 'img' : undefined} aria-hidden={title ? undefined : true}>
+    <svg viewBox="0 0 100 100" width={size} height={size} className={className} role={title ? 'img' : undefined} aria-hidden={title ? undefined : true}>
       {title ? <title>{title}</title> : null}
       <defs>
         <clipPath id={clip}>

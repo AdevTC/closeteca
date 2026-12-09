@@ -1,6 +1,6 @@
 import type { GarmentStatus } from '@vaultrobe/core';
 import { useEffect } from 'react';
-import { Pressable, StyleSheet, TextInput, View, type TextInputProps } from 'react-native';
+import { Platform, Pressable, StyleSheet, Switch, TextInput, View, type TextInputProps } from 'react-native';
 import Animated, { FadeInDown, FadeOutDown } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -119,3 +119,20 @@ const styles = StyleSheet.create({
   field: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 14 },
   toast: { position: 'absolute', left: 20, right: 20, flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 16, paddingVertical: 14 },
 });
+
+/** Switch in theme colours (the web build otherwise falls back to its own teal). */
+export function Toggle({ value, onValueChange, label }: { value: boolean; onValueChange: (v: boolean) => void; label: string }) {
+  const { colors } = useTheme();
+  const webOnly = Platform.OS === 'web' ? ({ activeThumbColor: colors.accentText, activeTrackColor: colors.accent } as object) : {};
+  return (
+    <Switch
+      value={value}
+      onValueChange={onValueChange}
+      accessibilityLabel={label}
+      thumbColor={Platform.OS === 'android' ? (value ? colors.accentText : colors.textMuted) : undefined}
+      trackColor={{ true: colors.accent, false: colors.surfaceHigh }}
+      ios_backgroundColor={colors.surfaceHigh}
+      {...webOnly}
+    />
+  );
+}

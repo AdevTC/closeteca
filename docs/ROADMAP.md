@@ -39,11 +39,17 @@ Cada fase termina con algo que se puede usar y enseñar. Las casillas marcadas y
 ## Fase 2 — Social
 
 - [x] Pantallas de feed, perfil de amigo y "¿de dónde es?" con datos de demostración
-- [ ] Seguir / dejar de seguir, perfiles públicos y privados, visibilidad por prenda
-- [ ] Hilo "¿de dónde es?" con respuesta en forma de enlace de compra (+ afiliación)
-- [ ] Publicar outfits del día, me gusta y comentarios
-- [ ] Moderación automática de imágenes
-- [ ] Páginas públicas en la web: `vaultrobe.app/u/<usuario>` con imagen OG
+- [x] Seguir / dejar de seguir, solicitudes para cuentas privadas (privadas por defecto), búsqueda de
+  personas y visibilidad por prenda (solo yo / amigos / todo el mundo; notas, precio y colada nunca salen)
+- [x] Bloquear y denunciar (perfil, prenda, pregunta o comentario), con copia del contenido denunciado
+- [x] Hilo "¿de dónde es?" con respuesta en forma de enlace de compra (enlaces etiquetados con UTM)
+- [ ] Afiliación real en los enlaces de compra (necesita cuentas en redes de afiliados)
+- [x] Outfits del día en el feed (lo que registras que te pones), me gusta y comentarios
+- [ ] Panel de moderación para revisar denuncias en menos de 24 h (requisito de App Store 1.2)
+- [ ] Moderación automática de imágenes (hoy solo se publican recortes de prendas del escaneo; hará
+  falta antes de permitir fotos propias)
+- [ ] Notificaciones push de solicitudes, respuestas y comentarios
+- [x] Páginas públicas en la web: `vaultrobe.app/u/<usuario>` con imagen OG
 
 ## Fase 3 — Compraventa
 

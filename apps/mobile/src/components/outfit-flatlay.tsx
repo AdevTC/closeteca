@@ -71,13 +71,14 @@ export function OutfitFlatlay({ garments, width, interactive = true, stage = tru
             entering={ZoomIn.delay(i * 60).springify().damping(16)}
             exiting={FadeOut.duration(120)}
             style={{ position: 'absolute', left: p.left, top: p.top, zIndex: p.z }}>
-            <Pressable
-              disabled={!interactive}
-              accessibilityRole="button"
-              accessibilityLabel={g.name}
-              onPress={() => router.push({ pathname: '/garment/[id]', params: { id: g.id } })}>
+            {interactive ? (
+              <Pressable accessibilityRole="button" accessibilityLabel={g.name} onPress={() => router.push({ pathname: '/garment/[id]', params: { id: g.id } })}>
+                <GarmentArt garment={g} size={p.size} />
+              </Pressable>
+            ) : (
+              // Previews sit inside other buttons (cards): no nested buttons.
               <GarmentArt garment={g} size={p.size} />
-            </Pressable>
+            )}
           </Animated.View>
         );
       })}

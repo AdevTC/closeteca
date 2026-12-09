@@ -1,4 +1,5 @@
 import {
+  defaultVisibility,
   createId,
   demoScanResult,
   newId,
@@ -18,7 +19,7 @@ import {
 import { ImageManipulator, SaveFormat } from 'expo-image-manipulator';
 
 import { localToday } from './format';
-import { accountId } from './store';
+import { accountId, useVault } from './store';
 import { supabase } from './supabase';
 
 export interface ScanResult {
@@ -75,7 +76,7 @@ function fromDetected(d: DetectedGarment): Garment {
     imagePath: d.imagePath ?? undefined,
     status: 'available',
     wearsSinceWash: 0,
-    visibility: 'private',
+    visibility: defaultVisibility(useVault.getState().profile),
     createdAt: now,
     updatedAt: now,
   };
