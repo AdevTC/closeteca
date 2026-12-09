@@ -6,6 +6,7 @@ import { Suspense } from 'react';
 
 import { Garment } from '@/components/garment';
 import { QrTag } from '@/components/qr-tag';
+import { SiteFooter } from '@/components/site-footer';
 import { StoreButtons } from '@/components/store-buttons';
 import { Wordmark } from '@/components/wordmark';
 import { getPublicProfile, prerenderHandles } from '@/lib/profiles';
@@ -111,12 +112,7 @@ async function Profile({ params }: { params: Params }) {
         </section>
       </main>
 
-      <footer className="footer">
-        <span>© 2026 {t.footer.rights}</span>
-        <Link href={`/${other}/u/${profile.handle}`} hrefLang={other} lang={other}>
-          {t.nav.otherLanguage}
-        </Link>
-      </footer>
+      <SiteFooter lang={lang} path={`u/${profile.handle}`} />
     </>
   );
 }

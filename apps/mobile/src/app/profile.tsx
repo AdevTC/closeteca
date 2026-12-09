@@ -15,6 +15,7 @@ import { Txt } from '@/components/ui/text';
 import { confirmDestructive, toast } from '@/lib/feedback';
 import { formatMoney, localToday } from '@/lib/format';
 import { useI18n } from '@/lib/i18n';
+import { openLegal } from '@/lib/legal';
 import { useVault, type LanguagePreference, type ThemePreference } from '@/lib/store';
 import { useTheme } from '@/lib/theme';
 
@@ -191,6 +192,14 @@ export default function ProfileScreen() {
             onPress={() => confirmDestructive(t('profile.resetDemo'), t('profile.resetDemoBody'), t('common.apply'), t('common.cancel'), resetDemo)}
           />
         )}
+        <View style={styles.legal}>
+          <Txt variant="caption" accessibilityRole="link" style={styles.link} onPress={() => openLegal('privacy', locale)}>
+            {t('legal.privacy')}
+          </Txt>
+          <Txt variant="caption" accessibilityRole="link" style={styles.link} onPress={() => openLegal('terms', locale)}>
+            {t('legal.terms')}
+          </Txt>
+        </View>
         <Txt variant="caption" align="center">
           Vaultrobe. {t('profile.version', { value: Constants.expoConfig?.version ?? '0.1.0' })}
         </Txt>
@@ -200,6 +209,8 @@ export default function ProfileScreen() {
 }
 
 const styles = StyleSheet.create({
+  legal: { flexDirection: 'row', justifyContent: 'center', flexWrap: 'wrap', gap: 20 },
+  link: { textDecorationLine: 'underline' },
   head: { flexDirection: 'row', alignItems: 'center', gap: 16 },
   dna: { padding: 20, gap: 10 },
   between: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },

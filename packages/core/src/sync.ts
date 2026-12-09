@@ -221,6 +221,8 @@ export interface ProfileRow {
   push_prefs?: unknown;
   /** Read-only for the owner: subscriptions set it. */
   plan_expires_at?: string | null;
+  /** Read-only for the owner: only accept_terms() sets it. */
+  terms_version?: string | null;
 }
 
 export interface SizePassportRow {
@@ -370,6 +372,7 @@ export function rowToProfile(r: ProfileRow, passport: SizePassportEntry[]): Prof
     pushPrefs: parsePushPrefs(r.push_prefs),
     plan: r.plan === 'pro' || r.plan === 'pro_plus' ? r.plan : 'free',
     planExpiresAt: opt(r.plan_expires_at),
+    termsVersion: opt(r.terms_version),
   };
 }
 

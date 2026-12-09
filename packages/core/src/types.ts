@@ -194,6 +194,8 @@ export interface Profile {
   plan?: PlanTier;
   /** When a paid plan ends; none while it renews. */
   planExpiresAt?: string;
+  /** The version of the terms this account accepted (TERMS_VERSION). Set by the server only. */
+  termsVersion?: string;
 }
 
 export type WeatherCondition = 'clear' | 'cloudy' | 'fog' | 'rain' | 'snow' | 'storm';
