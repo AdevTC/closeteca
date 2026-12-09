@@ -1,4 +1,4 @@
-import { demoCloset } from '@vaultrobe/core';
+import { demoCloset } from '@closeteca/core';
 import * as AppleAuthentication from 'expo-apple-authentication';
 import { router } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
@@ -14,7 +14,7 @@ import { authErrorKind, nativeAppleAvailable, signInWithApple, signInWithProvide
 import { toast } from '@/lib/feedback';
 import { localToday } from '@/lib/format';
 import { useI18n } from '@/lib/i18n';
-import { useVault } from '@/lib/store';
+import { useCloset } from '@/lib/store';
 import { SOCIAL_PROVIDERS, type SocialProvider } from '@/lib/supabase';
 import { useTheme } from '@/lib/theme';
 import { goBack } from '@/lib/nav';
@@ -36,7 +36,7 @@ export default function WelcomeScreen() {
   const { colors, radii, name } = useTheme();
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
-  const guest = useVault((s) => s.guest);
+  const guest = useCloset((s) => s.guest);
   const [busy, setBusy] = useState<SocialProvider | null>(null);
   const [appleNative, setAppleNative] = useState(false);
 
@@ -65,7 +65,7 @@ export default function WelcomeScreen() {
 
   // The guard opens the app as soon as guest is set; then leave this screen.
   const explore = () => {
-    if (!guest) useVault.getState().startGuest();
+    if (!guest) useCloset.getState().startGuest();
     goBack();
   };
 
@@ -73,7 +73,7 @@ export default function WelcomeScreen() {
     <View style={[styles.fill, { backgroundColor: colors.bg, paddingTop: insets.top + 16, paddingBottom: insets.bottom + 20 }]}>
       <View style={[styles.column, { width: content }]}>
         <Txt variant="heading" style={{ color: colors.text }}>
-          Vaultrobe
+          closeteca
         </Txt>
 
         {/* The rail: the one moment of motion, garments sliding onto their hangers. */}

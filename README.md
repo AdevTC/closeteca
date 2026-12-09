@@ -1,6 +1,6 @@
-# Vaultrobe
+# Closeteca
 
-Tu armario en el móvil. Haz una foto a tu ropa extendida sobre la cama y Vaultrobe separa cada
+Tu armario en el móvil. Haz una foto a tu ropa extendida sobre la cama y Closeteca separa cada
 prenda, le quita el fondo y la cataloga. Outfits según el tiempo, la colada al día, planificador
 semanal, ADN de estilo, amigos y un mercado entre conocidos con tallas que encajan.
 

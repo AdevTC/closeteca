@@ -1,5 +1,5 @@
 // Local-first sync, the IO half: push the outbox, pull what changed, merge. The rules (outbox,
-// row mapping, merge) live in @vaultrobe/core/sync and are unit tested there.
+// row mapping, merge) live in @closeteca/core/sync and are unit tested there.
 
 import {
   acknowledge,
@@ -30,12 +30,12 @@ import {
   type RemoteChange,
   type SizePassportRow,
   type WearLogRow,
-} from '@vaultrobe/core';
+} from '@closeteca/core';
 import { useEffect } from 'react';
 import { AppState } from 'react-native';
 import { create } from 'zustand';
 
-import { useVault, type Cursors } from './store';
+import { useCloset, type Cursors } from './store';
 import { supabase } from './supabase';
 
 export type SyncStatus = 'idle' | 'syncing' | 'offline' | 'error';
@@ -122,7 +122,7 @@ async function softDelete(table: 'garments' | 'outfits', ids: string[]) {
 
 async function push(userId: string): Promise<void> {
   if (!supabase) return;
-  const s = useVault.getState();
+  const s = useCloset.getState();
   const sent = normalizeOutbox(s.outbox);
   const entries = (table: keyof Pick<Outbox, 'garments' | 'wear_logs' | 'outfits' | 'planned_outfits'>) => Object.entries(sent[table]);
   const rejected: Outbox = { ...sent, garments: {}, wear_logs: {}, outfits: {}, planned_outfits: {} };
@@ -164,13 +164,13 @@ async function push(userId: string): Promise<void> {
   const files = Object.keys(sent.removeFiles).filter((p) => p.startsWith(`${userId}/`));
   if (files.length) check(await supabase.storage.from('garments').remove(files));
 
-  if (useVault.getState().account?.userId !== userId) throw new SyncAborted();
+  if (useCloset.getState().account?.userId !== userId) throw new SyncAborted();
   if (Object.keys(rejected.garments).length + Object.keys(rejected.wear_logs).length + Object.keys(rejected.outfits).length + Object.keys(rejected.planned_outfits).length) {
     console.warn('[sync] dropped rows the server rejected', rejected);
   }
   // Held garments stay queued; when nothing else went up, the outbox (and the store) don't change.
   const acked: Outbox = held.size ? { ...sent, garments: Object.fromEntries(Object.entries(sent.garments).filter(([id]) => !held.has(id))) } : sent;
-  useVault.setState((cur) => {
+  useCloset.setState((cur) => {
     const before = normalizeOutbox(cur.outbox);
     const after = acknowledge(before, acked);
     return after === before ? cur : { outbox: after };
@@ -207,7 +207,7 @@ async function signImages(garments: Garment[]): Promise<Map<string, string>> {
 
 async function pull(userId: string): Promise<void> {
   if (!supabase) return;
-  const cursors = useVault.getState().cursors;
+  const cursors = useCloset.getState().cursors;
   const [garmentRows, logRows, outfitRows, planRows, profileRows, passportRows] = await Promise.all([
     fetchSince<GarmentRow>('garments', userId, cursors.garments),
     fetchSince<WearLogRow>('wear_logs', userId, cursors.wear_logs),
@@ -216,16 +216,16 @@ async function pull(userId: string): Promise<void> {
     supabase.from('profiles').select('id, handle, name, avatar_hue, city, locale, plan, is_private, closet_visibility, suspended_at, push_prefs, plan_expires_at, terms_version').eq('id', userId).then((r) => check(r) as ProfileRow[]),
     supabase.from('size_passport').select('slot, brand, size, fit').eq('owner_id', userId).order('created_at').then((r) => check(r) as SizePassportRow[]),
   ]);
-  if (useVault.getState().account?.userId !== userId) throw new SyncAborted();
+  if (useCloset.getState().account?.userId !== userId) throw new SyncAborted();
 
-  const local = new Map(useVault.getState().garments.map((g) => [g.id, g]));
+  const local = new Map(useCloset.getState().garments.map((g) => [g.id, g]));
   const garmentChanges: RemoteChange<Garment>[] = garmentRows.map((r) => {
     if (r.deleted_at) return { key: r.id, value: null };
     const mine = local.get(r.id);
     return { key: r.id, value: rowToGarment(r, mine?.imagePath === r.image_path ? mine?.imageUri : undefined) };
   });
 
-  useVault.setState((cur) => {
+  useCloset.setState((cur) => {
     const pending = normalizeOutbox(cur.outbox);
     const before = cur.garments.length;
     let garments = mergeRemote(cur.garments, garmentChanges, (g) => g.id, pending.garments);
@@ -269,9 +269,9 @@ async function pull(userId: string): Promise<void> {
     };
   });
 
-  const urls = await signImages(useVault.getState().garments);
-  if (urls.size && useVault.getState().account?.userId === userId) {
-    useVault.setState((cur) => ({
+  const urls = await signImages(useCloset.getState().garments);
+  if (urls.size && useCloset.getState().account?.userId === userId) {
+    useCloset.setState((cur) => ({
       garments: cur.garments.map((g) => (g.imagePath && urls.has(g.imagePath) ? { ...g, imageUri: urls.get(g.imagePath) } : g)),
     }));
   }
@@ -291,13 +291,13 @@ export function syncNow(): Promise<void> {
   running = (async () => {
     do {
       again = false;
-      const userId = useVault.getState().account?.userId;
+      const userId = useCloset.getState().account?.userId;
       if (!supabase || !userId) return;
       setStatus('syncing');
       try {
         await push(userId);
         await pull(userId);
-        if (useVault.getState().account?.userId === userId) useVault.setState({ lastSyncedAt: new Date().toISOString() });
+        if (useCloset.getState().account?.userId === userId) useCloset.setState({ lastSyncedAt: new Date().toISOString() });
         setStatus('idle');
       } catch (e) {
         if (e instanceof SyncAborted) return setStatus('idle');
@@ -334,7 +334,7 @@ export function useSyncEngine(enabled: boolean) {
     };
 
     void syncNow();
-    const unsubscribe = useVault.subscribe((s, prev) => {
+    const unsubscribe = useCloset.subscribe((s, prev) => {
       if (s.account?.userId !== prev.account?.userId) void syncNow();
       else if (s.outbox !== prev.outbox && s.account) soon();
     });

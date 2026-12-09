@@ -16,7 +16,7 @@ import {
   type ReminderKind,
   type ReminderPrefs,
   type ReminderTimes,
-} from '@vaultrobe/core';
+} from '@closeteca/core';
 import * as Notifications from 'expo-notifications';
 import { SchedulableTriggerInputTypes } from 'expo-notifications';
 import { useEffect } from 'react';
@@ -27,19 +27,19 @@ import { weatherAdviceKey } from '@/components/weather-glance';
 import { localToday } from './format';
 import { i18n } from './i18n';
 import { askPermission, ensureChannels, onPermissionGranted, pushSupported, REMINDER_CHANNEL } from './notifications';
-import { useVault } from './store';
+import { useCloset } from './store';
 import { loadForecast } from './use-forecast';
 
 // Local reminders: the phone shows them by itself, so they work in demo mode, as a guest and
 // offline. Every time the closet, the plan or the preferences change (and when the app comes and
 // goes) they're planned again from scratch, so they always say what's true now.
 
-const IDS: Record<ReminderKind, string> = { laundry: 'vaultrobe-reminder-laundry', outfit: 'vaultrobe-reminder-outfit' };
+const IDS: Record<ReminderKind, string> = { laundry: 'closeteca-reminder-laundry', outfit: 'closeteca-reminder-outfit' };
 
 export const remindersSupported = pushSupported;
 
-export const reminderPrefs = (s = useVault.getState()): ReminderPrefs => s.settings.reminders ?? DEFAULT_REMINDER_PREFS;
-export const reminderTimes = (s = useVault.getState()): ReminderTimes => validTimes(s.settings.reminderTimes);
+export const reminderPrefs = (s = useCloset.getState()): ReminderPrefs => s.settings.reminders ?? DEFAULT_REMINDER_PREFS;
+export const reminderTimes = (s = useCloset.getState()): ReminderTimes => validTimes(s.settings.reminderTimes);
 
 function joinNames(names: string[]): string {
   if (names.length < 2) return names.join('');
@@ -51,7 +51,7 @@ function compose(r: PlannedReminder, pins: DayPin[]): { title: string; body: str
   if (r.kind === 'laundry') {
     return { title: i18n.t('reminders.laundryTitle', { count: r.count }), body: i18n.t('reminders.laundryBody'), url: '/laundry' };
   }
-  const s = useVault.getState();
+  const s = useCloset.getState();
   const weather = r.weather!;
   const day = r.day ?? r.date;
   const range = i18n.t('weather.range', { min: weather.tempMin, max: weather.tempMax });
@@ -74,7 +74,7 @@ async function reschedule(): Promise<void> {
   if (permission.status !== 'granted') return cancelAll();
 
   const forecast = await loadForecast().catch(() => []);
-  const s = useVault.getState();
+  const s = useCloset.getState();
   const now = new Date();
   const today = localToday(now);
   const minutes = now.getHours() * 60 + now.getMinutes();
@@ -107,7 +107,7 @@ async function reschedule(): Promise<void> {
       trigger: { type: SchedulableTriggerInputTypes.DATE, date: reminderTime(r), channelId: REMINDER_CHANNEL },
     });
   }
-  useVault.getState().setReminderState(log, pins);
+  useCloset.getState().setReminderState(log, pins);
 }
 
 let queue: Promise<void> = Promise.resolve();
@@ -121,13 +121,13 @@ export function rescheduleReminders(): Promise<void> {
 /** Turns one kind on or off; turning on asks for permission first. False if the phone said no. */
 export async function setReminder(kind: ReminderKind, on: boolean): Promise<boolean> {
   if (on && !(await askPermission())) return false;
-  useVault.getState().setReminderPrefs({ ...reminderPrefs(), [kind]: on });
+  useCloset.getState().setReminderPrefs({ ...reminderPrefs(), [kind]: on });
   return true;
 }
 
 /** Moves one reminder to the next time on offer, earlier or later. */
 export function setReminderTime(kind: ReminderKind, at: number): void {
-  useVault.getState().setReminderTimes({ ...reminderTimes(), [kind]: at });
+  useCloset.getState().setReminderTimes({ ...reminderTimes(), [kind]: at });
 }
 
 /** Root layout: keeps the reminders in step with the closet, the plan and the clock. */
@@ -140,7 +140,7 @@ export function useReminderEngine(): void {
       timer = setTimeout(() => void rescheduleReminders(), 1500);
     };
     void rescheduleReminders();
-    const unsubscribe = useVault.subscribe((s, prev) => {
+    const unsubscribe = useCloset.subscribe((s, prev) => {
       if (
         s.garments !== prev.garments ||
         s.plan !== prev.plan ||

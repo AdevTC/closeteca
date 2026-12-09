@@ -1,4 +1,4 @@
-import type { GarmentFilter, GarmentStatus, SortKey } from '@vaultrobe/core';
+import type { GarmentFilter, GarmentStatus, SortKey } from '@closeteca/core';
 import { create } from 'zustand';
 
 export type ClosetSegment = 'all' | 'available' | 'laundry' | 'out';

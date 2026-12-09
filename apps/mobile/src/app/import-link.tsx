@@ -1,4 +1,4 @@
-import { productUrl } from '@vaultrobe/core';
+import { productUrl } from '@closeteca/core';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { ScrollView, View } from 'react-native';
@@ -8,7 +8,7 @@ import { Button } from '@/components/ui/button';
 import { ModalHeader } from '@/components/ui/screen';
 import { Txt } from '@/components/ui/text';
 import { useI18n } from '@/lib/i18n';
-import { useVault } from '@/lib/store';
+import { useCloset } from '@/lib/store';
 import { supabase } from '@/lib/supabase';
 import { useTheme } from '@/lib/theme';
 
@@ -20,7 +20,7 @@ export default function ImportLinkSheet() {
   const params = useLocalSearchParams<{ url?: string }>();
   const { t } = useI18n();
   const { colors } = useTheme();
-  const signedIn = useVault((s) => s.account !== null);
+  const signedIn = useCloset((s) => s.account !== null);
   const [text, setText] = useState(params.url ?? '');
   const valid = productUrl(text) !== null;
   const wrong = text.trim().length > 8 && !valid;

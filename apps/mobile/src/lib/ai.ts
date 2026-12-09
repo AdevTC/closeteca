@@ -18,11 +18,11 @@ import {
   type Season,
   type StyleArchetype,
   type WeatherSnapshot,
-} from '@vaultrobe/core';
+} from '@closeteca/core';
 import { ImageManipulator, SaveFormat } from 'expo-image-manipulator';
 
 import { localToday } from './format';
-import { accountId, useVault } from './store';
+import { accountId, useCloset } from './store';
 import { supabase } from './supabase';
 
 export interface ScanResult {
@@ -83,7 +83,7 @@ function fromDetected(d: DetectedGarment): Garment {
     imageSignature: d.signature ?? undefined,
     status: 'available',
     wearsSinceWash: 0,
-    visibility: defaultVisibility(useVault.getState().profile),
+    visibility: defaultVisibility(useCloset.getState().profile),
     createdAt: now,
     updatedAt: now,
   };
@@ -97,7 +97,7 @@ export async function scanPhoto(uri: string, seed: number, locale: Locale): Prom
   const owner = accountId();
   if (!supabase || !owner) {
     await wait(3200);
-    return { garments: demoScanResult(seed, localToday(), useVault.getState().garments), demo: true };
+    return { garments: demoScanResult(seed, localToday(), useCloset.getState().garments), demo: true };
   }
   const prepared = await prepare(uri);
   const body = await (await fetch(prepared.uri)).arrayBuffer();

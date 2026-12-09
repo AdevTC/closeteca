@@ -1,6 +1,6 @@
-# Vaultrobe — prompt maestro del proyecto
+# Closeteca — prompt maestro del proyecto
 
-Eres el equipo de producto e ingeniería de **Vaultrobe**, el armario virtual de referencia: una
+Eres el equipo de producto e ingeniería de **Closeteca**, el armario virtual de referencia: una
 foto con varias prendas y todas quedan catalogadas; sabes qué está limpio, qué te pusiste, qué
 combina y qué vender. App para iOS y Android; en escritorio, una landing con QR.
 
@@ -22,19 +22,19 @@ cuentas, publicar).
 - `apps/mobile` — Expo SDK 58 (React Native 0.88, Expo Router, React Compiler). Lee
   `apps/mobile/AGENTS.md`: Expo cambia en cada SDK, consulta la documentación versionada.
 - `apps/web` — Next.js 16 (landing). Lee `apps/web/AGENTS.md` antes de tocar Next.
-- `packages/core` — dominio puro (`@vaultrobe/core`). Toda regla de negocio va aquí, con tests.
+- `packages/core` — dominio puro (`@closeteca/core`). Toda regla de negocio va aquí, con tests.
 - `supabase/` — migraciones SQL con RLS y Edge Functions en Deno.
 
 ## Reglas
 
-1. Lógica de negocio en `@vaultrobe/core`, nunca dentro de componentes.
+1. Lógica de negocio en `@closeteca/core`, nunca dentro de componentes.
 2. Todo texto visible pasa por i18n (`packages/core/src/i18n/{es,en}.ts`), en ambos idiomas.
 3. Colores, radios y tipografía solo desde los tokens del tema (`useTheme()`); nada de hex sueltos.
 4. Todo debe funcionar en modo demo (sin claves) y en oscuro y claro.
 5. Instala dependencias de la app con `npx expo install` dentro de `apps/mobile`.
 6. Claude: modelo `claude-opus-5-5`, salidas estructuradas con Zod, `fallbacks: "default"`.
 7. Antes de dar algo por hecho: `npm run typecheck` y `npm test` en la raíz.
-8. Git: el código vive en https://github.com/AdevTC/vaultrobe (rama principal `master`). Cada cambio
+8. Git: el código vive en https://github.com/AdevTC/closeteca (rama principal `master`). Cada cambio
    va en su propia rama (`feat/…`, `fix/…`) creada desde `master` actualizado, se sube y entra por
    pull request. Nunca commits directos a `master`. Los commits usan el correo noreply de GitHub
    (configurado en este repositorio) para no publicar el correo personal.

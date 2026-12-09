@@ -1,4 +1,4 @@
-import { activeFilterCount, filterGarments, indexWears, SLOT_ORDER, slotOf, sortGarments } from '@vaultrobe/core';
+import { activeFilterCount, filterGarments, indexWears, SLOT_ORDER, slotOf, sortGarments } from '@closeteca/core';
 import { router } from 'expo-router';
 import { useMemo } from 'react';
 import { StyleSheet, View, useWindowDimensions } from 'react-native';
@@ -13,15 +13,15 @@ import { Segmented } from '@/components/ui/segmented';
 import { Txt } from '@/components/ui/text';
 import { SEGMENT_STATUSES, useClosetFilters, type ClosetSegment } from '@/lib/closet-filters';
 import { useI18n } from '@/lib/i18n';
-import { useVault } from '@/lib/store';
+import { useCloset } from '@/lib/store';
 import { useTheme } from '@/lib/theme';
 
 export default function ClosetScreen() {
   const { t } = useI18n();
   const { colors } = useTheme();
   const { width } = useWindowDimensions();
-  const garments = useVault((s) => s.garments);
-  const logs = useVault((s) => s.wearLogs);
+  const garments = useCloset((s) => s.garments);
+  const logs = useCloset((s) => s.wearLogs);
   const { filter, sort, segment, setFilter, setSegment, toggle } = useClosetFilters();
 
   const index = useMemo(() => indexWears(logs), [logs]);

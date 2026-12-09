@@ -1,15 +1,15 @@
 {
   "expo": {
-    "name": "Vaultrobe",
-    "slug": "vaultrobe",
+    "name": "Closeteca",
+    "slug": "closeteca",
     "version": "0.1.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
-    "scheme": "vaultrobe",
+    "scheme": "closeteca",
     "userInterfaceStyle": "automatic",
     "backgroundColor": "#0E1230",
     "ios": {
-      "bundleIdentifier": "app.vaultrobe",
+      "bundleIdentifier": "com.closeteca",
       "supportsTablet": true,
       "icon": "./assets/expo.icon",
       "infoPlist": {
@@ -22,7 +22,7 @@
       "usesAppleSignIn": true
     },
     "android": {
-      "package": "app.vaultrobe",
+      "package": "com.closeteca",
       "adaptiveIcon": {
         "backgroundColor": "#0E1230",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
@@ -46,25 +46,25 @@
         {
           "backgroundColor": "#0E1230",
           "image": "./assets/images/splash-icon.png",
-          "imageWidth": 76
+          "imageWidth": 64
         }
       ],
       [
         "expo-camera",
         {
-          "cameraPermission": "Vaultrobe uses the camera to photograph your clothes. The photo is processed and deleted; only the cut-out items are kept."
+          "cameraPermission": "Closeteca uses the camera to photograph your clothes. The photo is processed and deleted; only the cut-out items are kept."
         }
       ],
       [
         "expo-image-picker",
         {
-          "photosPermission": "Vaultrobe reads the photos you choose to add your clothes to your closet."
+          "photosPermission": "Closeteca reads the photos you choose to add your clothes to your closet."
         }
       ],
       [
         "expo-location",
         {
-          "locationWhenInUsePermission": "Vaultrobe uses your approximate location to suggest outfits for today's weather."
+          "locationWhenInUsePermission": "Closeteca uses your approximate location to suggest outfits for today's weather."
         }
       ],
       "expo-localization",

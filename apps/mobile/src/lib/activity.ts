@@ -1,4 +1,4 @@
-import { demoActivity, rowsToActivity, unreadCount, type ActivityItem, type ActivityRow, type PersonSummary } from '@vaultrobe/core';
+import { demoActivity, rowsToActivity, unreadCount, type ActivityItem, type ActivityRow, type PersonSummary } from '@closeteca/core';
 import { useFocusEffect } from 'expo-router';
 import { useCallback } from 'react';
 import { create } from 'zustand';
@@ -6,7 +6,7 @@ import { create } from 'zustand';
 import { i18n } from './i18n';
 import { setAppBadge } from './badge';
 import { socialData, type SocialMode } from './social';
-import { accountId, useVault } from './store';
+import { accountId, useCloset } from './store';
 import { supabase } from './supabase';
 import { check } from './sync';
 
@@ -69,7 +69,7 @@ export async function markActivityRead(mode: SocialMode): Promise<void> {
 }
 
 export function useActivityLoader(mode: SocialMode) {
-  const account = useVault((s) => s.account?.userId ?? null);
+  const account = useCloset((s) => s.account?.userId ?? null);
   useFocusEffect(
     useCallback(() => {
       if (mode !== 'live' || !account) return;
@@ -86,7 +86,7 @@ export interface ActivityView {
 }
 
 export function useActivityView(mode: SocialMode): ActivityView {
-  const account = useVault((s) => s.account?.userId ?? null);
+  const account = useCloset((s) => s.account?.userId ?? null);
   const live = useActivity();
   if (mode === 'demo') {
     const items = demoActivity(socialData().friends, new Date(), {

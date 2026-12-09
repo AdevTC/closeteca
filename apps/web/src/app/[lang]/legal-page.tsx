@@ -17,7 +17,7 @@ export function legalMetadata(kind: LegalKind, lang: string): Metadata {
   const doc = legalDoc(kind, lang, LEGAL);
   const path = (l: Locale) => `/${l}/${LEGAL_PATHS[kind]}`;
   return {
-    title: doc.title.includes('Vaultrobe') ? doc.title : `${doc.title} · Vaultrobe`,
+    title: doc.title.includes('Closeteca') ? doc.title : `${doc.title} · Closeteca`,
     description: doc.description,
     alternates: { canonical: path(lang), languages: { es: path('es'), en: path('en') } },
   };

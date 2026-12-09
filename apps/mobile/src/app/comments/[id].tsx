@@ -1,4 +1,4 @@
-import { COMMENT_MAX } from '@vaultrobe/core';
+import { COMMENT_MAX } from '@closeteca/core';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { ActivityIndicator, ScrollView, StyleSheet, View } from 'react-native';

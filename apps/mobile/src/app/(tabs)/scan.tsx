@@ -1,4 +1,4 @@
-import { demoCloset, FREE_GARMENT_LIMIT, garmentRoom, ROOM_WARNING } from '@vaultrobe/core';
+import { demoCloset, FREE_GARMENT_LIMIT, garmentRoom, ROOM_WARNING } from '@closeteca/core';
 import * as ImagePicker from 'expo-image-picker';
 import { router } from 'expo-router';
 import { StyleSheet, View, useWindowDimensions } from 'react-native';
@@ -12,7 +12,7 @@ import { Txt } from '@/components/ui/text';
 import { localToday } from '@/lib/format';
 import { useI18n } from '@/lib/i18n';
 import type { IconName } from '@/lib/icons';
-import { useSampleMode, useVault } from '@/lib/store';
+import { useSampleMode, useCloset } from '@/lib/store';
 import { useTheme } from '@/lib/theme';
 
 const SAMPLE = demoCloset(localToday());
@@ -55,7 +55,7 @@ export default function ScanScreen() {
   const { colors } = useTheme();
   const { width } = useWindowDimensions();
   const contentWidth = Math.min(width, 560) - 40;
-  const room = useVault((s) => garmentRoom(s.profile, s.garments.length));
+  const room = useCloset((s) => garmentRoom(s.profile, s.garments.length));
   const full = room === 0;
 
   const pickFromLibrary = async () => {

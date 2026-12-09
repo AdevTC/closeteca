@@ -1,10 +1,10 @@
-import { EXPORT_LINK_DAYS, exportFileName, exportImagePaths, isDataExport, withImageLinks } from '@vaultrobe/core';
+import { EXPORT_LINK_DAYS, exportFileName, exportImagePaths, isDataExport, withImageLinks } from '@closeteca/core';
 import { File, Paths } from 'expo-file-system';
 import * as Sharing from 'expo-sharing';
 import { Platform } from 'react-native';
 
 import { localToday } from './format';
-import { useVault } from './store';
+import { useCloset } from './store';
 import { supabase } from './supabase';
 
 /** Links are signed in batches; the storage API takes a list per request. */
@@ -30,7 +30,7 @@ export async function exportMyData(): Promise<void> {
   }
   const expiresAt = new Date(Date.now() + seconds * 1000).toISOString();
   const json = JSON.stringify(withImageLinks(data, links, expiresAt), null, 2);
-  const name = exportFileName(useVault.getState().profile.handle, localToday());
+  const name = exportFileName(useCloset.getState().profile.handle, localToday());
 
   if (Platform.OS === 'web') {
     const url = URL.createObjectURL(new Blob([json], { type: 'application/json' }));

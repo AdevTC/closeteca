@@ -1,8 +1,8 @@
-import { fontFamilies, palettes, radii, space, statusColors, typeScale, type Palette, type ThemeName } from '@vaultrobe/core';
+import { fontFamilies, palettes, radii, space, statusColors, typeScale, type Palette, type ThemeName } from '@closeteca/core';
 import { createContext, useContext, useEffect, type ReactNode } from 'react';
 import { Platform, useColorScheme } from 'react-native';
 
-import { useVault } from './store';
+import { useCloset } from './store';
 
 export interface Theme {
   name: ThemeName;
@@ -24,7 +24,7 @@ const ThemeContext = createContext<Theme>(THEMES.dark);
 
 /** Dark by default; "system" follows the OS. */
 export function AppThemeProvider({ children }: { children: ReactNode }) {
-  const pref = useVault((s) => s.settings.theme);
+  const pref = useCloset((s) => s.settings.theme);
   const system = useColorScheme();
   const name: ThemeName = pref === 'system' ? (system === 'light' ? 'light' : 'dark') : pref;
 

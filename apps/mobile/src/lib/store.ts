@@ -26,7 +26,7 @@ import {
   type SizePassportEntry,
   type SyncTable,
   type WearLog,
-} from '@vaultrobe/core';
+} from '@closeteca/core';
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 
@@ -51,7 +51,7 @@ export interface Account {
 /** Pull cursors: newest server updated_at seen per table. */
 export type Cursors = Partial<Record<SyncTable, string | null>>;
 
-interface VaultState {
+interface ClosetState {
   garments: Garment[];
   wearLogs: WearLog[];
   savedOutfits: Outfit[];
@@ -158,7 +158,7 @@ function blankState() {
  * Signing in from the demo: the sample closet stays behind (demo ids aren't uuids), anything
  * the person made themselves comes along and is uploaded.
  */
-function ownData(s: Pick<VaultState, 'garments' | 'wearLogs' | 'savedOutfits' | 'plan'>) {
+function ownData(s: Pick<ClosetState, 'garments' | 'wearLogs' | 'savedOutfits' | 'plan'>) {
   const garments = s.garments.filter((g) => isUuid(g.id));
   const keep = (ids: string[]) => ids.filter(isUuid);
   return {
@@ -179,11 +179,11 @@ function changedIds<T extends { id: string }>(before: T[], after: T[]): string[]
   return after.filter((x) => prev.get(x.id) !== x).map((x) => x.id);
 }
 
-export const useVault = create<VaultState>()(
+export const useCloset = create<ClosetState>()(
   persist(
     (set, get) => {
       /** Records a change for the next push; no-op without an account. */
-      const track = (s: VaultState, table: SyncTable, keys: Iterable<string>, op: 'upsert' | 'delete' = 'upsert') =>
+      const track = (s: ClosetState, table: SyncTable, keys: Iterable<string>, op: 'upsert' | 'delete' = 'upsert') =>
         s.account ? mark(s.outbox, table, keys, op) : s.outbox;
 
       return {
@@ -314,7 +314,7 @@ export const useVault = create<VaultState>()(
       };
     },
     {
-      name: 'vaultrobe/v1',
+      name: 'closeteca/v1',
       storage: createJSONStorage(() => AsyncStorage),
       version: 1,
     },
@@ -322,15 +322,15 @@ export const useVault = create<VaultState>()(
 );
 
 export function useGarment(id: string | undefined): Garment | undefined {
-  return useVault((s) => s.garments.find((g) => g.id === id));
+  return useCloset((s) => s.garments.find((g) => g.id === id));
 }
 
 /** Showing the sample closet: no backend at all, or looking around without an account. */
 export function useSampleMode(): boolean {
-  return useVault((s) => isDemoMode || (s.guest && s.account === null));
+  return useCloset((s) => isDemoMode || (s.guest && s.account === null));
 }
 
 /** The signed-in user's id, or null (demo, guest, signed out). */
 export function accountId(): string | null {
-  return useVault.getState().account?.userId ?? null;
+  return useCloset.getState().account?.userId ?? null;
 }

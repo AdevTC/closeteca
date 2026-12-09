@@ -1,4 +1,4 @@
-import type { PersonSummary } from '@vaultrobe/core';
+import type { PersonSummary } from '@closeteca/core';
 import { router } from 'expo-router';
 import type { ReactNode } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';

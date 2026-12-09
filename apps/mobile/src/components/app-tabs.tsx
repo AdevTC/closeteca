@@ -1,7 +1,7 @@
 import { NativeTabs } from 'expo-router/native-tabs';
 
 import { useI18n } from '@/lib/i18n';
-import { useVault } from '@/lib/store';
+import { useCloset } from '@/lib/store';
 import { useTheme } from '@/lib/theme';
 
 /**
@@ -11,7 +11,7 @@ import { useTheme } from '@/lib/theme';
 export default function AppTabs() {
   const { colors } = useTheme();
   const { t } = useI18n();
-  const basket = useVault((s) => s.garments.filter((g) => g.status === 'basket').length);
+  const basket = useCloset((s) => s.garments.filter((g) => g.status === 'basket').length);
 
   return (
     <NativeTabs

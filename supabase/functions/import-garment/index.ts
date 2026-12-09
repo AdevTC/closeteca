@@ -23,7 +23,7 @@ const MAX_INLINE_IMAGE = 5_000_000;
 const PHOTO_LONG_EDGE = 1600;
 const TIMEOUT_MS = 8000;
 const MAX_REDIRECTS = 4;
-const USER_AGENT = 'Mozilla/5.0 (compatible; VaultrobeBot/1.0; +https://vaultrobe.app)';
+const USER_AGENT = 'Mozilla/5.0 (compatible; ClosetecaBot/1.0; +https://closeteca.com)';
 
 const Input = z.object({
   url: z.string().min(4).max(2000),

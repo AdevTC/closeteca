@@ -1,4 +1,4 @@
-import { slotOf, type Garment } from '@vaultrobe/core';
+import { slotOf, type Garment } from '@closeteca/core';
 import { router } from 'expo-router';
 import { Pressable, StyleSheet, View } from 'react-native';
 import Animated, { FadeIn, FadeOut, ZoomIn } from 'react-native-reanimated';

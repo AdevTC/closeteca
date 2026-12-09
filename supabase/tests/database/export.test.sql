@@ -32,7 +32,7 @@ select throws_ok($$ select public.export_my_data() $$, '42501', null, 'nobody ex
 
 select pg_temp.act_as('00000000-0000-4000-8000-0000000000a1');
 create temp table ana as select public.export_my_data() as x;
-select is((select x ->> 'format' from ana), 'vaultrobe-export', 'the export says what it is');
+select is((select x ->> 'format' from ana), 'closeteca-export', 'the export says what it is');
 select is((select x -> 'account' ->> 'email' from ana), 'ana@example.test', 'with the account email');
 select is((select x -> 'profile' ->> 'handle' from ana), 'ana', 'the profile');
 select is((select jsonb_array_length(x -> 'garments') from ana), 2, 'all of her garments, private ones too, and nobody else''s');

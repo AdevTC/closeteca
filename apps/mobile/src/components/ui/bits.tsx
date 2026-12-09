@@ -1,4 +1,4 @@
-import type { GarmentStatus } from '@vaultrobe/core';
+import type { GarmentStatus } from '@closeteca/core';
 import { useEffect } from 'react';
 import { Platform, Pressable, StyleSheet, Switch, TextInput, View, type TextInputProps } from 'react-native';
 import Animated, { FadeInDown, FadeOutDown } from 'react-native-reanimated';

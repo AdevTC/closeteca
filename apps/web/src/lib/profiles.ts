@@ -1,4 +1,4 @@
-import { demoPublicHandles, demoPublicProfile, isHandleLike, isoDate, parsePublicProfile, type PublicProfile } from '@vaultrobe/core';
+import { demoPublicHandles, demoPublicProfile, isHandleLike, isoDate, parsePublicProfile, type PublicProfile } from '@closeteca/core';
 import { cacheLife } from 'next/cache';
 
 /** Server-only: the same project the app uses. Without it the page shows the sample people (demo mode). */
@@ -19,7 +19,7 @@ const cleanHandle = (raw: string): string | null => {
   }
 };
 
-/** What vaultrobe.app/u/<handle> shows. Cached for a few minutes; errors are thrown, never cached. */
+/** What closeteca.com/u/<handle> shows. Cached for a few minutes; errors are thrown, never cached. */
 export async function getPublicProfile(raw: string): Promise<PublicProfile | null> {
   'use cache';
   cacheLife('minutes');

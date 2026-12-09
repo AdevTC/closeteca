@@ -9,7 +9,7 @@ import {
   storeName,
   type DuplicateMatch,
   type Garment,
-} from '@vaultrobe/core';
+} from '@closeteca/core';
 import { Image } from 'expo-image';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
@@ -26,7 +26,7 @@ import { Txt } from '@/components/ui/text';
 import { ImportError, importLink, scanPhoto, type ImportErrorCode } from '@/lib/ai';
 import { haptic, toast } from '@/lib/feedback';
 import { useI18n } from '@/lib/i18n';
-import { useVault } from '@/lib/store';
+import { useCloset } from '@/lib/store';
 import { useTheme } from '@/lib/theme';
 import { timeSeed } from '@/lib/format';
 import { goBack } from '@/lib/nav';
@@ -83,9 +83,9 @@ export default function ScanReviewScreen() {
   const { colors, radii } = useTheme();
   const { width } = useWindowDimensions();
   const insets = useSafeAreaInsets();
-  const addGarments = useVault((s) => s.addGarments);
-  const closet = useVault((s) => s.garments);
-  const room = useVault((s) => garmentRoom(s.profile, s.garments.length));
+  const addGarments = useCloset((s) => s.addGarments);
+  const closet = useCloset((s) => s.garments);
+  const room = useCloset((s) => garmentRoom(s.profile, s.garments.length));
   const [phase, setPhase] = useState<Phase>('analyzing');
   const [step, setStep] = useState(0);
   const [items, setItems] = useState<Garment[]>([]);
@@ -107,7 +107,7 @@ export default function ScanReviewScreen() {
         setItems(r.garments);
         // What you clearly already have starts unticked (the card says why), and so does whatever
         // doesn't fit in a full free closet.
-        const { garments: owned, profile } = useVault.getState();
+        const { garments: owned, profile } = useCloset.getState();
         const likely = new Set(r.garments.filter((g) => findDuplicate(g, owned)?.confidence === 'likely').map((g) => g.id));
         setExcluded(overflowing(r.garments, likely, garmentRoom(profile, owned.length)));
         setDemo(r.demo);

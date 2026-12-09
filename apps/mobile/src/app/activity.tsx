@@ -1,4 +1,4 @@
-import { addDays, groupByRecency, type ActivityItem } from '@vaultrobe/core';
+import { addDays, groupByRecency, type ActivityItem } from '@closeteca/core';
 import { router, useFocusEffect, type Href } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, View } from 'react-native';

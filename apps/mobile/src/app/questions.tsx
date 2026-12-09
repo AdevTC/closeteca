@@ -1,4 +1,4 @@
-import { questionBoxes, shopLink, type WhereFromQuestion } from '@vaultrobe/core';
+import { questionBoxes, shopLink, type WhereFromQuestion } from '@closeteca/core';
 import { router, useFocusEffect } from 'expo-router';
 import * as WebBrowser from 'expo-web-browser';
 import { useCallback, useState } from 'react';
@@ -13,7 +13,7 @@ import { Segmented } from '@/components/ui/segmented';
 import { Txt } from '@/components/ui/text';
 import { useI18n } from '@/lib/i18n';
 import { markAnswersSeen, useSocial, useSocialLoader, useSocialMode } from '@/lib/social';
-import { accountId, useVault } from '@/lib/store';
+import { accountId, useCloset } from '@/lib/store';
 import { useTheme } from '@/lib/theme';
 
 type Tab = 'forYou' | 'asked';
@@ -83,7 +83,7 @@ function Thumb({ garment }: { garment?: Parameters<typeof GarmentArt>[0]['garmen
 /** Someone asked about my garment. */
 function ForMe({ q }: { q: WhereFromQuestion }) {
   const { t } = useI18n();
-  const garment = useVault((s) => s.garments.find((g) => g.id === q.garmentId));
+  const garment = useCloset((s) => s.garments.find((g) => g.id === q.garmentId));
   const asker = useSocial((s) => s.people[q.askerId]);
   return (
     <Card>

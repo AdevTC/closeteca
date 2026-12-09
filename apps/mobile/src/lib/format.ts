@@ -1,4 +1,4 @@
-import type { ISODate, Locale } from '@vaultrobe/core';
+import type { ISODate, Locale } from '@closeteca/core';
 
 /** A varying seed for "show me another" style shuffles. */
 export const timeSeed = (mod: number) => Date.now() % mod;

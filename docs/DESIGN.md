@@ -1,4 +1,4 @@
-# Vaultrobe — Sistema de diseño "Selvedge"
+# Closeteca — Sistema de diseño "Selvedge"
 
 La identidad sale del objeto más característico del mundo de la ropa: **el vaquero selvedge**.
 Índigo profundo, el hilo rojo del orillo y el latón de los remaches. Nada de crema + terracota,
@@ -36,15 +36,25 @@ sastre `#8FA3B8`, guardada `#7D84B3`.
   como una etiqueta de cartón con su ojal y su cordón: marca, talla, precio, usos, coste por uso.
   Es lo único "decorado" de la app; todo lo demás es sobrio.
 
-## Icono
+## Logo e icono
 
-Una percha en algodón crudo sobre índigo con un tejido de sarga apenas visible; su barra es un
-orillo: la franja clara con el hilo rojo. Es la misma percha del favicon de la web (en un círculo
-rojo), así que no depende del nombre de la marca. En Android, la percha cabe en la zona segura del
-icono adaptativo y tiene versión monocromo para los iconos temáticos; en iOS 26 va como una capa de
-Icon Composer (`assets/expo.icon`) y el sistema pone el cristal, el modo oscuro y el tintado. La
-pantalla de inicio es la percha sola sobre `#0E1230`. Todo sale de `apps/mobile/scripts/make-icons.mjs`
-(`npm run icons -w @vaultrobe/mobile`): cambia el dibujo allí, no en los PNG.
+**La etiqueta colgante** de las fichas es también la marca. Es una etiqueta de cartón en algodón
+crudo, un poco ladeada, con un ojal de latón y el cordón rojo del orillo, sobre índigo con un tejido
+de sarga apenas visible. Lleva la «c» de la marca: la misma letra del logotipo, en Big Shoulders
+ExtraBold. Cuenta el nombre: Closeteca es la biblioteca de tu armario, y la etiqueta es la ficha
+con la que cada prenda entra en ella.
+
+- **Logotipo:** el icono y "closeteca" en Big Shoulders Display 800, en minúsculas. Hay versión
+  sobre índigo y sobre tiza en `docs/brand`, junto con el icono a 1024 px y en SVG. En la web es
+  `Wordmark`.
+- **Android:** la etiqueta cabe en la zona segura del icono adaptativo. La versión monocromo, para
+  los iconos temáticos, recorta la «c» y el ojal.
+- **iOS 26:** va como una capa de Icon Composer (`assets/expo.icon`). El sistema pone el cristal,
+  el modo oscuro y el tintado.
+- **Inicio y web:** la pantalla de inicio es la etiqueta sola sobre `#0E1230`. El favicon es el
+  icono en pequeño.
+- **De dónde sale:** todo lo genera `apps/mobile/scripts/make-icons.mjs`
+  (`npm run icons -w @closeteca/mobile`). Cambia el dibujo allí, no en los PNG.
 
 ## Movimiento
 

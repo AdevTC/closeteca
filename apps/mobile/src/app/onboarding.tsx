@@ -1,4 +1,4 @@
-import { HANDLE_MAX, isPlaceholderHandle, isValidHandle, normalizeHandle, suggestHandle, TERMS_VERSION } from '@vaultrobe/core';
+import { HANDLE_MAX, isPlaceholderHandle, isValidHandle, normalizeHandle, suggestHandle, TERMS_VERSION } from '@closeteca/core';
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -11,7 +11,7 @@ import { Txt } from '@/components/ui/text';
 import { signOut, useAuth } from '@/lib/auth';
 import { haptic, toast } from '@/lib/feedback';
 import { useI18n } from '@/lib/i18n';
-import { useVault } from '@/lib/store';
+import { useCloset } from '@/lib/store';
 import { supabase } from '@/lib/supabase';
 import { syncNow, useSyncStatus } from '@/lib/sync';
 import { useTheme } from '@/lib/theme';
@@ -25,8 +25,8 @@ type HandleState = 'idle' | 'checking' | 'free' | 'taken' | 'invalid';
 export default function OnboardingScreen() {
   const { t } = useI18n();
   const { colors } = useTheme();
-  const loaded = useVault((s) => s.profile.handle !== '');
-  const named = useVault((s) => !isPlaceholderHandle(s.profile.handle));
+  const loaded = useCloset((s) => s.profile.handle !== '');
+  const named = useCloset((s) => !isPlaceholderHandle(s.profile.handle));
   const sync = useSyncStatus((s) => s.status);
 
   // The profile arrives with the first pull; until then there's nothing to prefill from.
@@ -55,7 +55,7 @@ async function acceptTerms(): Promise<boolean> {
   if (!supabase) return false;
   const { error } = await supabase.rpc('accept_terms', { accepted_version: TERMS_VERSION });
   if (error) return false;
-  useVault.setState((s) => ({ profile: { ...s.profile, termsVersion: TERMS_VERSION } }));
+  useCloset.setState((s) => ({ profile: { ...s.profile, termsVersion: TERMS_VERSION } }));
   return true;
 }
 
@@ -99,8 +99,8 @@ function OnboardingForm() {
   const { t } = useI18n();
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
-  const profile = useVault((s) => s.profile);
-  const account = useVault((s) => s.account);
+  const profile = useCloset((s) => s.profile);
+  const account = useCloset((s) => s.account);
   const authName = useAuth((s) => s.name);
 
   // Prefilled with the name Apple/Google gave us, and a handle made from it or from the email.
@@ -155,7 +155,7 @@ function OnboardingForm() {
     }
     haptic.success();
     // A real handle (and the accepted terms) lift the onboarding guard.
-    useVault.setState((s) => ({ profile: { ...s.profile, name: trimmed, handle } }));
+    useCloset.setState((s) => ({ profile: { ...s.profile, name: trimmed, handle } }));
   };
 
   const hint =

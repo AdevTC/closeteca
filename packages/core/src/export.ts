@@ -6,7 +6,7 @@ import type { ISODate } from './types';
  * links stop working after a few days, the file doesn't.
  */
 export interface DataExport {
-  format: 'vaultrobe-export';
+  format: 'closeteca-export';
   version: number;
   exported_at: string;
   garments: ExportedGarment[];
@@ -24,7 +24,7 @@ export const EXPORT_LINK_DAYS = 7;
 
 export function isDataExport(value: unknown): value is DataExport {
   const v = value as Partial<DataExport> | null;
-  return typeof v === 'object' && v !== null && v.format === 'vaultrobe-export' && Array.isArray(v.garments);
+  return typeof v === 'object' && v !== null && v.format === 'closeteca-export' && Array.isArray(v.garments);
 }
 
 /** Every stored picture the export points at, once each. */
@@ -49,8 +49,8 @@ export function withImageLinks(data: DataExport, links: Record<string, string>, 
   return Object.fromEntries(keys.map((k) => [k, linked[k]])) as DataExport;
 }
 
-/** vaultrobe-carla.vidal-2026-12-09.json */
+/** closeteca-carla.vidal-2026-12-09.json */
 export function exportFileName(handle: string, date: ISODate): string {
   const safe = handle.replace(/[^a-z0-9._-]/gi, '') || 'export';
-  return `vaultrobe-${safe}-${date}.json`;
+  return `closeteca-${safe}-${date}.json`;
 }

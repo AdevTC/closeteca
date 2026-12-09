@@ -2,7 +2,7 @@ import '@/lib/i18n';
 
 import { BigShoulders_700Bold, BigShoulders_800ExtraBold, useFonts } from '@expo-google-fonts/big-shoulders';
 import { InstrumentSans_400Regular, InstrumentSans_500Medium, InstrumentSans_600SemiBold, InstrumentSans_700Bold } from '@expo-google-fonts/instrument-sans';
-import { isPlaceholderHandle, needsTermsAcceptance } from '@vaultrobe/core';
+import { isPlaceholderHandle, needsTermsAcceptance } from '@closeteca/core';
 import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
@@ -15,7 +15,7 @@ import { i18n, resolveLocale } from '@/lib/i18n';
 import { useLiveSync } from '@/lib/live';
 import { useNotificationRouting } from '@/lib/notifications';
 import { useReminderEngine } from '@/lib/reminders';
-import { useVault } from '@/lib/store';
+import { useCloset } from '@/lib/store';
 import { isDemoMode } from '@/lib/supabase';
 import { useSyncEngine } from '@/lib/sync';
 import { AppThemeProvider, useTheme } from '@/lib/theme';
@@ -23,8 +23,8 @@ import { AppThemeProvider, useTheme } from '@/lib/theme';
 void SplashScreen.preventAutoHideAsync();
 
 function useHydrated() {
-  const [hydrated, setHydrated] = useState(() => useVault.persist.hasHydrated());
-  useEffect(() => useVault.persist.onFinishHydration(() => setHydrated(true)), []);
+  const [hydrated, setHydrated] = useState(() => useCloset.persist.hasHydrated());
+  useEffect(() => useCloset.persist.onFinishHydration(() => setHydrated(true)), []);
   return hydrated;
 }
 
@@ -37,10 +37,10 @@ function useHydrated() {
  */
 function useAccess() {
   const auth = useAuth((s) => s.status);
-  const account = useVault((s) => s.account);
-  const guest = useVault((s) => s.guest);
-  const handle = useVault((s) => s.profile.handle);
-  const termsAccepted = useVault((s) => !needsTermsAcceptance(s.profile));
+  const account = useCloset((s) => s.account);
+  const guest = useCloset((s) => s.guest);
+  const handle = useCloset((s) => s.profile.handle);
+  const termsAccepted = useCloset((s) => !needsTermsAcceptance(s.profile));
   const signedIn = !isDemoMode && auth === 'signedIn' && account !== null;
   const needsOnboarding = signedIn && (handle === '' || isPlaceholderHandle(handle) || !termsAccepted);
   return {
@@ -53,7 +53,7 @@ function useAccess() {
 }
 
 function useLanguageSync() {
-  const pref = useVault((s) => s.settings.language);
+  const pref = useCloset((s) => s.settings.language);
   useEffect(() => {
     const next = resolveLocale(pref);
     if (i18n.language !== next) void i18n.changeLanguage(next);
@@ -94,7 +94,7 @@ function Navigation() {
   const theme = useTheme();
   const access = useAccess();
   useSyncEngine(access.signedIn);
-  useLiveSync(useVault((s) => (access.signedIn ? (s.account?.userId ?? null) : null)));
+  useLiveSync(useCloset((s) => (access.signedIn ? (s.account?.userId ?? null) : null)));
   useNotificationRouting();
   useReminderEngine();
   const base = theme.name === 'dark' ? DarkTheme : DefaultTheme;

@@ -1,4 +1,4 @@
-import { en, es, type Locale } from '@vaultrobe/core';
+import { en, es, type Locale } from '@closeteca/core';
 import { getLocales } from 'expo-localization';
 import i18n from 'i18next';
 import { initReactI18next, useTranslation } from 'react-i18next';

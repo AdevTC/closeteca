@@ -1,4 +1,4 @@
-import { ARCHETYPES, colorDistribution, computeStyleDNA, familyDef, FEATURES, formatSize, indexWears, mostWorn, utilisation, wardrobeValue, wearStreak } from '@vaultrobe/core';
+import { ARCHETYPES, colorDistribution, computeStyleDNA, familyDef, FEATURES, formatSize, indexWears, mostWorn, utilisation, wardrobeValue, wearStreak } from '@closeteca/core';
 import Constants from 'expo-constants';
 import { ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -16,7 +16,7 @@ import { confirmDestructive, toast } from '@/lib/feedback';
 import { formatMoney, localToday } from '@/lib/format';
 import { useI18n } from '@/lib/i18n';
 import { openLegal } from '@/lib/legal';
-import { useVault, type LanguagePreference, type ThemePreference } from '@/lib/store';
+import { useCloset, type LanguagePreference, type ThemePreference } from '@/lib/store';
 import { useTheme } from '@/lib/theme';
 
 export default function ProfileScreen() {
@@ -24,12 +24,12 @@ export default function ProfileScreen() {
   const { colors, radii } = useTheme();
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
-  const garments = useVault((s) => s.garments);
-  const logs = useVault((s) => s.wearLogs);
-  const profile = useVault((s) => s.profile);
-  const settings = useVault((s) => s.settings);
-  const signedIn = useVault((s) => s.account !== null);
-  const { setTheme, setLanguage, resetDemo } = useVault.getState();
+  const garments = useCloset((s) => s.garments);
+  const logs = useCloset((s) => s.wearLogs);
+  const profile = useCloset((s) => s.profile);
+  const settings = useCloset((s) => s.settings);
+  const signedIn = useCloset((s) => s.account !== null);
+  const { setTheme, setLanguage, resetDemo } = useCloset.getState();
 
   const today = localToday();
   const index = indexWears(logs);
@@ -203,7 +203,7 @@ export default function ProfileScreen() {
           </Txt>
         </View>
         <Txt variant="caption" align="center">
-          Vaultrobe. {t('profile.version', { value: Constants.expoConfig?.version ?? '0.1.0' })}
+          Closeteca. {t('profile.version', { value: Constants.expoConfig?.version ?? '0.1.0' })}
         </Txt>
       </ScrollView>
     </View>

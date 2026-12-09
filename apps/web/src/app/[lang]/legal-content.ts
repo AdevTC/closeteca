@@ -23,9 +23,9 @@ function es(d: LegalDetails): Docs {
   return {
     privacy: {
       title: 'Política de privacidad',
-      description: 'Qué datos trata Vaultrobe, para qué, con quién los comparte y cómo ejercer tus derechos.',
+      description: 'Qué datos trata Closeteca, para qué, con quién los comparte y cómo ejercer tus derechos.',
       sections: [
-        { heading: 'Quién es el responsable', blocks: [`Vaultrobe lo ofrece ${contact}`] },
+        { heading: 'Quién es el responsable', blocks: [`Closeteca lo ofrece ${contact}`] },
         {
           heading: 'Qué datos tratamos',
           blocks: [
@@ -109,15 +109,15 @@ function es(d: LegalDetails): Docs {
             },
           ],
         },
-        { heading: 'Edad mínima', blocks: ['Para usar Vaultrobe tienes que tener al menos 16 años.'] },
+        { heading: 'Edad mínima', blocks: ['Para usar Closeteca tienes que tener al menos 16 años.'] },
         { heading: 'Cambios', blocks: ['Si cambiamos algo importante, te lo diremos en la app antes de que se aplique.'] },
       ],
     },
     terms: {
       title: 'Condiciones de uso',
-      description: 'Las normas de Vaultrobe: tu cuenta, lo que publicas, la moderación, la IA y los planes.',
+      description: 'Las normas de Closeteca: tu cuenta, lo que publicas, la moderación, la IA y los planes.',
       sections: [
-        { heading: 'Quiénes somos', blocks: [`Vaultrobe es una app para catalogar tu ropa, decidir qué ponerte y compartirlo con quien quieras. La ofrece ${contact} Al crear una cuenta aceptas estas condiciones y la política de privacidad.`] },
+        { heading: 'Quiénes somos', blocks: [`Closeteca es una app para catalogar tu ropa, decidir qué ponerte y compartirlo con quien quieras. La ofrece ${contact} Al crear una cuenta aceptas estas condiciones y la política de privacidad.`] },
         {
           heading: 'Tu cuenta',
           blocks: [
@@ -168,7 +168,7 @@ function es(d: LegalDetails): Docs {
         },
         {
           heading: 'Disponibilidad y cambios',
-          blocks: ['Trabajamos para que Vaultrobe funcione siempre, pero puede haber cortes y las funciones pueden cambiar. Si cambiamos estas condiciones de forma importante, te avisaremos en la app y tendrás que aceptarlas para seguir; si no estás de acuerdo, puedes eliminar tu cuenta.'],
+          blocks: ['Trabajamos para que Closeteca funcione siempre, pero puede haber cortes y las funciones pueden cambiar. Si cambiamos estas condiciones de forma importante, te avisaremos en la app y tendrás que aceptarlas para seguir; si no estás de acuerdo, puedes eliminar tu cuenta.'],
         },
         {
           heading: 'Responsabilidad',
@@ -182,8 +182,8 @@ function es(d: LegalDetails): Docs {
       ],
     },
     deleteAccount: {
-      title: 'Eliminar tu cuenta de Vaultrobe',
-      description: 'Cómo eliminar tu cuenta de Vaultrobe y qué datos se borran.',
+      title: 'Eliminar tu cuenta de Closeteca',
+      description: 'Cómo eliminar tu cuenta de Closeteca y qué datos se borran.',
       sections: [
         {
           heading: 'Desde la app',
@@ -219,9 +219,9 @@ function en(d: LegalDetails): Docs {
   return {
     privacy: {
       title: 'Privacy policy',
-      description: 'What data Vaultrobe uses, why, who it shares it with and how to exercise your rights.',
+      description: 'What data Closeteca uses, why, who it shares it with and how to exercise your rights.',
       sections: [
-        { heading: 'Who is responsible', blocks: [`Vaultrobe is provided by ${contact}`] },
+        { heading: 'Who is responsible', blocks: [`Closeteca is provided by ${contact}`] },
         {
           heading: 'What data we use',
           blocks: [
@@ -305,15 +305,15 @@ function en(d: LegalDetails): Docs {
             },
           ],
         },
-        { heading: 'Minimum age', blocks: ['You must be at least 16 to use Vaultrobe.'] },
+        { heading: 'Minimum age', blocks: ['You must be at least 16 to use Closeteca.'] },
         { heading: 'Changes', blocks: ['If we change anything important, we’ll tell you in the app before it applies.'] },
       ],
     },
     terms: {
       title: 'Terms of use',
-      description: 'Vaultrobe’s rules: your account, what you post, moderation, AI and plans.',
+      description: 'Closeteca’s rules: your account, what you post, moderation, AI and plans.',
       sections: [
-        { heading: 'Who we are', blocks: [`Vaultrobe is an app to catalogue your clothes, decide what to wear and share it with whoever you like. It is provided by ${contact} By creating an account you accept these terms and the privacy policy.`] },
+        { heading: 'Who we are', blocks: [`Closeteca is an app to catalogue your clothes, decide what to wear and share it with whoever you like. It is provided by ${contact} By creating an account you accept these terms and the privacy policy.`] },
         {
           heading: 'Your account',
           blocks: [
@@ -364,7 +364,7 @@ function en(d: LegalDetails): Docs {
         },
         {
           heading: 'Availability and changes',
-          blocks: ['We work to keep Vaultrobe running, but there may be outages and features may change. If we change these terms in an important way, we’ll tell you in the app and you’ll need to accept them to carry on; if you don’t agree, you can delete your account.'],
+          blocks: ['We work to keep Closeteca running, but there may be outages and features may change. If we change these terms in an important way, we’ll tell you in the app and you’ll need to accept them to carry on; if you don’t agree, you can delete your account.'],
         },
         {
           heading: 'Liability',
@@ -378,8 +378,8 @@ function en(d: LegalDetails): Docs {
       ],
     },
     deleteAccount: {
-      title: 'Delete your Vaultrobe account',
-      description: 'How to delete your Vaultrobe account and what data is deleted.',
+      title: 'Delete your Closeteca account',
+      description: 'How to delete your Closeteca account and what data is deleted.',
       sections: [
         {
           heading: 'In the app',

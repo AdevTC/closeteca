@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { exportFileName, exportImagePaths, isDataExport, withImageLinks, type DataExport } from './export';
 
 const data: DataExport = {
-  format: 'vaultrobe-export',
+  format: 'closeteca-export',
   version: 1,
   exported_at: '2026-12-09T10:00:00Z',
   profile: { handle: 'carla' },
@@ -40,8 +40,8 @@ describe('data export', () => {
   });
 
   it('names the file after the account and the day', () => {
-    expect(exportFileName('carla.vidal', '2026-12-09')).toBe('vaultrobe-carla.vidal-2026-12-09.json');
-    expect(exportFileName('../x', '2026-12-09')).toBe('vaultrobe-..x-2026-12-09.json');
-    expect(exportFileName('', '2026-12-09')).toBe('vaultrobe-export-2026-12-09.json');
+    expect(exportFileName('carla.vidal', '2026-12-09')).toBe('closeteca-carla.vidal-2026-12-09.json');
+    expect(exportFileName('../x', '2026-12-09')).toBe('closeteca-..x-2026-12-09.json');
+    expect(exportFileName('', '2026-12-09')).toBe('closeteca-export-2026-12-09.json');
   });
 });

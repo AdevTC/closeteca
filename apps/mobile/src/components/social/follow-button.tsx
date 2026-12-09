@@ -1,11 +1,11 @@
-import { followButton, followIntent, type FollowState, type SocialPerson } from '@vaultrobe/core';
+import { followButton, followIntent, type FollowState, type SocialPerson } from '@closeteca/core';
 import { useState } from 'react';
 
 import { Button } from '@/components/ui/button';
 import { confirmDestructive, haptic, toast } from '@/lib/feedback';
 import { useI18n } from '@/lib/i18n';
 import { follow, unfollow, type SocialMode } from '@/lib/social';
-import { useVault } from '@/lib/store';
+import { useCloset } from '@/lib/store';
 
 const LABEL = {
   follow: 'social.follow',
@@ -18,7 +18,7 @@ const LABEL = {
 /** Follow, request, cancel a request or unfollow (asks first). Demo mode toggles locally. */
 export function FollowButton({ person, mode, size = 'sm', grow, onChange }: { person: SocialPerson; mode: SocialMode; size?: 'sm' | 'md'; grow?: boolean; onChange?: (next: FollowState) => void }) {
   const { t } = useI18n();
-  const toggleFollow = useVault((s) => s.toggleFollow);
+  const toggleFollow = useCloset((s) => s.toggleFollow);
   const [busy, setBusy] = useState(false);
   const state = followButton(person);
   const active = state === 'following' || state === 'requested';

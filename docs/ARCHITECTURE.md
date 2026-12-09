@@ -1,12 +1,12 @@
-# Vaultrobe — Arquitectura
+# Closeteca — Arquitectura
 
 ```
-vaultrobe/
+closeteca/
 ├─ apps/
 │  ├─ mobile/        Expo SDK 58 · React Native 0.88 · Expo Router · React Compiler
 │  └─ web/           Next.js 16 · landing de escritorio + QR + redirección a tiendas
 ├─ packages/
-│  └─ core/          @vaultrobe/core — dominio puro en TypeScript, sin dependencias de UI
+│  └─ core/          @closeteca/core — dominio puro en TypeScript, sin dependencias de UI
 │                    (tipos, taxonomía, colada, outfits, tallas, estadísticas, i18n, tokens)
 ├─ supabase/
 │  ├─ migrations/    Postgres + RLS (perfiles, prendas, usos, outfits, social, mercado)
@@ -16,7 +16,7 @@ vaultrobe/
 
 ## Principios
 
-1. **El dominio vive en `@vaultrobe/core`.** Las reglas (cuándo una prenda va al cesto, cómo se
+1. **El dominio vive en `@closeteca/core`.** Las reglas (cuándo una prenda va al cesto, cómo se
    puntúa un outfit, cómo se convierten tallas) se escriben una vez y las usan la app, la web y
    las Edge Functions. Sin React, sin red, testeable.
 2. **Local-first.** La app funciona sin red: el estado vive en el dispositivo (Zustand persistido)
@@ -30,7 +30,7 @@ vaultrobe/
 | Pieza | Elección | Por qué |
 |---|---|---|
 | Navegación | Expo Router con `NativeTabs` | Barra de pestañas nativa real: Liquid Glass en iOS 26, Material 3 en Android |
-| Estilos | `StyleSheet` + tokens de `@vaultrobe/core` + `useTheme()` | Cero dependencias frágiles, funciona en iOS/Android/web, tema conmutables en caliente |
+| Estilos | `StyleSheet` + tokens de `@closeteca/core` + `useTheme()` | Cero dependencias frágiles, funciona en iOS/Android/web, tema conmutables en caliente |
 | Animación | Reanimated 4 + `react-native-worklets` | Animaciones en el hilo de UI, transiciones de layout |
 | Imágenes | `expo-image` | Caché en disco, transiciones, blurhash |
 | Iconos | `expo-symbols` | SF Symbols en iOS, Material Symbols en Android y web |
@@ -40,7 +40,7 @@ vaultrobe/
 | Tiempo | Open-Meteo (sin clave) + `expo-location` | Outfits según temperatura y lluvia |
 | Backend | `@supabase/supabase-js` | Auth, Postgres, Storage, Realtime, Edge Functions |
 
-**Funciones encendidas** (`FEATURES` en `@vaultrobe/core/features`): lo que aún no funciona de
+**Funciones encendidas** (`FEATURES` en `@closeteca/core/features`): lo que aún no funciona de
 principio a fin no se ve en la app, porque Apple rechaza funciones a medias o "próximamente" (guía
 2.1). Ahora mismo están apagados el mercado (`marketplace`: la pestaña Mercado de Social, "¿La
 vendes?" y las fichas de anuncio) y la suscripción Pro (`subscriptions`: la tarjeta de Pro del
@@ -121,7 +121,7 @@ texto pegado ──► productUrl (core y _shared/product.ts): el primer enlace,
 ```
 
 **Tiendas que no dejan leer la página.** Zara, H&M, Mango, Arket, COS, Levi's y Pull&Bear responden
-403 o 429 a cualquier lector que no sea un navegador. Nos identificamos tal cual (`VaultrobeBot/1.0`)
+403 o 429 a cualquier lector que no sea un navegador. Nos identificamos tal cual (`ClosetecaBot/1.0`)
 y no nos hacemos pasar por un navegador. En ese caso la función responde `unreadable` y la app
 rellena la prenda con `guessFromLink` (core): las palabras del enlace y del texto que comparte la
 app de la tienda ("ZARA - CHAQUETA BOMBER NEGRA https://…"), con un aviso para que la revises. El
@@ -153,7 +153,7 @@ otro dispositivo cambia algo, ver abajo; y como red de seguridad cada 3 min con 
 cada 15 min mientras la sincronización en vivo está conectada). Después se bajan las filas cambiadas desde el último cursor
 (`updated_at`, puesto por el servidor, con 5 s de solape) y se fusionan: gana la última escritura,
 salvo lo que sigue en tu cola, que gana a una copia más vieja del servidor. Los borrados son
-lápidas (`deleted_at`) que solo ve su dueño. Las reglas puras están en `@vaultrobe/core/sync` con
+lápidas (`deleted_at`) que solo ve su dueño. Las reglas puras están en `@closeteca/core/sync` con
 tests; la parte de red en `apps/mobile/src/lib/sync.ts`.
 
 - Al entrar desde la demo o como invitado, el armario de ejemplo se queda atrás (sus ids no son
@@ -166,7 +166,7 @@ tests; la parte de red en `apps/mobile/src/lib/sync.ts`.
   que guardamos de ti. Exporta las filas enteras, así que las columnas nuevas entran solas. Deja fuera
   los campos internos, el token de push y la copia del contenido ajeno que guarda una denuncia; a las
   demás personas las nombra por su @usuario. La app añade enlaces firmados de 7 días a cada foto
-  (`@vaultrobe/core/export`) y comparte el archivo con la hoja del sistema (en la web, lo descarga).
+  (`@closeteca/core/export`) y comparte el archivo con la hoja del sistema (en la web, lo descarga).
   Si añades una tabla con datos de una persona, añádela también a la exportación.
 - Las fotos recortadas viven en el bucket privado `garments`; la app guarda su ruta y pide URLs
   firmadas de un año, que renueva un mes antes de caducar.
@@ -174,7 +174,7 @@ tests; la parte de red en `apps/mobile/src/lib/sync.ts`.
   que no bloquee el resto.
 - **Límite de prendas** (plan gratis, 150; Pro sin límite): la app no deja pasar de ahí (la pestaña
   Escanear avisa cuando quedan 20 y se bloquea al llenarse; la revisión del escaneo desmarca lo que
-  no cabe), con las reglas en `@vaultrobe/core/plans`. En el servidor, un trigger en `garments`
+  no cabe), con las reglas en `@closeteca/core/plans`. En el servidor, un trigger en `garments`
   rechaza con `garment_limit_reached` una prenda nueva o recuperada de la papelera si no cabe
   (editar las que ya tienes siempre funciona). Si pasa (una versión vieja, dos móviles añadiendo sin
   conexión), esa prenda se queda en la cola y sube cuando hay sitio, en vez de perderse.
@@ -198,13 +198,13 @@ tests; la parte de red en `apps/mobile/src/lib/sync.ts`.
   (280 caracteres). Las prendas que no te dejan ver cuentan como "y N prendas que no comparte".
 - **"¿De dónde es?"**: `where_from_questions` con respuesta de texto, tienda y enlace (`https`
   validado). Un disparador impide reescribir la pregunta o que quien pregunta se responda. Los
-  enlaces salen con `utm_source=vaultrobe`; la afiliación se añadirá en `shopLink` (core).
+  enlaces salen con `utm_source=closeteca`; la afiliación se añadirá en `shopLink` (core).
 - **Seguridad**: `blocks` corta los seguimientos en los dos sentidos y oculta el perfil;
   `reports` guarda una copia del contenido denunciado aunque luego se borre. Las denuncias se
   revisan en el panel de moderación (abajo).
 - **Modos**: con sesión iniciada la app usa Supabase (`useSocial`, sin persistir, con cambios
   optimistas); sin sesión o en la build de demo usa los amigos de ejemplo. Ambos producen los mismos
-  tipos (`SocialPerson`, `FeedPost`) de `@vaultrobe/core/social`.
+  tipos (`SocialPerson`, `FeedPost`) de `@closeteca/core/social`.
 - **Web pública** (`apps/web`, `/[lang]/u/[handle]`): lee la función `public_profile()` con la
   clave anónima (solo prendas públicas de cuentas públicas), en caché unos minutos (`'use cache'`).
   La imagen OG se genera con `next/og` y las fuentes de `apps/web/assets/fonts`. Sin variables de
@@ -221,7 +221,7 @@ perfil, y solo lo ven las cuentas de `moderators`.
   Para quitarlo, borra su fila. Todas las funciones del panel comprueban `is_moderator()`.
 - **Cola** (`moderation_queue()`): denuncias abiertas con el contenido tal como está ahora (o la copia
   si ya no existe), la cuenta responsable y sus medidas anteriores. La app agrupa las denuncias sobre
-  lo mismo en un caso y ordena por plazo (`groupQueue`, `slaStatus` en `@vaultrobe/core/moderation`):
+  lo mismo en un caso y ordena por plazo (`groupQueue`, `slaStatus` en `@closeteca/core/moderation`):
   rojo si ha vencido, dorado en las últimas 4 horas.
 - **Decisiones** (`resolve_report()`), que cierran todas las denuncias abiertas sobre lo mismo:
   - *Descartar*: no incumple las normas.
@@ -243,7 +243,7 @@ perfil, y solo lo ven las cuentas de `moderators`.
   dónde es una prenda o te responde. Deshacer la acción (dejar de seguir, quitar el me gusta, borrar el
   comentario) borra el aviso. Nadie puede insertar a mano; cada uno solo ve lo suyo, y lo de cuentas
   bloqueadas o suspendidas no se ve. La app lo muestra en la campana de Social (`/activity`) y lo
-  marca como leído al verlo (`mark_activity_read()`). Tipos, rutas y textos: `@vaultrobe/core/activity`.
+  marca como leído al verlo (`mark_activity_read()`). Tipos, rutas y textos: `@closeteca/core/activity`.
 - **Push**: al crearse un aviso, el trigger `activity_push` llama por `pg_net` a la Edge Function
   `send-push` (solo si el destinatario tiene algún dispositivo). La función comprueba el secreto
   compartido, las preferencias (`profiles.push_prefs`: todo menos los me gusta por defecto), bloqueos y
@@ -262,7 +262,7 @@ perfil, y solo lo ven las cuentas de `moderators`.
   3. Decirle a la base de datos dónde está la función:
      `select vault.create_secret('https://<proyecto>.supabase.co/functions/v1/send-push', 'push_function_url');`
   Sin esos dos secretos de Vault el trigger no llama a nada y la actividad sigue funcionando en la app.
-- **Recordatorios locales** (`@vaultrobe/core/reminders`, `apps/mobile/src/lib/reminders.ts`): los
+- **Recordatorios locales** (`@closeteca/core/reminders`, `apps/mobile/src/lib/reminders.ts`): los
   programa el propio móvil, así que funcionan en modo demo, sin cuenta y sin conexión. Cada vez que
   cambian el armario, el plan o las preferencias, y al entrar y salir de la app, se vuelven a calcular
   desde cero (`planReminders`):
@@ -280,7 +280,7 @@ perfil, y solo lo ven las cuentas de `moderators`.
 
 ## Outfits
 
-- **Motor local (`@vaultrobe/core/outfits`)**: genera candidatos (parte de arriba + abajo +
+- **Motor local (`@closeteca/core/outfits`)**: genera candidatos (parte de arriba + abajo +
   calzado, o vestido + calzado, + capa si hace frío) solo con prendas disponibles y puntúa
   armonía de color, coherencia de formalidad, adecuación al tiempo, frescura (días desde el último
   uso) y afinidad con tu ADN de estilo. Determinista con semilla: "otra" da otro resultado.
@@ -298,7 +298,7 @@ perfil, y solo lo ven las cuentas de `moderators`.
   que hace el código: si cambias qué datos se guardan o a quién se envían, cámbialo también allí.
   Los datos del titular salen de variables del servidor (`LEGAL_*`); sin ellas, corchetes y un
   aviso de borrador. El aviso desaparece con `LEGAL_REVIEWED=true`, tras revisarlo un abogado.
-- **Aceptación** (App Store, guía 1.2): `TERMS_VERSION` en `@vaultrobe/core` es la fecha del último
+- **Aceptación** (App Store, guía 1.2): `TERMS_VERSION` en `@closeteca/core` es la fecha del último
   cambio importante. Al crear la cuenta hay que marcar la casilla; `accept_terms()` guarda la
   versión y la hora del servidor en `profiles` (un trigger impide escribirlas de otra forma). Si
   subes `TERMS_VERSION`, todos verán "Hemos actualizado las condiciones" hasta aceptarlas.
@@ -346,9 +346,9 @@ también funciona en un clon limpio.
 
 ## Producción (Supabase)
 
-- **Proyecto:** `vaultrobe` (`tqkjpqovfhmiltyqrulz`), en la organización Vaultrobe, Fráncfort, plan Free.
+- **Proyecto:** `closeteca` (`tqkjpqovfhmiltyqrulz`), en la organización Closeteca, Fráncfort, plan Free.
 - **Un solo `config.toml` para los dos entornos.** El bloque `[remotes.production]` cambia lo que en
-  producción debe ser distinto: la única redirección permitida es `vaultrobe://auth-callback`, porque
+  producción debe ser distinto: la única redirección permitida es `closeteca://auth-callback`, porque
   Expo Go (`exp://`) y localhost solo sirven para desarrollar.
 - **Desplegar.** Con la CLI 3.x, `db push` apunta a la base local si no se le pasa `--remote`:
   ```bash

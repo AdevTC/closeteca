@@ -1,4 +1,4 @@
-import { normalizeOutbox, pendingCount, profileUrl, type Visibility } from '@vaultrobe/core';
+import { normalizeOutbox, pendingCount, profileUrl, type Visibility } from '@closeteca/core';
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
@@ -8,7 +8,7 @@ import { exportMyData } from '@/lib/export';
 import { confirmDestructive, toast } from '@/lib/feedback';
 import { useI18n } from '@/lib/i18n';
 import { shareLink } from '@/lib/share';
-import { useVault } from '@/lib/store';
+import { useCloset } from '@/lib/store';
 import { isDemoMode } from '@/lib/supabase';
 import { syncNow, useSyncStatus } from '@/lib/sync';
 import { useTheme } from '@/lib/theme';
@@ -24,10 +24,10 @@ import { Txt } from './ui/text';
 export function AccountSection() {
   const { t, locale } = useI18n();
   const { colors } = useTheme();
-  const account = useVault((s) => s.account);
-  const guest = useVault((s) => s.guest);
-  const pending = useVault((s) => pendingCount(normalizeOutbox(s.outbox)));
-  const lastSyncedAt = useVault((s) => s.lastSyncedAt);
+  const account = useCloset((s) => s.account);
+  const guest = useCloset((s) => s.guest);
+  const pending = useCloset((s) => pendingCount(normalizeOutbox(s.outbox)));
+  const lastSyncedAt = useCloset((s) => s.lastSyncedAt);
   const status = useSyncStatus((s) => s.status);
   const [busy, setBusy] = useState<'out' | 'delete' | 'export' | null>(null);
 
@@ -118,9 +118,9 @@ export function AccountSection() {
 /** Who can follow me and who sees new garments. Synced with the rest of the profile. */
 export function PrivacySection() {
   const { t } = useI18n();
-  const account = useVault((s) => s.account);
-  const profile = useVault((s) => s.profile);
-  const updateProfile = useVault((s) => s.updateProfile);
+  const account = useCloset((s) => s.account);
+  const profile = useCloset((s) => s.profile);
+  const updateProfile = useCloset((s) => s.updateProfile);
   if (isDemoMode || !account) return null;
   const isPrivate = profile.isPrivate ?? true;
   const url = profileUrl(profile.handle);

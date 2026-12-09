@@ -1,4 +1,4 @@
-import type { GarmentStatus, WeatherCondition } from '@vaultrobe/core';
+import type { GarmentStatus, WeatherCondition } from '@closeteca/core';
 import type { SFSymbol } from 'expo-symbols';
 
 /** One name per concept → SF Symbol on iOS, Material Symbol on Android and web. */

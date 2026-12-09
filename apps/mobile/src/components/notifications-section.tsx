@@ -10,7 +10,7 @@ import {
   stepReminderTime,
   type PushCategory,
   type ReminderKind,
-} from '@vaultrobe/core';
+} from '@closeteca/core';
 import { useState } from 'react';
 import { Linking, Pressable, StyleSheet, View } from 'react-native';
 
@@ -19,7 +19,7 @@ import { formatClock } from '@/lib/format';
 import { useI18n } from '@/lib/i18n';
 import { disablePush, enablePush, pushSupported, usePermission, usePushState } from '@/lib/notifications';
 import { reminderPrefs, setReminder, setReminderTime } from '@/lib/reminders';
-import { useVault } from '@/lib/store';
+import { useCloset } from '@/lib/store';
 import { isDemoMode } from '@/lib/supabase';
 import { useTheme } from '@/lib/theme';
 
@@ -35,7 +35,7 @@ import { Txt } from './ui/text';
  */
 export function NotificationsSection() {
   const { t } = useI18n();
-  const account = useVault((s) => s.account);
+  const account = useCloset((s) => s.account);
   const live = !isDemoMode && !!account;
   const permission = usePermission();
   if (!pushSupported && !live) return null;
@@ -56,8 +56,8 @@ export function NotificationsSection() {
 
 function Reminders({ granted, blocked }: { granted: boolean; blocked: boolean }) {
   const { t, locale } = useI18n();
-  const prefs = useVault((s) => reminderPrefs(s));
-  const at = reminderTimes(useVault((s) => s.settings.reminderTimes));
+  const prefs = useCloset((s) => reminderPrefs(s));
+  const at = reminderTimes(useCloset((s) => s.settings.reminderTimes));
   const [busy, setBusy] = useState<ReminderKind | null>(null);
   const toggle = (kind: ReminderKind, on: boolean) => {
     setBusy(kind);
@@ -138,8 +138,8 @@ function TimeStepper({ kind, at, label }: { kind: ReminderKind; at: number; labe
 
 function SocialPush() {
   const { t } = useI18n();
-  const prefs = useVault((s) => s.profile.pushPrefs) ?? DEFAULT_PUSH_PREFS;
-  const updateProfile = useVault((s) => s.updateProfile);
+  const prefs = useCloset((s) => s.profile.pushPrefs) ?? DEFAULT_PUSH_PREFS;
+  const updateProfile = useCloset((s) => s.updateProfile);
   const state = usePushState();
   const [busy, setBusy] = useState(false);
 

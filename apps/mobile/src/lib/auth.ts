@@ -1,4 +1,4 @@
-import { normalizeOutbox, pendingCount, type Locale } from '@vaultrobe/core';
+import { normalizeOutbox, pendingCount, type Locale } from '@closeteca/core';
 import * as AppleAuthentication from 'expo-apple-authentication';
 import * as Linking from 'expo-linking';
 import * as WebBrowser from 'expo-web-browser';
@@ -6,7 +6,7 @@ import { Platform } from 'react-native';
 import { create } from 'zustand';
 
 import { disablePush } from './notifications';
-import { useVault } from './store';
+import { useCloset } from './store';
 import { supabase, type SocialProvider } from './supabase';
 import { syncNow } from './sync';
 
@@ -27,10 +27,10 @@ export function startAuthListener(): () => void {
     if (user) {
       const name = typeof user.user_metadata?.name === 'string' ? user.user_metadata.name : undefined;
       useAuth.setState({ status: 'signedIn', email: user.email ?? undefined, name });
-      useVault.getState().enterAccount({ userId: user.id, email: user.email ?? undefined });
+      useCloset.getState().enterAccount({ userId: user.id, email: user.email ?? undefined });
     } else {
       useAuth.setState({ status: 'signedOut', email: undefined, name: undefined });
-      if (useVault.getState().account) useVault.getState().leaveAccount();
+      if (useCloset.getState().account) useCloset.getState().leaveAccount();
     }
   });
   return () => data.subscription.unsubscribe();
@@ -165,5 +165,5 @@ export async function deleteAccount(): Promise<void> {
 
 /** Pending local changes: sign-out loses them if they never reach the server. */
 export function pendingChanges(): number {
-  return pendingCount(normalizeOutbox(useVault.getState().outbox));
+  return pendingCount(normalizeOutbox(useCloset.getState().outbox));
 }

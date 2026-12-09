@@ -1,4 +1,4 @@
-import { CATEGORIES, familyDef, facetValues, filterGarments, type GarmentStatus, type Season, type SortKey } from '@vaultrobe/core';
+import { CATEGORIES, familyDef, facetValues, filterGarments, type GarmentStatus, type Season, type SortKey } from '@closeteca/core';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -8,7 +8,7 @@ import { ModalHeader } from '@/components/ui/screen';
 import { Txt } from '@/components/ui/text';
 import { SEGMENT_STATUSES, useClosetFilters } from '@/lib/closet-filters';
 import { useI18n } from '@/lib/i18n';
-import { useVault } from '@/lib/store';
+import { useCloset } from '@/lib/store';
 import { useTheme } from '@/lib/theme';
 import { goBack } from '@/lib/nav';
 
@@ -46,7 +46,7 @@ export default function FiltersSheet() {
   const { t } = useI18n();
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
-  const garments = useVault((s) => s.garments);
+  const garments = useCloset((s) => s.garments);
   const { filter, sort, segment, setFilter, setSort, toggle, reset } = useClosetFilters();
   const facets = facetValues(garments);
   const present = new Set(garments.map((g) => g.category));

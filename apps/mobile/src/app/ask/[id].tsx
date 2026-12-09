@@ -1,4 +1,4 @@
-import { hasOpenQuestion, QUESTION_MAX } from '@vaultrobe/core';
+import { hasOpenQuestion, QUESTION_MAX } from '@closeteca/core';
 import { useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, ScrollView, StyleSheet, View } from 'react-native';
@@ -12,7 +12,7 @@ import { haptic, toast } from '@/lib/feedback';
 import { useI18n } from '@/lib/i18n';
 import { goBack } from '@/lib/nav';
 import { askWhereFrom, findDemoGarment, loadSharedGarment, personName, useSocial, useSocialMode, type SharedGarment } from '@/lib/social';
-import { accountId, useVault } from '@/lib/store';
+import { accountId, useCloset } from '@/lib/store';
 import { useTheme } from '@/lib/theme';
 
 /** "Where's it from?" — the question that turns a friend's closet into a shopping list. */
@@ -59,8 +59,8 @@ function AskForm({ found, mode }: { found: SharedGarment; mode: 'demo' | 'live' 
   const { t } = useI18n();
   const { colors, radii } = useTheme();
   const { garment, ownerId } = found;
-  const askWhere = useVault((s) => s.askWhere);
-  const demoAsked = useVault((s) => s.askedAbout.includes(garment.id));
+  const askWhere = useCloset((s) => s.askWhere);
+  const demoAsked = useCloset((s) => s.askedAbout.includes(garment.id));
   const liveAsked = useSocial((s) => hasOpenQuestion(s.questions, accountId() ?? '', garment.id));
   const alreadyAsked = mode === 'demo' ? demoAsked : liveAsked;
   const [message, setMessage] = useState(() => t('social.askWherePlaceholder'));

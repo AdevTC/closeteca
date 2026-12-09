@@ -1,17 +1,25 @@
-# Vaultrobe — Visión de producto
+# Closeteca — Visión de producto
 
 > **Todo tu armario. Una foto.**
 > *Your whole closet. One photo.*
 
 ## El nombre
 
-**Vaultrobe** = *vault* (cámara acorazada, donde guardas lo valioso) + *wardrobe* (armario).
-Tu idea era "ropa + vault": "vault" a secas está saturado en las tiendas (VAULTED, Outfit Vault,
-Fashion Vault), pero **Vaultrobe** no aparece en ninguna búsqueda. Es corto, se pronuncia igual en
-español e inglés ("vól-trob") y cuenta la promesa: tu ropa, a salvo y siempre a mano.
+**Closeteca** = *closet* (armario) + *-teca*, el sufijo de biblioteca, pinacoteca o discoteca: el
+sitio donde se guarda y se ordena una colección. Es tu armario convertido en una colección
+catalogada, cada prenda con su ficha, como los libros de una biblioteca. En español se entiende sin
+explicarlo (y en italiano y portugués, que usan el mismo sufijo); en inglés, "closet" se entiende
+solo. Se dice igual en los dos idiomas: "clo-se-TE-ca".
 
-Pendiente por tu parte antes de lanzar: registrar `vaultrobe.app` / `vaultrobe.com`, comprobar la
-marca en la EUIPO/OEPM y reservar el nombre en App Store Connect y Google Play Console.
+El logo es la etiqueta colgante de la app (`HangTag`, ver DESIGN.md): la etiqueta es la ficha con
+la que cada prenda entra en la colección.
+
+Antes se llamaba Vaultrobe. Lo cambiamos el 9 de diciembre de 2026 porque ya había otra app de
+armario virtual con ese nombre y con el `.com`. Cómo se comprobó que Closeteca está libre:
+LAUNCH.md, paso 0.
+
+Pendiente por tu parte antes de lanzar: comprar `closeteca.com`, registrar la marca en la
+EUIPO/OEPM y reservar el nombre en App Store Connect y Google Play Console.
 
 ## El problema
 
@@ -36,7 +44,7 @@ círculo armario → reventa**.
 ## Lo que nos hace diferentes
 
 1. **Escaneo por lotes.** Extiendes la ropa sobre la cama o sujetas una percha, haces UNA foto y
-   Vaultrobe separa cada prenda, le quita el fondo y la cataloga (tipo, colores, tejido, temporada,
+   Closeteca separa cada prenda, le quita el fondo y la cataloga (tipo, colores, tejido, temporada,
    formalidad, marca si se ve). Tú solo confirmas. Tecnología: SAM 3 (segmentación por concepto de
    Meta) + Claude con visión y salida estructurada.
 2. **Estado vivo de cada prenda.** Disponible · Puesta · En el cesto · Lavando · Para planchar ·
@@ -86,6 +94,6 @@ esto?" (Awin, Skimlinks). Suscripciones gestionadas con RevenueCat.
 - **iOS y Android**: la app (Expo / React Native).
 - **Escritorio**: una landing que explica el producto, con QR para descargarla. Si se abre desde el
   móvil, redirige a la tienda correspondiente. Más adelante también servirá los perfiles y
-  anuncios públicos (`vaultrobe.app/u/adrian`) para compartir.
+  anuncios públicos (`closeteca.com/u/adrian`) para compartir.
 - **Idiomas**: español e inglés desde el día uno, preparada para añadir más.
 - **Tema**: oscuro por defecto, claro opcional, y "según el sistema".
