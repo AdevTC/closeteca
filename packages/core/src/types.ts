@@ -1,4 +1,5 @@
 import type { PushPrefs } from './activity';
+import type { PlanTier } from './plans';
 
 /** ISO date (YYYY-MM-DD) */
 export type ISODate = string;
@@ -189,6 +190,12 @@ export interface Profile {
   suspendedAt?: string;
   /** Which activity reaches your phone. Default: everything but likes. */
   pushPrefs?: PushPrefs;
+  /** Set by the server (subscriptions). Default 'free'. */
+  plan?: PlanTier;
+  /** When a paid plan ends; none while it renews. */
+  planExpiresAt?: string;
+  /** The version of the terms this account accepted (TERMS_VERSION). Set by the server only. */
+  termsVersion?: string;
 }
 
 export type WeatherCondition = 'clear' | 'cloudy' | 'fog' | 'rain' | 'snow' | 'storm';

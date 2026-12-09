@@ -40,7 +40,7 @@ const es = {
   },
   social: {
     title: 'Tus amigos también tienen buen gusto',
-    body: 'Sigue a tus amigos y mira qué llevan hoy. ¿Te gusta su chaqueta? Pregúntales de dónde es con un toque. Y si alguien la vende, hazle una oferta: Vaultrobe te dice antes si te va a quedar bien.',
+    body: 'Sigue a tus amigos y mira qué llevan hoy. ¿Te gusta su chaqueta? Pregúntales de dónde es con un toque. Y muy pronto, si alguien la vende, podrás hacerle una oferta sabiendo antes si te queda bien.',
     question: '¿De dónde es la chaqueta varsity?',
     answer: 'Pull&Bear, del año pasado. ¡Te la vendo!',
     offer: 'Tu oferta: 32 €',
@@ -57,7 +57,12 @@ const es = {
     ],
   },
   closing: { title: 'Tu armario cabe en el bolsillo', body: 'Escanea la etiqueta con la cámara del móvil para descargar Vaultrobe.' },
-  footer: { rights: 'Vaultrobe' },
+  footer: { rights: 'Vaultrobe', privacy: 'Privacidad', terms: 'Condiciones', deleteAccount: 'Eliminar tu cuenta' },
+  legal: {
+    updated: (date: string) => `Última actualización: ${date}`,
+    draft: 'Borrador pendiente de revisión legal. Los datos entre corchetes se completarán antes del lanzamiento.',
+    back: 'Volver a Vaultrobe',
+  },
   profile: {
     metaTitle: (name: string, handle: string) => `${name} (@${handle}) en Vaultrobe`,
     metaPublic: (name: string, count: number) =>
@@ -118,7 +123,7 @@ const en: Dictionary = {
   },
   social: {
     title: 'Your friends have good taste too',
-    body: 'Follow your friends and see what they are wearing today. Love their jacket? Ask where it is from in one tap. And if someone sells it, make an offer: Vaultrobe tells you first whether it will fit.',
+    body: 'Follow your friends and see what they are wearing today. Love their jacket? Ask where it is from in one tap. And soon, if someone sells it, you will be able to make an offer knowing first whether it fits.',
     question: 'Where is the varsity jacket from?',
     answer: 'Pull&Bear, last year. Want it?',
     offer: 'Your offer: €32',
@@ -135,7 +140,12 @@ const en: Dictionary = {
     ],
   },
   closing: { title: 'Your closet fits in your pocket', body: 'Scan the tag with your phone camera to download Vaultrobe.' },
-  footer: { rights: 'Vaultrobe' },
+  footer: { rights: 'Vaultrobe', privacy: 'Privacy', terms: 'Terms', deleteAccount: 'Delete your account' },
+  legal: {
+    updated: (date: string) => `Last updated: ${date}`,
+    draft: 'Draft pending legal review. Details in brackets will be filled in before launch.',
+    back: 'Back to Vaultrobe',
+  },
   profile: {
     metaTitle: (name: string, handle: string) => `${name} (@${handle}) on Vaultrobe`,
     metaPublic: (name: string, count: number) =>

@@ -1,0 +1,197 @@
+# Guía de lanzamiento: lo que tienes que hacer tú
+
+Esto es lo que depende de ti: cuentas, pagos, identidad, decisiones de marca y temas legales. El
+código lo llevo yo. Ve en orden: cada paso dice qué desbloquea y qué hago yo cuando lo termines.
+Cuando acabes uno, dímelo ("hecho el 3") y marco la casilla.
+
+Reglas que sigo yo:
+- Las contraseñas, los códigos de verificación y las claves los pones tú. Yo no escribo claves en
+  ningún sitio.
+- Las claves van en archivos que Git ignora (`supabase/functions/.env`, `apps/mobile/.env.local`,
+  `apps/web/.env.local`). Nunca se suben al repositorio.
+- Si me abres sesión en un servicio (en el navegador integrado de esta app o con su comando de login
+  en tu terminal), te pido permiso antes de crear algo o enviar un formulario.
+
+Precios: los de diciembre de 2026. Compruébalos al pagar.
+
+---
+
+## 0. El nombre (urgente: antes de pagar nada con él)
+
+Lo que he encontrado el 9 de diciembre de 2026:
+- **`vaultrobe.com` es de otra persona.** Se registró el 12 de noviembre de 2026 en Cloudflare.
+- **Ahí hay otra app llamada Vaultrobe**, del mismo sector: "Privacy-first digital wardrobe for
+  Android". Hace escaneo con IA, quita el fondo, tiene probador virtual, outfits según el tiempo y
+  perfiles familiares. Enlaza a Google Play (`com.vaultrobe.app`), aunque la ficha todavía no es
+  pública.
+- **`vaultrobe.app` está libre.**
+- **No hay ninguna marca "VAULTROBE" registrada** en TMview (UE y oficinas nacionales). Lo único
+  parecido es "VAULTROVE", en India, de cajas de seguridad y caducada.
+
+Opciones:
+- **Mantener Vaultrobe.** Habría que registrar la marca cuanto antes (paso 2). Aun así, la otra app
+  la usa desde antes: habrá confusión, ellos tienen el .com, pueden oponerse a tu marca y, si
+  publican antes en iOS, el nombre exacto no estará libre en el App Store.
+- **Cambiar de nombre ahora**, que es cuando sale más barato: no hay usuarios, dominio, marca ni
+  fichas en las tiendas. Yo te propongo nombres, compruebo dominios y marcas, y lo cambio en todo el
+  código.
+
+- [ ] Decide el nombre y dímelo. **Hasta entonces no compres el dominio, no registres la marca y no
+  reserves el nombre en las tiendas.** Los pasos 3 a 9 no dependen del nombre: puedes empezar por
+  ellos.
+
+## 1. Cómo vas a facturar
+
+Determina el tipo de cuenta de Apple y Google, Stripe, el IVA y la declaración DAC7 de la
+compraventa. Consúltalo con un gestor.
+
+- **Como autónomo:** es lo más rápido. En el App Store aparecerá tu nombre como vendedor.
+- **Con una sociedad (SL):**
+  - Apple y Google piden el número **D-U-N-S** de la empresa. Es gratis, pero tarda una o dos
+    semanas: pídelo con tiempo en
+    [developer.apple.com/enroll/duns-lookup](https://developer.apple.com/enroll/duns-lookup/).
+  - Las cuentas de empresa de Google Play se libran de la prueba cerrada obligatoria del paso 11.
+
+- [ ] Decidido: autónomo o sociedad.
+
+## 2. Dominio y marca (después del paso 0)
+
+- [ ] **Compra el dominio.** Recomiendo Cloudflare Registrar, que vende a precio de coste y su DNS
+  es bueno. Un `.app` cuesta unos 15 $ al año y solo funciona con HTTPS, cosa que Vercel ya da.
+  - Yo, con tu sesión en Cloudflare: los registros DNS de la web y del correo.
+- [ ] **Registra la marca:**
+  - En la EUIPO, para toda la UE: unos 850 € con una clase, 50 € la segunda y 150 € cada una a
+    partir de la tercera.
+  - O en la OEPM, solo para España: bastante menos.
+  - Clases recomendadas: **9** (app), **42** (software como servicio) y, más adelante, **35**
+    (compraventa).
+  - Busca antes en [TMview](https://www.tmdn.org/tmview/).
+
+## 3. Supabase (el servidor) — desbloquea: cuentas reales, sincronización y escaneo
+
+1. [ ] Crea la cuenta en [supabase.com/dashboard](https://supabase.com/dashboard), mejor con tu
+   cuenta de GitHub.
+2. [ ] **New project:**
+   - Nombre `vaultrobe`; se puede cambiar después.
+   - Región **Central EU (Frankfurt)**, por el RGPD.
+   - Plan **Free** para empezar. El Pro, a 25 $ al mes, conviene antes de lanzar: copias diarias y
+     el proyecto no se pausa por inactividad.
+   - Contraseña de la base de datos larga, guardada en tu gestor de contraseñas.
+3. [ ] En tu terminal, en la carpeta del proyecto: `npx supabase login`. Se abre el navegador;
+   aceptas y me dices "hecho".
+   - **Yo:**
+     - Enlazo el proyecto, aplico las migraciones y despliego las funciones.
+     - Configuro las URLs de acceso y las plantillas de correo.
+     - Te hago moderador.
+4. [ ] Copia la **URL** y la **Publishable key** del proyecto (Project Settings → API Keys) en
+   `apps/mobile/.env.local`, en lugar de las locales:
+   ```
+   EXPO_PUBLIC_SUPABASE_URL=https://<tu-proyecto>.supabase.co
+   EXPO_PUBLIC_SUPABASE_ANON_KEY=sb_publishable_...
+   ```
+
+## 4. Anthropic (Claude) — desbloquea: escaneo y estilista con IA de verdad
+
+1. [ ] Crea la cuenta en [platform.claude.com](https://platform.claude.com) (la antigua
+   console.anthropic.com).
+2. [ ] En **Billing**, añade saldo (20 $ dan para muchas pruebas) y pon un **límite de gasto
+   mensual**.
+3. [ ] En **API Keys**, crea una clave `vaultrobe-prod`. Crea el archivo
+   `supabase/functions/.env` copiando `supabase/functions/.env.example` y pégala ahí:
+   `ANTHROPIC_API_KEY=sk-ant-...`
+   - **Yo:** subo los secretos (`npx supabase secrets set --env-file supabase/functions/.env`) y
+     pruebo el escaneo real.
+
+## 5. fal.ai — desbloquea: recortes transparentes y detección de duplicados por foto
+
+1. [ ] Crea la cuenta en [fal.ai](https://fal.ai) y añade saldo; 10 $ dan para miles de recortes.
+2. [ ] En **Keys**, crea una y pégala en el mismo archivo: `FAL_KEY=...`
+
+## 6. El secreto del push
+
+1. [ ] En la carpeta del proyecto, ejecuta este comando. Genera un secreto aleatorio y lo añade al
+   archivo sin que pase por el chat:
+   ```
+   node -e "require('fs').appendFileSync('supabase/functions/.env', '\nPUSH_WEBHOOK_SECRET=' + require('crypto').randomBytes(32).toString('hex') + '\n')"
+   ```
+   - **Yo:** lo guardo también en el Vault de la base de datos, que es donde lo lee la base de
+     datos.
+
+## 7. Expo (los builds de la app) — desbloquea: probarla en tu móvil
+
+1. [ ] Crea la cuenta en [expo.dev/signup](https://expo.dev/signup).
+2. [ ] En tu terminal, dentro de `apps/mobile`: `npx eas-cli@latest login` y dime "hecho".
+   - **Yo:** creo el proyecto de EAS, preparo `eas.json` y genero una **app de prueba para
+     Android** (APK).
+3. [ ] Instala el APK en tu Android: abre el enlace que te dé, permite "instalar apps de fuentes
+   desconocidas" y ábrela.
+   - Para iPhone hace falta el paso 10 primero.
+4. [ ] Pruébala y cuéntame qué falla:
+   - Cámara y escaneo.
+   - Recordatorios.
+   - Notificaciones.
+   - Entrar con email.
+
+## 8. Correo propio para los códigos de acceso — desbloquea: que cualquiera pueda entrar
+
+El correo que trae Supabase solo sirve para pruebas: envía a los miembros del equipo y con un límite
+por hora muy bajo. Necesita el dominio (paso 2).
+
+1. [ ] Crea la cuenta en [resend.com](https://resend.com). El plan gratis da 3.000 correos al mes.
+2. [ ] En **Domains**, añade tu dominio (por ejemplo `mail.<dominio>`).
+   - **Yo**, con tu sesión en el DNS: añado los registros que pide Resend y compruebo que verifica.
+3. [ ] Crea una **API key** de envío. En Supabase → Authentication → **SMTP Settings**, activa el
+   SMTP propio y rellena:
+   - Host `smtp.resend.com`, puerto `465`, usuario `resend`.
+   - Contraseña: la API key (la pegas tú).
+   - Remitente `no-reply@<dominio>`.
+
+## 9. Vercel (la web) — desbloquea: landing, perfiles públicos y páginas legales
+
+1. [ ] Crea la cuenta en [vercel.com/signup](https://vercel.com/signup) con GitHub.
+2. [ ] **Add New → Project** e importa `AdevTC/vaultrobe`.
+   - **Yo**, con tu sesión: carpeta raíz `apps/web`, variables, primer despliegue y el dominio.
+
+## 10. Apple Developer Program (99 € al año) — desbloquea: iPhone, TestFlight y App Store
+
+1. [ ] Necesitas un Apple ID con verificación en dos pasos. Date de alta en
+   [developer.apple.com/programs/enroll](https://developer.apple.com/programs/enroll/) como
+   particular o como empresa (paso 1). Tarda de uno a dos días; con empresa, más.
+   - **Yo**, con tu sesión en App Store Connect:
+     - Creo la ficha de la app con los textos en español e inglés y las capturas.
+     - Relleno la privacidad.
+     - Preparo Sign in with Apple y el push.
+   - **Tú:** las descargas de claves y el envío a revisión.
+
+## 11. Google Play Console (25 $ una vez) — desbloquea: Play Store
+
+1. [ ] Date de alta en [play.google.com/console/signup](https://play.google.com/console/signup).
+   Hay verificación de identidad.
+2. Con una **cuenta personal nueva**, Google exige una **prueba cerrada con al menos 12 personas
+   durante 14 días seguidos** antes de publicar. Ve buscando a esas 12 personas: amigos o familia
+   con Android. Las cuentas de empresa no lo necesitan.
+   - **Yo:** la ficha, el cuestionario de seguridad de datos y la subida de los builds.
+
+## 12. Entrar con Apple y con Google (después de 10 y 11)
+
+- [ ] Google: crea un cliente OAuth en [console.cloud.google.com](https://console.cloud.google.com);
+  te guío cuando lleguemos.
+- [ ] Apple: identificador del servicio y clave `.p8`; te guío cuando lleguemos.
+- Los secretos los pegas tú en Supabase → Authentication → Providers.
+
+## 13. Legal
+
+1. [ ] Revisa con un abogado o un gestor los borradores de **privacidad** y **condiciones** que
+   estoy escribiendo (`apps/web`).
+2. [ ] Dame los datos que tienen que aparecer:
+   - Nombre o razón social, NIF y dirección.
+   - Un correo de contacto, por ejemplo `hola@<dominio>`.
+3. [ ] Compromiso de moderación: Apple exige responder a las denuncias en menos de 24 h. Al
+   principio el moderador eres tú.
+
+## Después del lanzamiento
+
+- **RevenueCat**: suscripciones Pro, conectado a App Store Connect y Play Console.
+- **PostHog** (analítica) y **Sentry** (errores): cuentas gratuitas. Yo los integro.
+- **Stripe Connect**: pagos de la compraventa. Necesita verificar tu empresa.
+- **Awin y Skimlinks**: enlaces de afiliado. Piden la web publicada.

@@ -1,4 +1,4 @@
-import { formatSize, profileUrl, questionBoxes } from '@vaultrobe/core';
+import { FEATURES, formatSize, profileUrl, questionBoxes } from '@vaultrobe/core';
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
@@ -34,7 +34,7 @@ export default function SocialScreen() {
 
   const badge = mode === 'live' ? questionBoxes(view.questions, accountId() ?? '').badge : 0;
   const requests = view.graph.requests.length;
-  const listings = mode === 'demo' ? socialData().listings : [];
+  const listings = FEATURES.marketplace && mode === 'demo' ? socialData().listings : [];
 
   return (
     <Screen
@@ -47,18 +47,20 @@ export default function SocialScreen() {
           <IconButton icon="bell" label={t('activity.title')} badge={activity.unread} onPress={() => router.push('/activity')} />
         </>
       }>
-      <View style={{ marginTop: -8 }}>
-        <Segmented<Tab>
-          value={tab}
-          onChange={setTab}
-          options={[
-            { value: 'friends', label: t('social.segmentFriends') },
-            { value: 'market', label: t('social.segmentMarket'), count: listings.length || undefined },
-          ]}
-        />
-      </View>
+      {FEATURES.marketplace ? (
+        <View style={{ marginTop: -8 }}>
+          <Segmented<Tab>
+            value={tab}
+            onChange={setTab}
+            options={[
+              { value: 'friends', label: t('social.segmentFriends') },
+              { value: 'market', label: t('social.segmentMarket'), count: listings.length || undefined },
+            ]}
+          />
+        </View>
+      ) : null}
 
-      {tab === 'friends' ? <Friends mode={mode} view={view} badge={badge} /> : <Market listings={listings} />}
+      {tab === 'friends' || !FEATURES.marketplace ? <Friends mode={mode} view={view} badge={badge} /> : <Market listings={listings} />}
     </Screen>
   );
 }

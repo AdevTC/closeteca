@@ -1,4 +1,4 @@
-import { availableActions, costPerWear, daysSince, formatSize, indexWears, wearsBeforeWash, wearsLeft, type LaundryAction, type Visibility } from '@vaultrobe/core';
+import { availableActions, costPerWear, daysSince, FEATURES, formatSize, indexWears, wearsBeforeWash, wearsLeft, type LaundryAction, type Visibility } from '@vaultrobe/core';
 import { router, useLocalSearchParams } from 'expo-router';
 import * as WebBrowser from 'expo-web-browser';
 import { useMemo } from 'react';
@@ -112,7 +112,7 @@ export default function GarmentScreen() {
           ]}
         />
 
-        {idle >= 60 ? (
+        {FEATURES.marketplace && idle >= 60 ? (
           <Card tone="brass">
             <Txt variant="heading">{t('garment.sellTitle')}</Txt>
             <Txt color="textMuted">{t('garment.sellBody', { days: idle })}</Txt>

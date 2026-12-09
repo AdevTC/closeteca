@@ -36,7 +36,9 @@ Cada fase termina con algo que se puede usar y enseñar. Las casillas marcadas y
 - [ ] Eliminación de fondo en el dispositivo (Vision en iOS / ML Kit en Android) como vista previa instantánea
 - [x] Detección de duplicados al escanear: firma de color y textura de cada recorte, más color,
   estampado, nombre y marca; lo que seguro ya tienes queda sin marcar y lo dudoso pregunta
-- [ ] Importar prenda desde un enlace de tienda
+- [x] Importar prenda desde un enlace de tienda (lee la página si la tienda lo permite; si no, la deduce del enlace y de lo que comparte la tienda)
+- [ ] Importar de las tiendas que bloquean lectores (Zara, H&M, Mango…) leyendo la página en el móvil
+- [ ] Compartir a Vaultrobe desde la app de una tienda (extensión de compartir en iOS, intent en Android)
 - [x] Recordatorios en el móvil: "tienes 8 prendas en el cesto" (19:00, como mucho cada 3 días) y,
   los días de lluvia, nieve, frío o calor, "hoy llueve: aquí tu outfit" (7:30), que es el mismo que
   luego enseña Hoy. Funcionan sin cuenta y sin conexión
@@ -64,6 +66,8 @@ Cada fase termina con algo que se puede usar y enseñar. Las casillas marcadas y
 
 ## Fase 3 — Compraventa
 
+Oculta en la v1 (`FEATURES.marketplace` en `@vaultrobe/core`): se enciende cuando funcione de verdad.
+
 - [x] Pantalla de mercado, ofertas y "te queda bien" según tu pasaporte de tallas (demo)
 - [ ] Ofertas y contraofertas reales, chat, estado "reservada"
 - [ ] "¿Lo vendes?" para prendas sin usar en 6 meses
@@ -73,12 +77,13 @@ Cada fase termina con algo que se puede usar y enseñar. Las casillas marcadas y
 ## Fase 4 — Negocio y lanzamiento
 
 - [ ] Suscripciones Pro con RevenueCat (paywall, prueba gratuita de 7 días)
-- [x] Límites del plan gratis aplicados en servidor (10 escaneos/mes, 3 looks IA/día)
+- [x] Límites del plan gratis aplicados en servidor (150 prendas, 10 escaneos/mes, 3 looks IA/día)
 - [ ] Analítica de producto (PostHog) y errores (Sentry)
 - [ ] Builds con EAS, TestFlight y pruebas internas de Google Play
 - [ ] Ficha de tienda en ES/EN, capturas, vídeo
 - [x] Borrado de cuenta desde la app (fotos y datos), como piden App Store y Google Play
-- [ ] Política de privacidad, términos y exportación de datos (RGPD)
+- [x] Política de privacidad, condiciones de uso y página de borrado de cuenta en la web; aceptar las condiciones al crear la cuenta
+- [x] Exportación de tus datos (RGPD): "Descargar mis datos" en el perfil, un JSON con enlaces a tus fotos
 
 ## Fase 5 — Más allá
 

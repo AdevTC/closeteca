@@ -1,4 +1,15 @@
-import { CATEGORIES, COLOR_FAMILIES, familyDef, findDuplicate, type DuplicateMatch, type Garment } from '@vaultrobe/core';
+import {
+  CATEGORIES,
+  COLOR_FAMILIES,
+  familyDef,
+  findDuplicate,
+  garmentRoom,
+  overflowing,
+  productUrl,
+  storeName,
+  type DuplicateMatch,
+  type Garment,
+} from '@vaultrobe/core';
 import { Image } from 'expo-image';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
@@ -12,7 +23,7 @@ import { Button, IconButton } from '@/components/ui/button';
 import { Chip } from '@/components/ui/chip';
 import { Icon } from '@/components/ui/icon';
 import { Txt } from '@/components/ui/text';
-import { scanPhoto } from '@/lib/ai';
+import { ImportError, importLink, scanPhoto, type ImportErrorCode } from '@/lib/ai';
 import { haptic, toast } from '@/lib/feedback';
 import { useI18n } from '@/lib/i18n';
 import { useVault } from '@/lib/store';
@@ -22,6 +33,29 @@ import { goBack } from '@/lib/nav';
 
 type Phase = 'analyzing' | 'review' | 'error';
 const STEPS = ['scan.analyzing', 'scan.reading', 'scan.finishing'] as const;
+const LINK_STEPS = ['importLink.reading', 'importLink.describing', 'importLink.cutting'] as const;
+const LINK_ERRORS = { not_clothing: 'importLink.notClothing', quota_exceeded: 'importLink.quota', failed: 'importLink.error' } as const satisfies Record<ImportErrorCode, string>;
+
+/** The shop being read, while a link is imported. */
+function ReadingLink({ store, url }: { store: string; url: string }) {
+  const { colors, radii } = useTheme();
+  const pulse = useSharedValue(0.4);
+  useEffect(() => {
+    pulse.value = withRepeat(withTiming(1, { duration: 900, easing: Easing.inOut(Easing.quad) }), -1, true);
+  }, [pulse]);
+  const glow = useAnimatedStyle(() => ({ opacity: pulse.value }));
+  return (
+    <View style={[styles.reading, { backgroundColor: colors.surface, borderRadius: radii.sheet }]}>
+      <Animated.View style={[styles.readingIcon, { backgroundColor: colors.accentSoft, borderRadius: radii.field }, glow]}>
+        <Icon name="link" size={28} color={colors.accent} />
+      </Animated.View>
+      <Txt variant="heading">{store}</Txt>
+      <Txt variant="caption" numberOfLines={1}>
+        {new URL(url).hostname.replace(/^www\d*\./, '')}
+      </Txt>
+    </View>
+  );
+}
 
 function ScanningPhoto({ uri, width }: { uri: string; width: number }) {
   const { colors, radii } = useTheme();
@@ -41,44 +75,57 @@ function ScanningPhoto({ uri, width }: { uri: string; width: number }) {
 }
 
 export default function ScanReviewScreen() {
-  const { uri } = useLocalSearchParams<{ uri: string }>();
+  const { uri, link } = useLocalSearchParams<{ uri?: string; link?: string }>();
+  const linkUrl = link ? productUrl(link) : null;
+  const store = linkUrl ? storeName(linkUrl) : '';
+  const steps = link ? LINK_STEPS : STEPS;
   const { t, locale } = useI18n();
   const { colors, radii } = useTheme();
   const { width } = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const addGarments = useVault((s) => s.addGarments);
   const closet = useVault((s) => s.garments);
+  const room = useVault((s) => garmentRoom(s.profile, s.garments.length));
   const [phase, setPhase] = useState<Phase>('analyzing');
   const [step, setStep] = useState(0);
   const [items, setItems] = useState<Garment[]>([]);
   const [excluded, setExcluded] = useState<Set<string>>(new Set());
   const [editing, setEditing] = useState<string | null>(null);
   const [demo, setDemo] = useState(false);
+  const [partial, setPartial] = useState(false);
+  const [failure, setFailure] = useState<ImportErrorCode>('failed');
   const [attempt, setAttempt] = useState(0);
   const contentWidth = Math.min(width, 560) - 40;
 
   useEffect(() => {
-    if (!uri) return;
+    if (!uri && !link) return;
     let alive = true;
     const timer = setInterval(() => setStep((s) => Math.min(s + 1, STEPS.length - 1)), 1100);
-    scanPhoto(uri, timeSeed(1000), locale)
+    (uri ? scanPhoto(uri, timeSeed(1000), locale) : importLink(link!, locale))
       .then((r) => {
         if (!alive) return;
         setItems(r.garments);
-        // What you clearly already have starts unticked; the card says why.
-        const owned = useVault.getState().garments;
-        setExcluded(new Set(r.garments.filter((g) => findDuplicate(g, owned)?.confidence === 'likely').map((g) => g.id)));
+        // What you clearly already have starts unticked (the card says why), and so does whatever
+        // doesn't fit in a full free closet.
+        const { garments: owned, profile } = useVault.getState();
+        const likely = new Set(r.garments.filter((g) => findDuplicate(g, owned)?.confidence === 'likely').map((g) => g.id));
+        setExcluded(overflowing(r.garments, likely, garmentRoom(profile, owned.length)));
         setDemo(r.demo);
+        setPartial(r.partial ?? false);
         setPhase('review');
         haptic.success();
       })
-      .catch(() => alive && setPhase('error'))
+      .catch((e: unknown) => {
+        if (!alive) return;
+        setFailure(e instanceof ImportError ? e.code : 'failed');
+        setPhase('error');
+      })
       .finally(() => clearInterval(timer));
     return () => {
       alive = false;
       clearInterval(timer);
     };
-  }, [uri, attempt]);
+  }, [uri, link, attempt]);
 
   const update = (id: string, patch: Partial<Garment>) => setItems((list) => list.map((g) => (g.id === id ? { ...g, ...patch } : g)));
   const toggle = (id: string) =>
@@ -95,8 +142,12 @@ export default function ScanReviewScreen() {
     if (match) duplicates.set(g.id, match);
   }
   const skipped = items.filter((g) => excluded.has(g.id) && duplicates.get(g.id)?.confidence === 'likely').length;
+  // Shown while the free closet can't take everything that was found.
+  const tight = room !== null && items.length - skipped > room;
+  const tooMany = room !== null && selected.length > room;
 
   const confirm = () => {
+    if (tooMany) return;
     addGarments(selected);
     haptic.success();
     toast(t('scan.added', { count: selected.length }));
@@ -111,21 +162,27 @@ export default function ScanReviewScreen() {
           <IconButton icon="close" label={t('scan.discard')} onPress={() => goBack('/scan')} />
         </View>
 
-        {phase === 'analyzing' && uri ? (
+        {phase === 'analyzing' && (uri || linkUrl) ? (
           <Animated.View entering={FadeIn} style={{ gap: 20, alignItems: 'center' }}>
-            <ScanningPhoto uri={uri} width={contentWidth} />
+            {uri ? <ScanningPhoto uri={uri} width={contentWidth} /> : <ReadingLink store={store} url={linkUrl!} />}
             <Txt variant="heading" align="center" accessibilityLiveRegion="polite">
-              {t(STEPS[step]!)}
+              {t(steps[step]!, { store })}
             </Txt>
           </Animated.View>
         ) : null}
 
         {phase === 'error' ? (
-          <EmptyState icon="scan" message={t('scan.error')} action={t('common.retry')} onAction={() => {
-            setPhase('analyzing');
-            setStep(0);
-            setAttempt((a) => a + 1);
-          }} />
+          link && failure === 'not_clothing' ? (
+            <EmptyState icon="link" message={t(LINK_ERRORS[failure])} action={t('importLink.another')} onAction={() => router.replace('/import-link')} />
+          ) : link && failure === 'quota_exceeded' ? (
+            <EmptyState icon="link" message={t(LINK_ERRORS[failure])} />
+          ) : (
+            <EmptyState icon={link ? 'link' : 'scan'} message={t(link ? LINK_ERRORS[failure] : 'scan.error')} action={t('common.retry')} onAction={() => {
+              setPhase('analyzing');
+              setStep(0);
+              setAttempt((a) => a + 1);
+            }} />
+          )
         ) : null}
 
         {phase === 'review' ? (
@@ -135,9 +192,16 @@ export default function ScanReviewScreen() {
               <Txt color="textMuted">{t('scan.reviewHint')}</Txt>
               {skipped ? <Txt color="textMuted">{t('scan.skippedDuplicates', { count: skipped })}</Txt> : null}
             </View>
-            {demo ? (
+            {tight ? (
               <Card tone="brass">
-                <Txt variant="label">{t('scan.demoNotice')}</Txt>
+                <Txt variant="label" accessibilityLiveRegion="polite">
+                  {t('scan.overRoom', { count: room })}
+                </Txt>
+              </Card>
+            ) : null}
+            {demo || partial ? (
+              <Card tone="brass">
+                <Txt variant="label">{t(partial ? 'importLink.partial' : link ? 'importLink.demoNotice' : 'scan.demoNotice', { store })}</Txt>
               </Card>
             ) : null}
             {items.map((g, i) => {
@@ -218,8 +282,12 @@ export default function ScanReviewScreen() {
 
       {phase === 'review' ? (
         <View style={[styles.footer, { paddingBottom: insets.bottom + 16, backgroundColor: colors.bg, borderColor: colors.line }]}>
-          <Button label={t('scan.retake')} variant="secondary" size="lg" onPress={() => router.replace('/camera')} />
-          <Button label={t('scan.addAll', { count: selected.length })} icon="plus" size="lg" grow disabled={selected.length === 0} onPress={confirm} />
+          {link ? (
+            <Button label={t('importLink.another')} variant="secondary" size="lg" onPress={() => router.replace('/import-link')} />
+          ) : (
+            <Button label={t('scan.retake')} variant="secondary" size="lg" onPress={() => router.replace('/camera')} />
+          )}
+          <Button label={t('scan.addAll', { count: selected.length })} icon="plus" size="lg" grow disabled={selected.length === 0 || tooMany} onPress={confirm} />
         </View>
       ) : null}
     </View>
@@ -228,6 +296,8 @@ export default function ScanReviewScreen() {
 
 const styles = StyleSheet.create({
   header: { flexDirection: 'row' },
+  reading: { width: '100%', alignItems: 'center', gap: 10, paddingVertical: 36, paddingHorizontal: 20 },
+  readingIcon: { width: 64, height: 64, alignItems: 'center', justifyContent: 'center', marginBottom: 6 },
   scanLine: { position: 'absolute', left: 0, right: 0, height: 3, shadowOpacity: 0.9, shadowRadius: 12, shadowOffset: { width: 0, height: 0 } },
   item: { padding: 12 },
   itemRow: { flexDirection: 'row', alignItems: 'center', gap: 14 },
