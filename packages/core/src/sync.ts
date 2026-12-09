@@ -201,6 +201,8 @@ export interface ProfileRow {
   /** Read-only for the owner: only moderation sets it. */
   suspended_at?: string | null;
   push_prefs?: unknown;
+  /** Read-only for the owner: only accept_terms() sets it. */
+  terms_version?: string | null;
 }
 
 export interface SizePassportRow {
@@ -348,6 +350,7 @@ export function rowToProfile(r: ProfileRow, passport: SizePassportEntry[]): Prof
     closetVisibility: (r.closet_visibility as Visibility | undefined) ?? 'friends',
     suspendedAt: opt(r.suspended_at),
     pushPrefs: parsePushPrefs(r.push_prefs),
+    termsVersion: opt(r.terms_version),
   };
 }
 

@@ -103,11 +103,11 @@ Si falla, la app usa el motor local. Plan gratis: 3 looks IA al día.
 Apple nativo en iOS (`expo-apple-authentication` + `signInWithIdToken`) y Google (y Apple fuera de
 iOS) por navegador con PKCE (`expo-web-browser`). Apple y Google se activan con
 `EXPO_PUBLIC_AUTH_PROVIDERS=apple,google` cuando existan las credenciales. La primera vez se elige
-nombre y @usuario (`handle_available` comprueba mientras escribes).
+nombre y @usuario (`handle_available` comprueba mientras escribes) y se aceptan las condiciones.
 
 **Quién ve qué.** `_layout.tsx` usa `Stack.Protected`: sin backend, la app siempre (modo demo); sin
 sesión, la bienvenida y el acceso, o la app con el armario de ejemplo como invitado; con sesión y sin
-usuario elegido, la pantalla de usuario; con sesión, la app.
+usuario elegido o sin las condiciones vigentes aceptadas, la pantalla de usuario; con sesión, la app.
 
 **Local-first.** El dispositivo manda en lo que ves; cada cambio entra en una cola (`outbox`) y se
 sube cuando hay sesión y red (al cambiar algo, con 1,5 s de margen; al volver a primer plano; cuando
@@ -236,6 +236,19 @@ perfil, y solo lo ven las cuentas de `moderators`.
 - **Estilista IA (Edge Function `suggest-outfits`)**: recibe el inventario compacto, el tiempo, la
   ocasión y el historial; Claude elige entre las prendas reales (ids validados) y explica el porqué.
 
+## Legal
+
+- **Páginas** en la landing, en los dos idiomas: `/privacy`, `/terms` y `/delete-account` (la URL
+  que pide Google Play). El texto vive en `apps/web/src/app/[lang]/legal-content.ts` y describe lo
+  que hace el código: si cambias qué datos se guardan o a quién se envían, cámbialo también allí.
+  Los datos del titular salen de variables del servidor (`LEGAL_*`); sin ellas, corchetes y un
+  aviso de borrador. El aviso desaparece con `LEGAL_REVIEWED=true`, tras revisarlo un abogado.
+- **Aceptación** (App Store, guía 1.2): `TERMS_VERSION` en `@vaultrobe/core` es la fecha del último
+  cambio importante. Al crear la cuenta hay que marcar la casilla; `accept_terms()` guarda la
+  versión y la hora del servidor en `profiles` (un trigger impide escribirlas de otra forma). Si
+  subes `TERMS_VERSION`, todos verán "Hemos actualizado las condiciones" hasta aceptarlas.
+- **Ubicación**: a Open-Meteo solo le llega la posición redondeada a un decimal (unos 10 km).
+
 ## Modelo de datos (resumen)
 
 `profiles` · `size_passport` · `garments` · `wear_logs` · `outfits` · `planned_outfits` ·
@@ -273,3 +286,5 @@ también funciona en un clon limpio.
 | `EXPO_ACCESS_TOKEN` | secretos de Supabase (opcional) | Si activas la seguridad reforzada de push en Expo |
 | `NEXT_PUBLIC_IOS_URL` / `NEXT_PUBLIC_ANDROID_URL` | `apps/web/.env` | Enlaces de las tiendas en la landing |
 | `SUPABASE_URL` / `SUPABASE_ANON_KEY` | `apps/web/.env.local` (servidor) | Perfiles públicos `/u/<usuario>`. Sin ellas → perfiles de ejemplo |
+| `LEGAL_OWNER`, `LEGAL_TAX_ID`, `LEGAL_ADDRESS`, `LEGAL_EMAIL` | Vercel (servidor) | Titular del servicio en las páginas legales. No van en el repositorio |
+| `LEGAL_REVIEWED` | Vercel (servidor) | `true` cuando un abogado haya revisado los textos: quita el aviso de borrador |

@@ -646,6 +646,16 @@ export const en: Messages = {
     handleFree: 'Available',
     finish: 'Get started',
   },
+  legal: {
+    privacy: 'Privacy policy',
+    terms: 'Terms of use',
+    accept: 'I accept the <terms>terms of use</terms> and the <privacy>privacy policy</privacy>, and I’m 16 or older.',
+    zeroTolerance: 'Vaultrobe has zero tolerance for objectionable content and abuse: you can report and block anyone, and we review every report within 24 hours.',
+    updatedTitle: 'We’ve updated our terms',
+    updatedBody: 'Read and accept them to keep using Vaultrobe.',
+    acceptAndContinue: 'Accept and continue',
+    saveError: 'Couldn’t save. Try again.',
+  },
   account: {
     title: 'Account',
     signedInAs: 'Signed in as {{email}}',
