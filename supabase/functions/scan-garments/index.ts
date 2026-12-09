@@ -8,7 +8,8 @@
 //   3. The original photo is deleted whatever happens: only the cut-outs are kept.
 
 import { fal } from 'npm:@fal-ai/client@1.11.0';
-import { Image } from 'npm:imagescript@1.3.0';
+// The Deno build: the npm package loads native codecs that the Edge Runtime can't run.
+import { Image } from 'https://deno.land/x/imagescript@1.3.0/mod.ts';
 import type { SupabaseClient } from 'npm:@supabase/supabase-js@2.120.0';
 import { z } from 'npm:zod@4.6.7';
 
