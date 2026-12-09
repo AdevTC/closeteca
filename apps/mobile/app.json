@@ -68,7 +68,14 @@
         }
       ],
       "expo-localization",
-      "expo-apple-authentication"
+      "expo-apple-authentication",
+      [
+        "expo-notifications",
+        {
+          "color": "#E5484D",
+          "defaultChannel": "social"
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true,

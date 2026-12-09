@@ -190,7 +190,7 @@ async function pull(userId: string): Promise<void> {
     fetchSince<WearLogRow>('wear_logs', userId, cursors.wear_logs),
     fetchSince<OutfitRow>('outfits', userId, cursors.outfits),
     fetchSince<PlannedRow>('planned_outfits', userId, cursors.planned_outfits),
-    supabase.from('profiles').select('id, handle, name, avatar_hue, city, locale, plan, is_private, closet_visibility, suspended_at').eq('id', userId).then((r) => check(r) as ProfileRow[]),
+    supabase.from('profiles').select('id, handle, name, avatar_hue, city, locale, plan, is_private, closet_visibility, suspended_at, push_prefs').eq('id', userId).then((r) => check(r) as ProfileRow[]),
     supabase.from('size_passport').select('slot, brand, size, fit').eq('owner_id', userId).order('created_at').then((r) => check(r) as SizePassportRow[]),
   ]);
   if (useVault.getState().account?.userId !== userId) throw new SyncAborted();
@@ -229,7 +229,17 @@ async function pull(userId: string): Promise<void> {
       profile: profileRow
         ? {
             ...rowToProfile(profileRow, pending.sizePassport !== null ? cur.profile.sizePassport : rowsToPassport(passportRows)),
-            ...(pending.profile !== null ? { name: cur.profile.name, avatarHue: cur.profile.avatarHue, city: cur.profile.city } : {}),
+            // An unsent edit beats the server copy.
+            ...(pending.profile !== null
+              ? {
+                  name: cur.profile.name,
+                  avatarHue: cur.profile.avatarHue,
+                  city: cur.profile.city,
+                  isPrivate: cur.profile.isPrivate,
+                  closetVisibility: cur.profile.closetVisibility,
+                  pushPrefs: cur.profile.pushPrefs,
+                }
+              : {}),
           }
         : cur.profile,
       cursors: cursorsNext,

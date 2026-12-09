@@ -5,6 +5,7 @@ import * as WebBrowser from 'expo-web-browser';
 import { Platform } from 'react-native';
 import { create } from 'zustand';
 
+import { disablePush } from './notifications';
 import { useVault } from './store';
 import { supabase, type SocialProvider } from './supabase';
 import { syncNow } from './sync';
@@ -135,6 +136,8 @@ export async function completeOAuth(url: string): Promise<void> {
 export async function signOut(): Promise<void> {
   if (!supabase) return;
   await syncNow().catch(() => undefined);
+  // This phone stops getting the account's notifications.
+  await disablePush().catch(() => undefined);
   const { error } = await supabase.auth.signOut();
   if (error) await supabase.auth.signOut({ scope: 'local' });
 }

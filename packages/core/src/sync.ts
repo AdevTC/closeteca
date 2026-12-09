@@ -5,6 +5,7 @@
 //
 // The IO half (Supabase calls, scheduling) lives in apps/mobile/src/lib/sync.ts.
 
+import { DEFAULT_PUSH_PREFS, parsePushPrefs } from './activity';
 import { isUuid } from './ids';
 import type {
   CategoryId,
@@ -198,6 +199,7 @@ export interface ProfileRow {
   closet_visibility: string;
   /** Read-only for the owner: only moderation sets it. */
   suspended_at?: string | null;
+  push_prefs?: unknown;
 }
 
 export interface SizePassportRow {
@@ -321,8 +323,15 @@ export function rowToPlanDay(r: PlannedRow): PlannedDay | null {
   return { date: r.planned_on, garmentIds: r.garment_ids, occasion: opt(r.occasion) as Occasion | undefined, locked: r.locked || undefined };
 }
 
-export function profileToRow(p: Profile): Pick<ProfileRow, 'name' | 'avatar_hue' | 'city' | 'is_private' | 'closet_visibility'> {
-  return { name: p.name, avatar_hue: p.avatarHue, city: nil(p.city), is_private: p.isPrivate ?? true, closet_visibility: p.closetVisibility ?? 'friends' };
+export function profileToRow(p: Profile): Pick<ProfileRow, 'name' | 'avatar_hue' | 'city' | 'is_private' | 'closet_visibility' | 'push_prefs'> {
+  return {
+    name: p.name,
+    avatar_hue: p.avatarHue,
+    city: nil(p.city),
+    is_private: p.isPrivate ?? true,
+    closet_visibility: p.closetVisibility ?? 'friends',
+    push_prefs: p.pushPrefs ?? DEFAULT_PUSH_PREFS,
+  };
 }
 
 export function rowToProfile(r: ProfileRow, passport: SizePassportEntry[]): Profile {
@@ -335,6 +344,7 @@ export function rowToProfile(r: ProfileRow, passport: SizePassportEntry[]): Prof
     isPrivate: r.is_private ?? true,
     closetVisibility: (r.closet_visibility as Visibility | undefined) ?? 'friends',
     suspendedAt: opt(r.suspended_at),
+    pushPrefs: parsePushPrefs(r.push_prefs),
   };
 }
 

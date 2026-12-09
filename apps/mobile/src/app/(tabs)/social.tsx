@@ -13,6 +13,7 @@ import { Icon } from '@/components/ui/icon';
 import { Screen } from '@/components/ui/screen';
 import { Segmented } from '@/components/ui/segmented';
 import { Txt } from '@/components/ui/text';
+import { useActivityLoader, useActivityView } from '@/lib/activity';
 import { formatMoney } from '@/lib/format';
 import { useI18n } from '@/lib/i18n';
 import { shareLink } from '@/lib/share';
@@ -28,6 +29,8 @@ export default function SocialScreen() {
   const view = useSocialView(mode);
   const [tab, setTab] = useState<Tab>('friends');
   useSocialLoader(mode);
+  useActivityLoader(mode);
+  const activity = useActivityView(mode);
 
   const badge = mode === 'live' ? questionBoxes(view.questions, accountId() ?? '').badge : 0;
   const requests = view.graph.requests.length;
@@ -41,6 +44,7 @@ export default function SocialScreen() {
           <IconButton icon="search" label={t('social.search')} onPress={() => router.push('/search')} />
           <IconButton icon="question" label={t('social.questions')} badge={badge} onPress={() => router.push('/questions')} />
           <IconButton icon="personAdd" label={t('social.people')} badge={requests} onPress={() => router.push({ pathname: '/people', params: { tab: requests ? 'requests' : 'following' } })} />
+          <IconButton icon="bell" label={t('activity.title')} badge={activity.unread} onPress={() => router.push('/activity')} />
         </>
       }>
       <View style={{ marginTop: -8 }}>

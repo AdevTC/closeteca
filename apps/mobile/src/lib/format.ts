@@ -42,3 +42,11 @@ export function formatDateTime(iso: string | undefined, locale: Locale): string 
   if (!iso) return '';
   return new Intl.DateTimeFormat(intlLocale(locale), { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }).format(new Date(iso));
 }
+
+/** "14:05" for a timestamp. */
+export function formatTime(iso: string, locale: Locale): string {
+  return new Intl.DateTimeFormat(intlLocale(locale), { hour: '2-digit', minute: '2-digit' }).format(new Date(iso));
+}
+
+/** The local calendar day of a timestamp. */
+export const localDay = (iso: string): ISODate => localToday(new Date(iso));
