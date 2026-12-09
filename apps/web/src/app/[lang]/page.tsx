@@ -5,6 +5,7 @@ import { notFound } from 'next/navigation';
 import { Garment } from '@/components/garment';
 import { QrTag } from '@/components/qr-tag';
 import { StoreButtons } from '@/components/store-buttons';
+import { Wordmark } from '@/components/wordmark';
 
 import { getDictionary, hasLocale } from './dictionaries';
 
@@ -30,13 +31,7 @@ export default async function Home({ params }: PageProps<'/[lang]'>) {
   return (
     <>
       <header className="masthead">
-        <Link href={`/${lang}`} className="wordmark" aria-label="Vaultrobe">
-          <svg viewBox="0 0 32 32" aria-hidden className="wordmark__mark">
-            <circle cx="16" cy="16" r="15" fill="var(--selvedge)" />
-            <path d="M16 8.5a2.6 2.6 0 1 1 2.6 2.6c-1.2 0-2.6.8-2.6 2.2v.6m0 0L6.5 21h19L16 13.9z" fill="none" stroke="var(--thread)" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
-          </svg>
-          Vaultrobe
-        </Link>
+        <Wordmark href={`/${lang}`} />
         <nav className="masthead__nav">
           <a href="#features">{t.nav.features}</a>
           <a href="#pricing">{t.nav.pricing}</a>

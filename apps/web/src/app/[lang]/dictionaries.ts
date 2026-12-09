@@ -58,6 +58,26 @@ const es = {
   },
   closing: { title: 'Tu armario cabe en el bolsillo', body: 'Escanea la etiqueta con la cámara del móvil para descargar Vaultrobe.' },
   footer: { rights: 'Vaultrobe' },
+  profile: {
+    metaTitle: (name: string, handle: string) => `${name} (@${handle}) en Vaultrobe`,
+    metaPublic: (name: string, count: number) =>
+      count === 0 ? `${name} está en Vaultrobe.` : `Mira ${count === 1 ? 'la prenda' : `las ${count} prendas`} que ${name} comparte en Vaultrobe y de dónde son.`,
+    metaPrivate: (name: string) => `${name} tiene su armario en privado en Vaultrobe.`,
+    pieces: (count: number) => (count === 1 ? '1 prenda a la vista' : `${count} prendas a la vista`),
+    buyAt: (store: string) => `Comprar en ${store}`,
+    rail: 'Barra del armario',
+    privateTitle: 'Armario privado',
+    privateBody: (name: string) => `${name} solo enseña su ropa a las personas que le siguen. Pide seguirle desde la app.`,
+    emptyTitle: 'Todavía no hay nada colgado',
+    emptyBody: (name: string) => `${name} aún no ha hecho pública ninguna prenda.`,
+    followTitle: (name: string) => `Sigue a ${name} en Vaultrobe`,
+    followBody: 'Mira qué se pone cada día y pregúntale de dónde es esa prenda que te gusta. Escanea la etiqueta para descargar la app.',
+    followMobile: 'Mira qué se pone cada día y pregúntale de dónde es esa prenda que te gusta.',
+    imageAlt: (name: string) => `Prendas del armario de ${name} en Vaultrobe`,
+    missingTitle: 'Este perfil no existe',
+    missingBody: 'Puede que haya cambiado de nombre de usuario o que el enlace esté mal escrito.',
+    home: 'Ir a Vaultrobe',
+  },
 };
 
 export type Dictionary = typeof es;
@@ -116,6 +136,26 @@ const en: Dictionary = {
   },
   closing: { title: 'Your closet fits in your pocket', body: 'Scan the tag with your phone camera to download Vaultrobe.' },
   footer: { rights: 'Vaultrobe' },
+  profile: {
+    metaTitle: (name: string, handle: string) => `${name} (@${handle}) on Vaultrobe`,
+    metaPublic: (name: string, count: number) =>
+      count === 0 ? `${name} is on Vaultrobe.` : `See the ${count === 1 ? 'piece' : `${count} pieces`} ${name} shares on Vaultrobe, and where they are from.`,
+    metaPrivate: (name: string) => `${name} keeps their closet private on Vaultrobe.`,
+    pieces: (count: number) => (count === 1 ? '1 piece on show' : `${count} pieces on show`),
+    buyAt: (store: string) => `Buy at ${store}`,
+    rail: 'Closet rail',
+    privateTitle: 'Private closet',
+    privateBody: (name: string) => `${name} only shows their clothes to people who follow them. Ask to follow from the app.`,
+    emptyTitle: 'Nothing on the rail yet',
+    emptyBody: (name: string) => `${name} has not made any piece public yet.`,
+    followTitle: (name: string) => `Follow ${name} on Vaultrobe`,
+    followBody: 'See what they wear each day and ask where that piece you like is from. Scan the tag to download the app.',
+    followMobile: 'See what they wear each day and ask where that piece you like is from.',
+    imageAlt: (name: string) => `Pieces from ${name}’s closet on Vaultrobe`,
+    missingTitle: 'This profile does not exist',
+    missingBody: 'They may have changed their username, or the link may be mistyped.',
+    home: 'Go to Vaultrobe',
+  },
 };
 
 const DICTIONARIES: Record<Locale, Dictionary> = { es, en };

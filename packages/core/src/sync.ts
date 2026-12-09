@@ -194,6 +194,8 @@ export interface ProfileRow {
   city: string | null;
   locale: string;
   plan: string;
+  is_private: boolean;
+  closet_visibility: string;
 }
 
 export interface SizePassportRow {
@@ -317,12 +319,20 @@ export function rowToPlanDay(r: PlannedRow): PlannedDay | null {
   return { date: r.planned_on, garmentIds: r.garment_ids, occasion: opt(r.occasion) as Occasion | undefined, locked: r.locked || undefined };
 }
 
-export function profileToRow(p: Profile): Pick<ProfileRow, 'name' | 'avatar_hue' | 'city'> {
-  return { name: p.name, avatar_hue: p.avatarHue, city: nil(p.city) };
+export function profileToRow(p: Profile): Pick<ProfileRow, 'name' | 'avatar_hue' | 'city' | 'is_private' | 'closet_visibility'> {
+  return { name: p.name, avatar_hue: p.avatarHue, city: nil(p.city), is_private: p.isPrivate ?? true, closet_visibility: p.closetVisibility ?? 'friends' };
 }
 
 export function rowToProfile(r: ProfileRow, passport: SizePassportEntry[]): Profile {
-  return { name: r.name, handle: r.handle, avatarHue: r.avatar_hue, city: opt(r.city), sizePassport: passport };
+  return {
+    name: r.name,
+    handle: r.handle,
+    avatarHue: r.avatar_hue,
+    city: opt(r.city),
+    sizePassport: passport,
+    isPrivate: r.is_private ?? true,
+    closetVisibility: (r.closet_visibility as Visibility | undefined) ?? 'friends',
+  };
 }
 
 export function passportToRows(entries: SizePassportEntry[]): SizePassportRow[] {

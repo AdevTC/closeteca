@@ -51,6 +51,12 @@ export const ICONS = {
   cloudOff: { ios: 'icloud.slash', md: 'cloud_off' },
   sync: { ios: 'arrow.triangle.2.circlepath', md: 'sync' },
   logout: { ios: 'rectangle.portrait.and.arrow.right', md: 'logout' },
+  clock: { ios: 'clock', md: 'schedule' },
+  comment: { ios: 'bubble.right', md: 'chat_bubble_outline' },
+  share: { ios: 'square.and.arrow.up', md: 'share' },
+  flag: { ios: 'flag', md: 'outlined_flag' },
+  block: { ios: 'hand.raised', md: 'block' },
+  personAdd: { ios: 'person.badge.plus', md: 'person_add' },
 } satisfies Record<string, IconDef>;
 
 export type IconName = keyof typeof ICONS;

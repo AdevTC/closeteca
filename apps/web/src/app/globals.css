@@ -786,6 +786,209 @@ a {
   font-size: 0.9rem;
 }
 
+/* ---------------------------------------------------------------- public profile (/u/<handle>) */
+
+.person {
+  display: flex;
+  align-items: center;
+  gap: clamp(18px, 3vw, 36px);
+  padding: clamp(28px, 6vw, 72px) var(--gutter) clamp(28px, 4vw, 48px);
+}
+
+.person__avatar {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: clamp(72px, 10vw, 112px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: hsl(var(--hue) 42% 38%);
+  box-shadow: inset 0 0 0 3px rgba(238, 234, 226, 0.14);
+  font-family: var(--display);
+  font-weight: 800;
+  font-size: clamp(2.2rem, 4.6vw, 3.6rem);
+}
+
+.person__name {
+  margin: 0;
+  font-family: var(--display);
+  font-weight: 800;
+  font-size: clamp(3rem, 9vw, 7.5rem);
+  line-height: 0.86;
+  text-wrap: balance;
+}
+
+.person__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 18px;
+  margin: 12px 0 0;
+  color: var(--thread-muted);
+}
+
+.person__handle {
+  color: var(--brass);
+}
+
+.closet {
+  padding: clamp(32px, 5vw, 56px) var(--gutter) clamp(56px, 7vw, 96px);
+}
+
+.closet__count {
+  margin: 0 0 30px;
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: 1.5rem;
+  color: var(--thread-muted);
+}
+
+/* The closet rail: a brass bar per row, each piece on its hanger with its kraft tag. */
+.rail {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(190px, 40vw), 1fr));
+  column-gap: 0;
+  row-gap: 64px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.rail__item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 0;
+  padding: 0 clamp(8px, 1.6vw, 20px);
+  border-top: 3px solid var(--brass);
+}
+
+.rail__hanger {
+  width: 64px;
+  height: 30px;
+  margin-top: -5px;
+  fill: none;
+  stroke: var(--thread-muted);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.rail__garment {
+  display: block;
+  width: 84%;
+  height: auto;
+  margin-top: -4px;
+  filter: drop-shadow(0 10px 14px rgba(5, 7, 25, 0.45));
+}
+
+.rail__tag {
+  position: relative;
+  display: grid;
+  gap: 1px;
+  max-width: 100%;
+  margin-top: 12px;
+  padding: 8px 14px 9px 22px;
+  background: var(--kraft);
+  color: var(--kraft-ink);
+  font-size: 0.84rem;
+  line-height: 1.3;
+  clip-path: polygon(12px 0, 100% 0, 100% 100%, 12px 100%, 0 50%);
+  transform: rotate(-2deg);
+}
+
+.rail__item:nth-child(even) .rail__tag {
+  transform: rotate(1.5deg);
+}
+
+.rail__tag::before {
+  content: "";
+  position: absolute;
+  left: 8px;
+  top: 50%;
+  width: 5px;
+  height: 5px;
+  margin-top: -2.5px;
+  border-radius: 50%;
+  background: var(--denim-high);
+}
+
+.rail__tag strong {
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: 1.12rem;
+  line-height: 1.1;
+}
+
+.rail__tag a {
+  margin-top: 4px;
+  font-weight: 600;
+  text-underline-offset: 3px;
+}
+
+.notice {
+  max-width: 40rem;
+  margin: clamp(32px, 5vw, 56px) var(--gutter) clamp(56px, 7vw, 96px);
+  padding: clamp(28px, 4vw, 44px);
+  border: 1px dashed rgba(238, 234, 226, 0.22);
+  border-radius: 28px;
+}
+
+.notice__icon {
+  width: 34px;
+  height: 34px;
+  fill: none;
+  stroke: var(--brass);
+  stroke-width: 1.8;
+  stroke-linecap: round;
+}
+
+.notice__title {
+  margin: 10px 0 8px;
+  font-family: var(--display);
+  font-weight: 800;
+  font-size: 2rem;
+  line-height: 1;
+}
+
+.notice p {
+  margin: 0;
+  color: var(--thread-muted);
+}
+
+.notice--page {
+  margin-top: clamp(40px, 8vw, 96px);
+}
+
+.notice--page h2 {
+  margin-top: 32px;
+  font-size: 1.4rem;
+}
+
+.notice__home {
+  display: inline-block;
+  margin-top: 28px;
+  padding: 10px 18px;
+  border-radius: 999px;
+  background: var(--selvedge);
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.closing__mobile p {
+  margin-bottom: 18px;
+}
+
+.person-skeleton {
+  min-height: 80vh;
+}
+
+@media (max-width: 560px) {
+  .person {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;

@@ -101,6 +101,30 @@ tests; la parte de red en `apps/mobile/src/lib/sync.ts`.
 - Una fila que Postgres rechaza por sus datos se descarta de la cola (con aviso en consola) para
   que no bloquee el resto.
 
+## Social
+
+- **Seguir**: `follows` tiene estado `pending`/`accepted`. Un disparador decide al insertar: cuenta
+  pública → aceptado; privada (por defecto) → solicitud. Al hacerse pública se aceptan las pendientes.
+- **Privacidad por columnas**: `garments` solo lo lee su dueño. Los demás leen con la función
+  `shared_garments()`, que devuelve lo que se ve (nombre, marca, colores, tienda, enlace…) y nunca
+  notas, precio, estado de la colada ni a quién se ha prestado. Una cuenta privada no enseña nada a
+  quien no la sigue, ni siquiera sus prendas públicas. Las imágenes siguen la misma regla en Storage.
+- **Feed**: `wear_logs` de hoy y ayer de quien sigues, con `wear_log_likes` y `wear_log_comments`
+  (280 caracteres). Las prendas que no te dejan ver cuentan como "y N prendas que no comparte".
+- **"¿De dónde es?"**: `where_from_questions` con respuesta de texto, tienda y enlace (`https`
+  validado). Un disparador impide reescribir la pregunta o que quien pregunta se responda. Los
+  enlaces salen con `utm_source=vaultrobe`; la afiliación se añadirá en `shopLink` (core).
+- **Seguridad**: `blocks` corta los seguimientos en los dos sentidos y oculta el perfil;
+  `reports` guarda una copia del contenido denunciado aunque luego se borre. App Store exige revisar
+  las denuncias en 24 h: falta el panel de moderación.
+- **Modos**: con sesión iniciada la app usa Supabase (`useSocial`, sin persistir, con cambios
+  optimistas); sin sesión o en la build de demo usa los amigos de ejemplo. Ambos producen los mismos
+  tipos (`SocialPerson`, `FeedPost`) de `@vaultrobe/core/social`.
+- **Web pública** (`apps/web`, `/[lang]/u/[handle]`): lee la función `public_profile()` con la
+  clave anónima (solo prendas públicas de cuentas públicas), en caché unos minutos (`'use cache'`).
+  La imagen OG se genera con `next/og` y las fuentes de `apps/web/assets/fonts`. Sin variables de
+  Supabase enseña los perfiles de ejemplo.
+
 ## Outfits
 
 - **Motor local (`@vaultrobe/core/outfits`)**: genera candidatos (parte de arriba + abajo +
@@ -113,7 +137,8 @@ tests; la parte de red en `apps/mobile/src/lib/sync.ts`.
 ## Modelo de datos (resumen)
 
 `profiles` · `size_passport` · `garments` · `wear_logs` · `outfits` · `planned_outfits` ·
-`usage_events` · `follows` · `where_from_questions` · `listings` · `offers`
+`usage_events` · `follows` · `blocks` · `reports` · `wear_log_likes` · `wear_log_comments` ·
+`where_from_questions` · `listings` · `offers`
 
 Pruebas de RLS y de sincronización en `supabase/tests/database` (`npx supabase test db`).
 
@@ -129,3 +154,4 @@ Ver `supabase/migrations/` para el esquema completo con políticas RLS.
 | `ANTHROPIC_API_KEY` | secretos de Supabase | Claude en las Edge Functions |
 | `FAL_KEY` | secretos de Supabase | SAM 3 para separar prendas |
 | `NEXT_PUBLIC_IOS_URL` / `NEXT_PUBLIC_ANDROID_URL` | `apps/web/.env` | Enlaces de las tiendas en la landing |
+| `SUPABASE_URL` / `SUPABASE_ANON_KEY` | `apps/web/.env.local` (servidor) | Perfiles públicos `/u/<usuario>`. Sin ellas → perfiles de ejemplo |

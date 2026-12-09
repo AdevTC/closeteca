@@ -77,7 +77,7 @@ interface VaultState {
   saveOutfit: (garmentIds: string[], source: Outfit['source']) => string;
   removeOutfit: (id: string) => void;
   setPlan: (plan: PlannedDay[]) => void;
-  updateProfile: (patch: Partial<Pick<Profile, 'name' | 'avatarHue' | 'city'>>) => void;
+  updateProfile: (patch: Partial<Pick<Profile, 'name' | 'avatarHue' | 'city' | 'isPrivate' | 'closetVisibility'>>) => void;
   setSizePassport: (entries: SizePassportEntry[]) => void;
   setTheme: (theme: ThemePreference) => void;
   setLanguage: (language: LanguagePreference) => void;

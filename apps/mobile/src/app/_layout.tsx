@@ -116,11 +116,17 @@ function Navigation() {
           <Stack.Screen name="laundry" />
           <Stack.Screen name="profile" />
           <Stack.Screen name="friend/[id]" />
+          <Stack.Screen name="search" />
+          <Stack.Screen name="people" />
+          <Stack.Screen name="questions" />
           <Stack.Screen name="camera" options={{ presentation: 'fullScreenModal', animation: 'fade' }} />
           <Stack.Screen name="scan-review" options={{ presentation: 'fullScreenModal', animation: 'fade' }} />
           <Stack.Screen name="filters" options={{ ...sheet, sheetAllowedDetents: [0.8, 1] }} />
           <Stack.Screen name="listing/[id]" options={{ ...sheet, sheetAllowedDetents: [0.85] }} />
           <Stack.Screen name="ask/[id]" options={{ ...sheet, sheetAllowedDetents: [0.55, 0.9] }} />
+          <Stack.Screen name="answer/[id]" options={{ ...sheet, sheetAllowedDetents: [0.8, 1] }} />
+          <Stack.Screen name="comments/[id]" options={{ ...sheet, sheetAllowedDetents: [0.6, 1] }} />
+          <Stack.Screen name="report" options={{ ...sheet, sheetAllowedDetents: [0.7, 1] }} />
         </Stack.Protected>
         <Stack.Protected guard={access.signedOut}>
           <Stack.Screen name="welcome" options={{ animation: 'fade' }} />

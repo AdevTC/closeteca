@@ -177,6 +177,10 @@ export interface Profile {
   avatarHue: number;
   city?: string;
   sizePassport: SizePassportEntry[];
+  /** Followers need your approval. Default true. */
+  isPrivate?: boolean;
+  /** Visibility for newly added garments. Default 'friends' (approved followers). */
+  closetVisibility?: Visibility;
 }
 
 export type WeatherCondition = 'clear' | 'cloudy' | 'fog' | 'rain' | 'snow' | 'storm';

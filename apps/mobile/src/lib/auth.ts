@@ -42,6 +42,8 @@ export type AuthErrorKind = 'invalidEmail' | 'invalidCode' | 'tooMany' | 'offlin
 export function authErrorKind(e: unknown): AuthErrorKind {
   const err = e as { name?: string; code?: string; status?: number; message?: string };
   const code = err.code ?? '';
+  // supabase-js also wraps server errors (5xx) as retryable: those aren't the connection's fault.
+  if (typeof err.status === 'number' && err.status >= 500) return 'failed';
   if (err.name === 'AuthRetryableFetchError' || /network|fetch/i.test(err.message ?? '')) return 'offline';
   if (err.status === 429 || code.includes('rate_limit')) return 'tooMany';
   if (code === 'otp_expired' || code === 'invalid_credentials' || code === 'otp_disabled') return 'invalidCode';
