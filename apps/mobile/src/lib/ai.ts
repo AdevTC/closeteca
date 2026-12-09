@@ -40,6 +40,7 @@ interface DetectedGarment {
   brand: string | null;
   cutoutUrl: string | null;
   imagePath: string | null;
+  signature: string | null;
 }
 
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
@@ -74,6 +75,7 @@ function fromDetected(d: DetectedGarment): Garment {
     styles: d.styles,
     imageUri: d.cutoutUrl ?? undefined,
     imagePath: d.imagePath ?? undefined,
+    imageSignature: d.signature ?? undefined,
     status: 'available',
     wearsSinceWash: 0,
     visibility: defaultVisibility(useVault.getState().profile),
@@ -90,7 +92,7 @@ export async function scanPhoto(uri: string, seed: number, locale: Locale): Prom
   const owner = accountId();
   if (!supabase || !owner) {
     await wait(3200);
-    return { garments: demoScanResult(seed, localToday()), demo: true };
+    return { garments: demoScanResult(seed, localToday(), useVault.getState().garments), demo: true };
   }
   const prepared = await prepare(uri);
   const body = await (await fetch(prepared.uri)).arrayBuffer();

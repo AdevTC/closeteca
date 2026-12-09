@@ -18,5 +18,7 @@ export * from './moderation';
 export * from './activity';
 export * from './reminders';
 export * from './sync';
+export * from './signature';
+export * from './duplicates';
 export { es, type Messages } from './i18n/es';
 export { en } from './i18n/en';

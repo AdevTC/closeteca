@@ -1,6 +1,6 @@
 -- Row level security and sync behaviour. Run with `npx supabase test db` (local stack).
 begin;
-select plan(18);
+select plan(20);
 
 -- Two people. Ana follows Bruno (a public account); Bruno doesn't follow Ana.
 insert into auth.users (id, email, raw_user_meta_data) values
@@ -21,6 +21,8 @@ select pg_temp.act_as('00000000-0000-4000-8000-00000000000b');
 insert into public.garments (id, owner_id, name, category, visibility, updated_at)
 values ('00000000-0000-4000-8000-0000000000b1', '00000000-0000-4000-8000-00000000000b', 'Chaqueta vaquera', 'jacket', 'friends', '2001-01-01');
 select isnt((select updated_at from public.garments where id = '00000000-0000-4000-8000-0000000000b1'), '2001-01-01'::timestamptz, 'the server sets updated_at on insert, whatever the client sends');
+select lives_ok($$ update public.garments set image_signature = 'AQIDBA==' where id = '00000000-0000-4000-8000-0000000000b1' $$, 'the owner stores the image signature');
+select throws_ok($$ update public.garments set image_signature = repeat('A', 401) where id = '00000000-0000-4000-8000-0000000000b1' $$, '23514', null, 'an oversized signature is refused');
 
 insert into public.wear_logs (owner_id, worn_on, garment_ids) values ('00000000-0000-4000-8000-00000000000b', '2026-12-09', '{00000000-0000-4000-8000-0000000000b1}');
 select lives_ok($$ select public.replace_size_passport('[{"slot":"top","size":{"system":"letter","value":"M"}},{"slot":"top","size":{"system":"letter","value":"L"}},{"slot":"shoes","brand":"Veja","size":{"system":"shoe_eu","value":"43"}}]') $$, 'size passport can be replaced');

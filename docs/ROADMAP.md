@@ -30,9 +30,12 @@ Cada fase termina con algo que se puede usar y enseñar. Las casillas marcadas y
 - [x] Sincronización en vivo entre dispositivos abiertos (Supabase Realtime): un aviso sin datos por
   canal privado dispara la sincronización normal; el sondeo queda como red de seguridad
 - [x] Funciones `scan-garments` (Claude + SAM 3, recorte transparente, borra la foto) y `suggest-outfits`, con tipos verificados
-- [ ] Probar el escaneo real con claves (Supabase, Anthropic, fal) y ajustar el prompt con fotos de verdad
+- [ ] Probar el escaneo real con claves (Supabase, Anthropic, fal) y ajustar el prompt con fotos de
+  verdad, y con ellas los umbrales de duplicados (la función ya se ha ejecutado entera en local con
+  Claude simulado)
 - [ ] Eliminación de fondo en el dispositivo (Vision en iOS / ML Kit en Android) como vista previa instantánea
-- [ ] Detección de duplicados por similitud de imagen
+- [x] Detección de duplicados al escanear: firma de color y textura de cada recorte, más color,
+  estampado, nombre y marca; lo que seguro ya tienes queda sin marcar y lo dudoso pregunta
 - [ ] Importar prenda desde un enlace de tienda
 - [x] Recordatorios en el móvil: "tienes 8 prendas en el cesto" (19:00, como mucho cada 3 días) y,
   los días de lluvia, nieve, frío o calor, "hoy llueve: aquí tu outfit" (7:30), que es el mismo que

@@ -1,4 +1,4 @@
-import { nearestFamily } from './colors';
+import { hexToRgb, nearestFamily, rgbToHex } from './colors';
 import { rng } from './outfits';
 import { category } from './taxonomy';
 import type {
@@ -266,7 +266,14 @@ export function demoListings(friends: DemoFriend[]): DemoListing[] {
 }
 
 /** What the demo scanner "finds" in a photo. Rotates so repeated scans feel different. */
-export function demoScanResult(seed: number, today: ISODate): Garment[] {
+/** Where a garment is at home, so it can turn up in a photo of a pile of clothes. */
+const AT_HOME: readonly GarmentStatus[] = ['available', 'worn', 'basket', 'ironing'];
+
+/**
+ * A believable scan. Given the closet, one of the garments found is one you already have, seen
+ * again with slightly different colours, as happens when you scan a chair full of clothes.
+ */
+export function demoScanResult(seed: number, today: ISODate, closet: readonly Garment[] = []): Garment[] {
   const pool: Seed[] = [
     { name: 'Camiseta azul cielo', cat: 'tshirt', hex: '#8DB6E0', brand: 'Uniqlo', price: 14.9, age: 0, size: L('M'), styles: ['minimal'] },
     { name: 'Bermudas vaqueras', cat: 'shorts', hex: '#5E7FA9', pattern: 'denim', brand: "Levi's", price: 60, age: 0, size: W('32'), styles: ['streetwear'] },
@@ -277,10 +284,34 @@ export function demoScanResult(seed: number, today: ISODate): Garment[] {
     { name: 'Pantalón de lino', cat: 'trousers', hex: '#D9CBAE', brand: 'Zara', price: 35.95, age: 0, size: { system: 'eu', value: '42' }, styles: ['smart_casual', 'bohemian'] },
   ];
   const random = rng(seed);
-  const count = 3 + Math.floor(random() * 3);
+  const home = closet.filter((g) => AT_HOME.includes(g.status));
+  const count = 3 + Math.floor(random() * 3) - (home.length ? 1 : 0);
   const shuffled = [...pool].sort(() => random() - 0.5).slice(0, count);
-  return shuffled.map((s, i) => {
+  const found: Garment[] = shuffled.map((s, i) => {
     const g = seedToGarment(s, today, i);
     return { ...g, id: createId('g'), purchase: { ...g.purchase, date: undefined, price: undefined }, createdAt: new Date().toISOString(), visibility: 'private' as const };
   });
+  const known = home[Math.floor(random() * home.length)];
+  if (known) {
+    const nudge = (hex: string) => rgbToHex(...(hexToRgb(hex).map((v) => v + Math.round((random() - 0.5) * 12)) as [number, number, number]));
+    const now = new Date().toISOString();
+    found.splice(Math.floor(random() * (found.length + 1)), 0, {
+      id: createId('g'),
+      name: known.name,
+      category: known.category,
+      brand: known.brand,
+      colors: known.colors.map((c) => ({ ...c, hex: nudge(c.hex) })),
+      pattern: known.pattern,
+      material: known.material,
+      seasons: known.seasons,
+      formality: known.formality,
+      styles: known.styles,
+      status: 'available',
+      wearsSinceWash: 0,
+      visibility: 'private',
+      createdAt: now,
+      updatedAt: now,
+    });
+  }
+  return found;
 }

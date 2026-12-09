@@ -4,16 +4,20 @@
 //   1. Claude (vision + structured outputs) finds every garment, describes it in the closet's
 //      vocabulary and returns a tight pixel box for each.
 //   2. SAM 3 on fal (optional, FAL_KEY) segments each box; we turn the mask into a transparent
-//      cut-out. Without fal, the garment is cropped to its box instead.
+//      cut-out. Without fal, the garment is cropped to its box instead. Each transparent cut-out
+//      also gets a colour signature (_shared/signature.ts) so the app can tell a garment you
+//      already have.
 //   3. The original photo is deleted whatever happens: only the cut-outs are kept.
 
 import { fal } from 'npm:@fal-ai/client@1.11.0';
-import { Image } from 'npm:imagescript@1.3.0';
+// The Deno build: the npm package loads native codecs that the Edge Runtime can't run.
+import { Image } from 'https://deno.land/x/imagescript@1.3.0/mod.ts';
 import type { SupabaseClient } from 'npm:@supabase/supabase-js@2.120.0';
 import { z } from 'npm:zod@4.6.7';
 
 import { anthropic, betaZodOutputFormat, FALLBACK_BETA, LANGUAGE, MODEL, recordUsage, withinQuota } from '../_shared/claude.ts';
 import { adminClient, callerOf, corsHeaders, fail, json } from '../_shared/http.ts';
+import { imageSignature } from '../_shared/signature.ts';
 import { CATEGORY_IDS, PATTERNS, SEASONS, STYLES } from '../_shared/vocab.ts';
 
 const MAX_GARMENTS = 12;
@@ -47,6 +51,8 @@ type Detected = z.infer<typeof Detection>;
 interface DetectedGarment extends Omit<Detected, 'box'> {
   cutoutUrl: string | null;
   imagePath: string | null;
+  /** Colour and texture signature of the cut-out, for spotting garments you already have. */
+  signature: string | null;
 }
 
 const SYSTEM = `You catalogue clothes for a personal wardrobe app.
@@ -134,7 +140,7 @@ async function segment(imageUrl: string, box: Detected['box']): Promise<Uint8Arr
  * Crops the garment out of the photo. With a mask, everything outside it becomes transparent:
  * a white-on-black mask is read by brightness, a mask that already has transparency by alpha.
  */
-async function cutout(photo: Image, box: Detected['box'], maskBytes: Uint8Array | null): Promise<{ bytes: Uint8Array; type: string }> {
+async function cutout(photo: Image, box: Detected['box'], maskBytes: Uint8Array | null): Promise<{ bytes: Uint8Array; type: string; signature: string | null }> {
   const pad = Math.round(Math.max(box.x_max - box.x_min, box.y_max - box.y_min) * 0.04);
   const x = clamp(box.x_min - pad, 0, photo.width - 1);
   const y = clamp(box.y_min - pad, 0, photo.height - 1);
@@ -164,7 +170,9 @@ async function cutout(photo: Image, box: Detected['box'], maskBytes: Uint8Array 
     if (piece.width >= piece.height) piece.resize(CUTOUT_LONG_EDGE, Image.RESIZE_AUTO);
     else piece.resize(Image.RESIZE_AUTO, CUTOUT_LONG_EDGE);
   }
-  return maskBytes ? { bytes: await piece.encode(), type: 'image/png' } : { bytes: await piece.encodeJPEG(88), type: 'image/jpeg' };
+  // Only a real cut-out describes the garment alone; a box crop would describe the bed too.
+  const signature = maskBytes ? imageSignature(piece.bitmap, piece.width, piece.height) : null;
+  return maskBytes ? { bytes: await piece.encode(), type: 'image/png', signature } : { bytes: await piece.encodeJPEG(88), type: 'image/jpeg', signature };
 }
 
 async function store(admin: SupabaseClient, userId: string, file: { bytes: Uint8Array; type: string }): Promise<{ path: string; url: string } | null> {
@@ -203,13 +211,16 @@ Deno.serve(async (req) => {
     const garments: DetectedGarment[] = [];
     for (const { box, ...g } of detected) {
       let stored: { path: string; url: string } | null = null;
+      let signature: string | null = null;
       try {
         const mask = signed.data ? await segment(signed.data.signedUrl, box).catch(() => null) : null;
-        stored = await store(admin, user.id, await cutout(photo, box, mask));
+        const cut = await cutout(photo, box, mask);
+        signature = cut.signature;
+        stored = await store(admin, user.id, cut);
       } catch (error) {
         console.warn('cut-out failed', error);
       }
-      garments.push({ ...g, cutoutUrl: stored?.url ?? null, imagePath: stored?.path ?? null });
+      garments.push({ ...g, cutoutUrl: stored?.url ?? null, imagePath: stored?.path ?? null, signature });
     }
 
     await recordUsage(admin, user.id, 'scan', garments.length || 1);
