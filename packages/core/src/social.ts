@@ -154,6 +154,7 @@ export function sharedRowToGarment(r: SharedGarmentRow, imageUri?: string): Garm
       purchase_price: null,
       purchase_currency: null,
       purchase_date: null,
+      image_signature: null,
       status: 'available',
       wears_since_wash: 0,
       wears_before_wash: null,

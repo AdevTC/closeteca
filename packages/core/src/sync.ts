@@ -143,6 +143,7 @@ export interface GarmentRow {
   purchase_store: string | null;
   purchase_url: string | null;
   image_path: string | null;
+  image_signature: string | null;
   status: string;
   wears_since_wash: number;
   wears_before_wash: number | null;
@@ -236,6 +237,7 @@ export function garmentToRow(g: Garment, ownerId: string): GarmentUpsert {
     purchase_store: nil(g.purchase?.store),
     purchase_url: nil(g.purchase?.url),
     image_path: nil(g.imagePath),
+    image_signature: nil(g.imageSignature),
     status: g.status,
     wears_since_wash: g.wearsSinceWash,
     wears_before_wash: nil(g.wearsBeforeWash),
@@ -275,6 +277,7 @@ export function rowToGarment(r: GarmentRow, imageUri?: string): Garment {
     purchase,
     imageUri,
     imagePath: opt(r.image_path),
+    imageSignature: opt(r.image_signature),
     status: r.status as GarmentStatus,
     wearsSinceWash: r.wears_since_wash,
     wearsBeforeWash: opt(r.wears_before_wash),

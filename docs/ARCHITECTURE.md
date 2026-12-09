@@ -52,13 +52,40 @@ foto (móvil, lado largo ≤ 2048 px) ──► Storage (bucket privado "scans",
         tejido, temporadas, formalidad, estilos, marca solo si se lee, y una caja en píxeles
       → fallbacks: "default" (beta server-side-fallback-2026-07-01) por si hay un rechazo
    2. SAM 3 en fal.ai (opcional, FAL_KEY) segmenta cada caja → máscara
-   3. ImageScript recorta y aplica la máscara → PNG transparente (sin fal: recorte JPEG)
-      → Storage (bucket privado "garments"), URL firmada
+   3. ImageScript (la versión para Deno de deno.land/x: la de npm carga códecs nativos que el Edge
+      Runtime no puede ejecutar) recorta y aplica la máscara → PNG transparente (sin fal:
+      recorte JPEG) → Storage (bucket privado "garments"), URL firmada
+      → con máscara, firma de color y textura del recorte (ver "Duplicados")
    4. La foto original se borra siempre (bloque finally) y se devuelven las prendas
 ```
 
 El vocabulario que la IA puede usar vive en `supabase/functions/_shared/vocab.ts` (Deno no puede
 importar `packages/core`); `packages/core/src/backend-parity.test.ts` falla si se desincroniza.
+
+**Duplicados.** `packages/core/src/signature.ts` resume los píxeles de un recorte transparente en
+una firma de 172 caracteres (`garments.image_signature`):
+- un histograma de color en CIELAB con reparto suave entre casillas, que no cambia al doblar, colgar
+  o fotografiar la prenda desde otro ángulo;
+- más una medida de textura, porque rayas, cuadros y estampados cambian de luz de una zona a otra.
+
+La función la calcula solo con máscara: un recorte por caja también describiría la cama. Hay una
+copia en `_shared/signature.ts` y el test de paridad comprueba que las dos dan lo mismo.
+
+En la revisión del escaneo, `findDuplicate` (`packages/core/src/duplicates.ts`) compara cada
+prenda detectada con el armario de la misma categoría:
+- firma de imagen, color (ΔE), estampado, palabras del nombre (sin el nombre de la propia
+  categoría) y marca, que suma si coincide y descarta casi todo si no;
+- "probable" deja la prenda sin marcar y la tarjeta explica por qué;
+- "posible" solo pregunta;
+- "probable" exige foto o marca en los dos lados: nombre y color son solo la descripción de la IA.
+
+Los umbrales (0,82 y 0,68) están calibrados con imágenes sintéticas y el escaneo de demo; hay que
+ajustarlos con fotos reales.
+
+**Probarla en local sin claves.** El SDK de Anthropic lee `ANTHROPIC_BASE_URL`. Con un servidor que
+imite `POST /v1/messages` y devuelva `{"garments": [...]}` como texto, la función se ejecuta
+entera con `npx supabase functions serve --env-file <archivo>`, usando
+`ANTHROPIC_BASE_URL=http://host.docker.internal:<puerto>`.
 
 Límite conocido: el recorte se hace en la propia función. Con muchas prendas grandes puede
 acercarse al límite de CPU de las Edge Functions; si pasa, mover el paso 3 a una cola.

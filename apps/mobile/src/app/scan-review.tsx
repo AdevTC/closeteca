@@ -1,4 +1,4 @@
-import { CATEGORIES, COLOR_FAMILIES, familyDef, type Garment } from '@vaultrobe/core';
+import { CATEGORIES, COLOR_FAMILIES, familyDef, findDuplicate, type DuplicateMatch, type Garment } from '@vaultrobe/core';
 import { Image } from 'expo-image';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
@@ -47,6 +47,7 @@ export default function ScanReviewScreen() {
   const { width } = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const addGarments = useVault((s) => s.addGarments);
+  const closet = useVault((s) => s.garments);
   const [phase, setPhase] = useState<Phase>('analyzing');
   const [step, setStep] = useState(0);
   const [items, setItems] = useState<Garment[]>([]);
@@ -64,6 +65,9 @@ export default function ScanReviewScreen() {
       .then((r) => {
         if (!alive) return;
         setItems(r.garments);
+        // What you clearly already have starts unticked; the card says why.
+        const owned = useVault.getState().garments;
+        setExcluded(new Set(r.garments.filter((g) => findDuplicate(g, owned)?.confidence === 'likely').map((g) => g.id)));
         setDemo(r.demo);
         setPhase('review');
         haptic.success();
@@ -85,6 +89,12 @@ export default function ScanReviewScreen() {
       return next;
     });
   const selected = items.filter((g) => !excluded.has(g.id));
+  const duplicates = new Map<string, DuplicateMatch>();
+  for (const g of items) {
+    const match = findDuplicate(g, closet);
+    if (match) duplicates.set(g.id, match);
+  }
+  const skipped = items.filter((g) => excluded.has(g.id) && duplicates.get(g.id)?.confidence === 'likely').length;
 
   const confirm = () => {
     addGarments(selected);
@@ -123,6 +133,7 @@ export default function ScanReviewScreen() {
             <View style={{ gap: 6 }}>
               <Txt variant="title">{t('scan.found', { count: items.length })}</Txt>
               <Txt color="textMuted">{t('scan.reviewHint')}</Txt>
+              {skipped ? <Txt color="textMuted">{t('scan.skippedDuplicates', { count: skipped })}</Txt> : null}
             </View>
             {demo ? (
               <Card tone="brass">
@@ -132,14 +143,15 @@ export default function ScanReviewScreen() {
             {items.map((g, i) => {
               const off = excluded.has(g.id);
               const open = editing === g.id;
+              const duplicate = duplicates.get(g.id);
               return (
                 <Animated.View key={g.id} entering={FadeInDown.delay(i * 140).springify().damping(15)}>
-                  <View style={[styles.item, { backgroundColor: colors.surface, borderRadius: radii.tile, opacity: off ? 0.45 : 1 }]}>
+                  <View style={[styles.item, { backgroundColor: colors.surface, borderRadius: radii.tile }]}>
                     <Pressable accessibilityRole="button" accessibilityLabel={`${t('common.edit')} ${g.name}`} onPress={() => setEditing(open ? null : g.id)} style={styles.itemRow}>
-                      <View style={[styles.thumb, { backgroundColor: colors.garmentStage, borderRadius: radii.field }]}>
+                      <View style={[styles.thumb, { backgroundColor: colors.garmentStage, borderRadius: radii.field, opacity: off ? 0.45 : 1 }]}>
                         <GarmentArt garment={g} size={76} />
                       </View>
-                      <View style={{ flex: 1, gap: 4 }}>
+                      <View style={{ flex: 1, gap: 4, opacity: off ? 0.45 : 1 }}>
                         <Txt variant="bodyStrong" numberOfLines={1}>
                           {g.name}
                         </Txt>
@@ -158,6 +170,16 @@ export default function ScanReviewScreen() {
                         {!off ? <Icon name="check" size={16} color={colors.accentText} /> : null}
                       </Pressable>
                     </Pressable>
+                    {duplicate ? (
+                      <View style={[styles.duplicate, { backgroundColor: colors.brassSoft, borderRadius: radii.field }]}>
+                        <View style={[styles.duplicateThumb, { backgroundColor: colors.garmentStage, borderRadius: radii.field }]}>
+                          <GarmentArt garment={duplicate.garment} size={34} />
+                        </View>
+                        <Txt variant="caption" color="text" style={{ flex: 1 }}>
+                          {t(duplicate.confidence === 'possible' ? 'scan.duplicatePossible' : off ? 'scan.duplicateLikely' : 'scan.duplicateKept', { name: duplicate.garment.name })}
+                        </Txt>
+                      </View>
+                    ) : null}
                     {open ? (
                       <Animated.View entering={FadeIn} style={{ gap: 14, marginTop: 14 }}>
                         <Field value={g.name} onChangeText={(name) => update(g.id, { name })} placeholder={t('garment.name')} />
@@ -211,6 +233,8 @@ const styles = StyleSheet.create({
   itemRow: { flexDirection: 'row', alignItems: 'center', gap: 14 },
   thumb: { width: 88, height: 88, alignItems: 'center', justifyContent: 'center' },
   check: { width: 28, height: 28, borderRadius: 14, borderWidth: 2, alignItems: 'center', justifyContent: 'center' },
+  duplicate: { flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 12, padding: 8 },
+  duplicateThumb: { width: 40, height: 40, alignItems: 'center', justifyContent: 'center' },
   wrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   footer: { position: 'absolute', left: 0, right: 0, bottom: 0, flexDirection: 'row', gap: 10, paddingHorizontal: 20, paddingTop: 12, borderTopWidth: StyleSheet.hairlineWidth },
 });

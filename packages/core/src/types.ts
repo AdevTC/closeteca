@@ -126,6 +126,8 @@ export interface Garment {
   imageUri?: string;
   /** Object path of the cut-out in the private 'garments' bucket, once it lives on the server. */
   imagePath?: string;
+  /** Colour and texture signature of the cut-out, for spotting duplicates (see signature.ts). */
+  imageSignature?: string;
   status: GarmentStatus;
   /** Wears since last wash. */
   wearsSinceWash: number;

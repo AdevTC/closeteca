@@ -1,11 +1,14 @@
 import { describe, expect, it } from 'vitest';
 
 import * as pushActivity from '../../../supabase/functions/_shared/activity.ts';
+import * as sharedSignature from '../../../supabase/functions/_shared/signature.ts';
 import * as vocab from '../../../supabase/functions/_shared/vocab.ts';
 import { ACTIVITY_KINDS, activityPath, DEFAULT_PUSH_PREFS, pushCategory } from './activity';
 import { en } from './i18n/en';
 import { es } from './i18n/es';
 import { WEARABLE } from './laundry';
+import { rng } from './outfits';
+import { imageSignature, SIGNATURE_VERSION, signatureSimilarity } from './signature';
 import { CATEGORIES } from './taxonomy';
 
 // The Edge Functions run on Deno and can't import this package, so they keep their own copy of
@@ -38,5 +41,31 @@ describe('push activity parity', () => {
       expect(pushActivity.ACTIVITY_COPY.es[kind]).toBe(es.activity[`text_${kind}`]);
       expect(pushActivity.ACTIVITY_COPY.en[kind]).toBe(en.activity[`text_${kind}`]);
     }
+  });
+});
+
+describe('image signature parity', () => {
+  // Noisy pictures of every shape, with and without transparency, reach every branch of the code.
+  const random = rng(7);
+  const pictures = [
+    [64, 64, 0],
+    [120, 80, 0.5],
+    [33, 97, 0.2],
+    [200, 150, 1],
+    [5, 5, 0],
+  ].map(([w, h, holes]) => {
+    const px = new Uint8Array(w! * h! * 4).map((_, i) => (i % 4 === 3 ? (random() < holes! ? Math.floor(random() * 128) : 255) : Math.floor(random() * 256)));
+    return { px, w: w!, h: h! };
+  });
+
+  it('describes a picture the same way in the app and on the server', () => {
+    expect(sharedSignature.SIGNATURE_VERSION).toBe(SIGNATURE_VERSION);
+    const signatures = pictures.map(({ px, w, h }) => {
+      const mine = imageSignature(px, w, h);
+      expect(sharedSignature.imageSignature(px, w, h)).toBe(mine);
+      return mine;
+    });
+    expect(signatures.filter(Boolean).length).toBeGreaterThan(2);
+    for (const a of signatures) for (const b of signatures) if (a && b) expect(sharedSignature.signatureSimilarity(a, b)).toBe(signatureSimilarity(a, b));
   });
 });

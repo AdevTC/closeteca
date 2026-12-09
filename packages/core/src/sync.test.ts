@@ -41,6 +41,7 @@ const garment = (over: Partial<Garment> = {}): Garment => ({
   size: { system: 'letter', value: 'M' },
   purchase: { price: 29.9, currency: 'EUR', date: '2025-10-02', store: 'Uniqlo' },
   imagePath: 'user/abc.png',
+  imageSignature: 'AQIDBA==',
   imageUri: 'https://signed.example/abc.png',
   status: 'available',
   wearsSinceWash: 0,
