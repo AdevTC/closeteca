@@ -45,7 +45,9 @@ Cada fase termina con algo que se puede usar y enseñar. Las casillas marcadas y
 - [x] Hilo "¿de dónde es?" con respuesta en forma de enlace de compra (enlaces etiquetados con UTM)
 - [ ] Afiliación real en los enlaces de compra (necesita cuentas en redes de afiliados)
 - [x] Outfits del día en el feed (lo que registras que te pones), me gusta y comentarios
-- [ ] Panel de moderación para revisar denuncias en menos de 24 h (requisito de App Store 1.2)
+- [x] Panel de moderación para revisar denuncias en menos de 24 h (requisito de App Store 1.2): cola
+  con cuenta atrás, retirar contenido, suspender y levantar suspensiones, con registro de decisiones
+- [ ] Aviso por correo al equipo de moderación cuando llega una denuncia (necesita proveedor de correo)
 - [ ] Moderación automática de imágenes (hoy solo se publican recortes de prendas del escaneo; hará
   falta antes de permitir fotos propias)
 - [ ] Notificaciones push de solicitudes, respuestas y comentarios

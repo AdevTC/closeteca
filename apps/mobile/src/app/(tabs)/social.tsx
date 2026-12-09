@@ -67,6 +67,7 @@ function Friends({ mode, view, badge }: { mode: SocialMode; view: SocialView; ba
   const contentWidth = Math.min(width, 560) - 40;
   const requests = view.graph.requests.length;
   const today = view.mine[0];
+  const suspended = useVault((s) => !!s.profile.suspendedAt) && mode === 'live';
   const share = () => void shareLink(t('social.inviteMessage', { url: profileUrl(handle) }), profileUrl(handle));
 
   if (mode === 'live' && view.status === 'loading') {
@@ -75,6 +76,18 @@ function Friends({ mode, view, badge }: { mode: SocialMode; view: SocialView; ba
 
   return (
     <>
+      {suspended ? (
+        <Card tone="accent" style={{ gap: 6 }}>
+          <View style={styles.banner}>
+            <Icon name="block" size={20} color={colors.danger} />
+            <Txt variant="bodyStrong" style={{ flex: 1 }}>
+              {t('moderation.yourSuspendedTitle')}
+            </Txt>
+          </View>
+          <Txt color="textMuted">{t('moderation.yourSuspendedBody')}</Txt>
+        </Card>
+      ) : null}
+
       {view.status === 'offline' || view.status === 'error' ? (
         <View style={styles.notice} accessibilityLiveRegion="polite">
           <Icon name="cloudOff" size={16} color={colors.textMuted} />
