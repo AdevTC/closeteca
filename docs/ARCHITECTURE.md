@@ -134,6 +134,12 @@ tests; la parte de red en `apps/mobile/src/lib/sync.ts`.
   firmadas de un año, que renueva un mes antes de caducar.
 - Una fila que Postgres rechaza por sus datos se descarta de la cola (con aviso en consola) para
   que no bloquee el resto.
+- **Límite de prendas** (plan gratis, 150; Pro sin límite): la app no deja pasar de ahí (la pestaña
+  Escanear avisa cuando quedan 20 y se bloquea al llenarse; la revisión del escaneo desmarca lo que
+  no cabe), con las reglas en `@vaultrobe/core/plans`. En el servidor, un trigger en `garments`
+  rechaza con `garment_limit_reached` una prenda nueva o recuperada de la papelera si no cabe
+  (editar las que ya tienes siempre funciona). Si pasa (una versión vieja, dos móviles añadiendo sin
+  conexión), esa prenda se queda en la cola y sube cuando hay sitio, en vez de perderse.
 - **En vivo entre dispositivos** (`apps/mobile/src/lib/live.ts`): cuando cambian tus prendas, tus
   registros de uso, tus conjuntos, tu plan, tu pasaporte de tallas o tu perfil, un trigger manda un
   aviso sin datos (`realtime.send`) a tu canal privado de Realtime `sync:<tu id>`: uno por sentencia,

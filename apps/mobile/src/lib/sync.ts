@@ -4,6 +4,7 @@
 import {
   acknowledge,
   garmentToRow,
+  isGarmentLimitError,
   latestCursor,
   mergeRemote,
   needsImageUrl,
@@ -81,20 +82,26 @@ export function isNetworkError(e: unknown): boolean {
 
 /**
  * Upserts in chunks. If a chunk is rejected for its data, rows go one by one and the bad ones are
- * returned so they can leave the outbox instead of blocking it forever.
+ * returned so they can leave the outbox instead of blocking it forever. Garments refused because
+ * a free closet is full are `held`: they stay in the outbox and go up once there's room.
  */
-async function upsertRows(table: string, rows: object[], onConflict?: string, keyOf?: (row: never) => string): Promise<string[]> {
-  if (!supabase) return [];
+async function upsertRows(table: string, rows: object[], onConflict?: string, keyOf?: (row: never) => string): Promise<{ rejected: string[]; held: string[] }> {
   const rejected: string[] = [];
+  const held: string[] = [];
+  if (!supabase) return { rejected, held };
   for (const batch of chunks(rows)) {
     try {
       check(await supabase.from(table).upsert(batch, onConflict ? { onConflict } : undefined));
     } catch (e) {
-      if (!isDataError(e) || !keyOf) throw e;
+      if (!(isDataError(e) || isGarmentLimitError(e)) || !keyOf) throw e;
       for (const row of batch) {
         try {
           check(await supabase.from(table).upsert(row, onConflict ? { onConflict } : undefined));
         } catch (rowError) {
+          if (isGarmentLimitError(rowError)) {
+            held.push(keyOf(row as never));
+            continue;
+          }
           if (!isDataError(rowError)) throw rowError;
           console.warn(`[sync] ${table} row rejected`, rowError);
           rejected.push(keyOf(row as never));
@@ -102,7 +109,7 @@ async function upsertRows(table: string, rows: object[], onConflict?: string, ke
       }
     }
   }
-  return rejected;
+  return { rejected, held };
 }
 
 async function softDelete(table: 'garments' | 'outfits', ids: string[]) {
@@ -124,7 +131,9 @@ async function push(userId: string): Promise<void> {
   const garmentsById = new Map(s.garments.map((g) => [g.id, g]));
   const garmentUps = entries('garments').filter(([, e]) => e.op === 'upsert').map(([id]) => garmentsById.get(id)).filter((g): g is Garment => !!g);
   const garmentDels = entries('garments').filter(([id, e]) => e.op === 'delete' || !garmentsById.has(id)).map(([id]) => id);
-  for (const id of await upsertRows('garments', garmentUps.map((g) => garmentToRow(g, userId)), undefined, (r: { id: string }) => r.id)) rejected.garments[id] = sent.garments[id]!;
+  const garmentResult = await upsertRows('garments', garmentUps.map((g) => garmentToRow(g, userId)), undefined, (r: { id: string }) => r.id);
+  for (const id of garmentResult.rejected) rejected.garments[id] = sent.garments[id]!;
+  const held = new Set(garmentResult.held);
   await softDelete('garments', garmentDels);
 
   // Wear logs (one per day; a removed day travels as a tombstone)
@@ -133,19 +142,19 @@ async function push(userId: string): Promise<void> {
     const log = e.op === 'upsert' ? logsByDate.get(date) : undefined;
     return log ? wearLogToRow(log, userId) : wearLogToRow({ id: '', date, garmentIds: [] }, userId, true);
   });
-  for (const date of await upsertRows('wear_logs', logRows, 'owner_id,worn_on', (r: { worn_on: string }) => r.worn_on)) rejected.wear_logs[date] = sent.wear_logs[date]!;
+  for (const date of (await upsertRows('wear_logs', logRows, 'owner_id,worn_on', (r: { worn_on: string }) => r.worn_on)).rejected) rejected.wear_logs[date] = sent.wear_logs[date]!;
 
   // Saved outfits
   const outfitsById = new Map(s.savedOutfits.map((o) => [o.id, o]));
   const outfitUps = entries('outfits').filter(([id, e]) => e.op === 'upsert' && outfitsById.has(id)).map(([id]) => outfitToRow(outfitsById.get(id)!, userId));
   const outfitDels = entries('outfits').filter(([id, e]) => e.op === 'delete' || !outfitsById.has(id)).map(([id]) => id);
-  for (const id of await upsertRows('outfits', outfitUps, undefined, (r: { id: string }) => r.id)) rejected.outfits[id] = sent.outfits[id]!;
+  for (const id of (await upsertRows('outfits', outfitUps, undefined, (r: { id: string }) => r.id)).rejected) rejected.outfits[id] = sent.outfits[id]!;
   await softDelete('outfits', outfitDels);
 
   // Planned week (a cleared day is sent with no garments)
   const planByDate = new Map(s.plan.map((d) => [d.date, d]));
   const planRows = entries('planned_outfits').map(([date]) => planDayToRow(planByDate.get(date), date, userId));
-  for (const date of await upsertRows('planned_outfits', planRows, 'owner_id,planned_on', (r: { planned_on: string }) => r.planned_on)) rejected.planned_outfits[date] = sent.planned_outfits[date]!;
+  for (const date of (await upsertRows('planned_outfits', planRows, 'owner_id,planned_on', (r: { planned_on: string }) => r.planned_on)).rejected) rejected.planned_outfits[date] = sent.planned_outfits[date]!;
 
   // Profile and size passport
   if (sent.profile !== null) check(await supabase.from('profiles').update(profileToRow(s.profile)).eq('id', userId));
@@ -159,7 +168,13 @@ async function push(userId: string): Promise<void> {
   if (Object.keys(rejected.garments).length + Object.keys(rejected.wear_logs).length + Object.keys(rejected.outfits).length + Object.keys(rejected.planned_outfits).length) {
     console.warn('[sync] dropped rows the server rejected', rejected);
   }
-  useVault.setState((cur) => ({ outbox: acknowledge(normalizeOutbox(cur.outbox), sent) }));
+  // Held garments stay queued; when nothing else went up, the outbox (and the store) don't change.
+  const acked: Outbox = held.size ? { ...sent, garments: Object.fromEntries(Object.entries(sent.garments).filter(([id]) => !held.has(id))) } : sent;
+  useVault.setState((cur) => {
+    const before = normalizeOutbox(cur.outbox);
+    const after = acknowledge(before, acked);
+    return after === before ? cur : { outbox: after };
+  });
 }
 
 // ------------------------------------------------------------------------------------- pull
@@ -198,7 +213,7 @@ async function pull(userId: string): Promise<void> {
     fetchSince<WearLogRow>('wear_logs', userId, cursors.wear_logs),
     fetchSince<OutfitRow>('outfits', userId, cursors.outfits),
     fetchSince<PlannedRow>('planned_outfits', userId, cursors.planned_outfits),
-    supabase.from('profiles').select('id, handle, name, avatar_hue, city, locale, plan, is_private, closet_visibility, suspended_at, push_prefs, terms_version').eq('id', userId).then((r) => check(r) as ProfileRow[]),
+    supabase.from('profiles').select('id, handle, name, avatar_hue, city, locale, plan, is_private, closet_visibility, suspended_at, push_prefs, plan_expires_at, terms_version').eq('id', userId).then((r) => check(r) as ProfileRow[]),
     supabase.from('size_passport').select('slot, brand, size, fit').eq('owner_id', userId).order('created_at').then((r) => check(r) as SizePassportRow[]),
   ]);
   if (useVault.getState().account?.userId !== userId) throw new SyncAborted();

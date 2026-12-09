@@ -73,7 +73,7 @@ Cada fase termina con algo que se puede usar y enseñar. Las casillas marcadas y
 ## Fase 4 — Negocio y lanzamiento
 
 - [ ] Suscripciones Pro con RevenueCat (paywall, prueba gratuita de 7 días)
-- [x] Límites del plan gratis aplicados en servidor (10 escaneos/mes, 3 looks IA/día)
+- [x] Límites del plan gratis aplicados en servidor (150 prendas, 10 escaneos/mes, 3 looks IA/día)
 - [ ] Analítica de producto (PostHog) y errores (Sentry)
 - [ ] Builds con EAS, TestFlight y pruebas internas de Google Play
 - [ ] Ficha de tienda en ES/EN, capturas, vídeo

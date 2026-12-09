@@ -105,6 +105,13 @@ describe('outbox', () => {
     expect(after.sizePassport).toBeNull();
   });
 
+  it('keeps the same outbox when nothing was acknowledged', () => {
+    const o = mark(emptyOutbox(), 'garments', ['a']);
+    const held = { ...o, garments: {} };
+    expect(acknowledge(o, held)).toBe(o);
+    expect(acknowledge(o, o)).not.toBe(o);
+  });
+
   it('tracks cut-outs to delete and clears them once sent', () => {
     let o = markFileRemoval(emptyOutbox(), ['u/a.png', undefined]);
     const sent = o;
