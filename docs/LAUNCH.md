@@ -92,7 +92,8 @@ compraventa. Consúltalo con un gestor.
 
 ## 4. Anthropic (Claude) — desbloquea: escaneo y estilista con IA de verdad
 
-1. [ ] Crea la cuenta en [console.anthropic.com](https://console.anthropic.com).
+1. [ ] Crea la cuenta en [platform.claude.com](https://platform.claude.com) (la antigua
+   console.anthropic.com).
 2. [ ] En **Billing**, añade saldo (20 $ dan para muchas pruebas) y pon un **límite de gasto
    mensual**.
 3. [ ] En **API Keys**, crea una clave `vaultrobe-prod`. Crea el archivo
