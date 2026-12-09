@@ -23,12 +23,13 @@ export function anthropic(): Anthropic {
 export type Locale = 'es' | 'en';
 export const LANGUAGE: Record<Locale, string> = { es: 'Spanish (Spain)', en: 'English' };
 
-export type UsageKind = 'scan' | 'stylist';
+export type UsageKind = 'scan' | 'stylist' | 'import';
 
 /** Free plan limits. Pro and Pro+ are unlimited (fair use). */
 const FREE_LIMITS: Record<UsageKind, { max: number; window: 'month' | 'day' }> = {
   scan: { max: 10, window: 'month' },
   stylist: { max: 3, window: 'day' },
+  import: { max: 30, window: 'month' },
 };
 
 export async function withinQuota(admin: SupabaseClient, userId: string, kind: UsageKind): Promise<boolean> {

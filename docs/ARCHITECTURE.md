@@ -90,6 +90,38 @@ entera con `npx supabase functions serve --env-file <archivo>`, usando
 Límite conocido: el recorte se hace en la propia función. Con muchas prendas grandes puede
 acercarse al límite de CPU de las Edge Functions; si pasa, mover el paso 3 a una cola.
 
+## Importar desde una tienda (Edge Function `import-garment`)
+
+Para la ropa comprada por internet: pegas el enlace del producto, o todo lo que comparte la app de
+la tienda, y sale una prenda igual que en un escaneo.
+
+```
+texto pegado ──► productUrl (core y _shared/product.ts): el primer enlace, sin rastreo (utm_*, fbclid…)
+                    │
+                    ▼
+   0. Cuota: plan gratis = 30 importaciones/mes (usage_events, tipo 'import')
+   1. La función lee la página, solo de internet público: nada de IP, puertos ni nombres locales,
+      cada redirección se vuelve a comprobar y, si el DNS apunta a una dirección privada, no se
+      pide. Como mucho 8 s y 1,5 MB. Lee lo que las tiendas publican para buscadores y
+      previsualizaciones: JSON-LD Product y Open Graph (nombre, marca, precio, moneda, fotos)
+   2. La primera foto en JPEG o PNG (se pide así: las CDN mandan WebP a quien lo acepte)
+   3. Claude Opus 5.5 describe la prenda con la foto y el texto de la página (marcado como datos,
+      nunca como instrucciones) en el vocabulario del armario y la enmarca (puede llevarla un
+      modelo); si no es ropa, responde clothing = false
+   4. Recorte como en el escaneo (_shared/garments.ts): SAM 3 con fal, caja sin fal; un PNG que ya
+      es transparente se queda como recorte. La página y la foto de la tienda no se guardan; una
+      foto que no podemos recortar (WebP, AVIF) solo sirve para describir la prenda
+   5. La prenda vuelve con la compra: precio, moneda, tienda y enlace
+```
+
+**Tiendas que no dejan leer la página.** Zara, H&M, Mango, Arket, COS, Levi's y Pull&Bear responden
+403 o 429 a cualquier lector que no sea un navegador. Nos identificamos tal cual (`VaultrobeBot/1.0`)
+y no nos hacemos pasar por un navegador. En ese caso la función responde `unreadable` y la app
+rellena la prenda con `guessFromLink` (core): las palabras del enlace y del texto que comparte la
+app de la tienda ("ZARA - CHAQUETA BOMBER NEGRA https://…"), con un aviso para que la revises. El
+modo demo hace lo mismo. Pendiente: leer la página desde el propio móvil, que es un navegador de
+verdad.
+
 ## Estilista IA (Edge Function `suggest-outfits`)
 
 Texto libre ("boda de día en el campo, 24 °C") → un look completo con la ropa del usuario y una

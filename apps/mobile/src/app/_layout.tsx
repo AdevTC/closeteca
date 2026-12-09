@@ -130,6 +130,7 @@ function Navigation() {
           <Stack.Screen name="moderation/[id]" />
           <Stack.Screen name="camera" options={{ presentation: 'fullScreenModal', animation: 'fade' }} />
           <Stack.Screen name="scan-review" options={{ presentation: 'fullScreenModal', animation: 'fade' }} />
+          <Stack.Screen name="import-link" options={{ ...sheet, sheetAllowedDetents: [0.6, 1] }} />
           <Stack.Screen name="filters" options={{ ...sheet, sheetAllowedDetents: [0.8, 1] }} />
           <Stack.Screen name="listing/[id]" options={{ ...sheet, sheetAllowedDetents: [0.85] }} />
           <Stack.Screen name="ask/[id]" options={{ ...sheet, sheetAllowedDetents: [0.55, 0.9] }} />

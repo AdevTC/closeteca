@@ -11,7 +11,7 @@ export function json(body: unknown, status = 200): Response {
 }
 
 /** Error codes the app maps to its own copy; never leak internals to the client. */
-export type ErrorCode = 'unauthorized' | 'bad_request' | 'quota_exceeded' | 'ai_unavailable' | 'refused' | 'internal';
+export type ErrorCode = 'unauthorized' | 'bad_request' | 'quota_exceeded' | 'ai_unavailable' | 'refused' | 'unreadable' | 'not_clothing' | 'internal';
 
 export function fail(code: ErrorCode, status: number): Response {
   return json({ error: code }, status);

@@ -4,10 +4,13 @@ import {
   demoScanResult,
   newId,
   generateOutfits,
+  guessFromLink,
   nearestFamily,
+  productUrl,
   category as categoryDef,
   type CategoryId,
   type Garment,
+  type LinkGuess,
   type Locale,
   type Occasion,
   type Pattern,
@@ -25,6 +28,8 @@ import { supabase } from './supabase';
 export interface ScanResult {
   garments: Garment[];
   demo: boolean;
+  /** A shop link whose page couldn't be read: the garment comes from the link's own words. */
+  partial?: boolean;
 }
 
 /** Shape returned by the `scan-garments` Edge Function (see supabase/functions). */
@@ -104,6 +109,75 @@ export async function scanPhoto(uri: string, seed: number, locale: Locale): Prom
   });
   if (error) throw error;
   return { garments: (data?.garments ?? []).map(fromDetected), demo: false };
+}
+
+/** What import-garment adds: where it was bought. */
+interface LinkedGarment extends DetectedGarment {
+  purchase: { price: number | null; currency: string | null; store: string; url: string };
+}
+
+export type ImportErrorCode = 'not_clothing' | 'quota_exceeded' | 'failed';
+
+export class ImportError extends Error {
+  constructor(readonly code: ImportErrorCode) {
+    super(code);
+  }
+}
+
+/** The error code an Edge Function answered with ({ error: 'quota_exceeded' }), if any. */
+async function functionError(error: unknown): Promise<string | null> {
+  const context = (error as { context?: Response }).context;
+  if (!context || typeof context.json !== 'function') return null;
+  return context
+    .clone()
+    .json()
+    .then((body: { error?: string }) => body.error ?? null)
+    .catch(() => null);
+}
+
+function fromGuess(guess: LinkGuess): Garment {
+  const def = categoryDef(guess.category);
+  const garment = fromDetected({
+    name: guess.name,
+    category: guess.category,
+    colors: guess.colors,
+    pattern: guess.pattern,
+    material: null,
+    seasons: def.defaultSeasons,
+    formality: def.defaultFormality,
+    styles: [],
+    brand: null,
+    cutoutUrl: null,
+    imagePath: null,
+    signature: null,
+  });
+  return { ...garment, purchase: { store: guess.store, url: guess.url } };
+}
+
+/**
+ * A shop link (or the text a shop app shares) → one garment. Signed in: the import-garment
+ * function reads the page; when the shop won't let it, the link's own words fill it in. In the
+ * demo or as a guest, only the link's words.
+ */
+export async function importLink(text: string, locale: Locale): Promise<ScanResult> {
+  const guess = guessFromLink(text, locale);
+  const url = productUrl(text);
+  if (!guess || !url) throw new ImportError('failed');
+  if (!supabase || !accountId()) {
+    await wait(1800);
+    return { garments: [fromGuess(guess)], demo: true };
+  }
+  const { data, error } = await supabase.functions.invoke<{ garment: LinkedGarment }>('import-garment', { body: { url, locale } });
+  if (error || !data?.garment) {
+    const code = error ? await functionError(error) : null;
+    if (code === 'unreadable') return { garments: [fromGuess(guess)], demo: false, partial: true };
+    throw new ImportError(code === 'not_clothing' || code === 'quota_exceeded' ? code : 'failed');
+  }
+  const { purchase, ...detected } = data.garment;
+  return {
+    garments: [{ ...fromDetected(detected), purchase: { price: purchase.price ?? undefined, currency: purchase.currency ?? undefined, store: purchase.store, url: purchase.url } }],
+    demo: false,
+  };
 }
 
 const OCCASION_HINTS: Array<[RegExp, Occasion]> = [
