@@ -40,7 +40,7 @@ Cada fase termina con algo que se puede usar y enseñar. Las casillas marcadas y
 - [x] Recordatorios en el móvil: "tienes 8 prendas en el cesto" (19:00, como mucho cada 3 días) y,
   los días de lluvia, nieve, frío o calor, "hoy llueve: aquí tu outfit" (7:30), que es el mismo que
   luego enseña Hoy. Funcionan sin cuenta y sin conexión
-- [ ] Elegir la hora de los recordatorios
+- [x] Elegir la hora de los recordatorios (el del outfit, también la víspera por la tarde)
 - [ ] Widgets de iOS/Android con el outfit del día
 
 ## Fase 2 — Social

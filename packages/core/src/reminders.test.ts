@@ -1,7 +1,19 @@
 import { describe, expect, it } from 'vitest';
 
 import { outfitForDay } from './outfits';
-import { fixedForDay, keepPins, LAUNDRY_AT, OUTFIT_AT, planReminders, reminderTime, weatherAlert, type ReminderInput } from './reminders';
+import {
+  fixedForDay,
+  keepPins,
+  LAUNDRY_AT,
+  OUTFIT_AT,
+  planReminders,
+  REMINDER_TIME_OPTIONS,
+  reminderTime,
+  reminderTimes,
+  stepReminderTime,
+  weatherAlert,
+  type ReminderInput,
+} from './reminders';
 import { demoCloset } from './demo';
 import type { WeatherSnapshot } from './types';
 
@@ -67,6 +79,43 @@ describe('planReminders', () => {
   });
 });
 
+describe('chosen times', () => {
+  const rainy = { ...base, forecast: [day('2026-12-09'), day('2026-12-10', { precipitation: 80 }), day('2026-12-11', { condition: 'snow' as const, tempMax: 1 })] };
+
+  it('goes out at the time you chose', () => {
+    const times = { laundry: 21 * 60, outfit: 8 * 60 };
+    expect(planReminders({ ...rainy, basket: 9, times }).reminders).toMatchObject([
+      { kind: 'laundry', date: '2026-12-09', at: 21 * 60 },
+      { kind: 'outfit', date: '2026-12-10', day: '2026-12-10', at: 8 * 60, alert: 'rain' },
+    ]);
+  });
+
+  it('in the evening, warns the day before with the next day’s outfit', () => {
+    const eve = { laundry: LAUNDRY_AT, outfit: 21 * 60 };
+    // At noon, tonight's reminder is about tomorrow's rain.
+    expect(planReminders({ ...rainy, times: eve }).reminders).toMatchObject([{ kind: 'outfit', date: '2026-12-09', day: '2026-12-10', at: 21 * 60, alert: 'rain' }]);
+    // Past nine, the next one goes out tomorrow evening about the snow the day after.
+    expect(planReminders({ ...rainy, now: 22 * 60, times: eve }).reminders).toMatchObject([{ date: '2026-12-10', day: '2026-12-11', alert: 'snow' }]);
+  });
+
+  it('the laundry wait counts from the time you chose', () => {
+    const late = { laundry: 22 * 60, outfit: OUTFIT_AT };
+    // At 20:00 today's pending reminder for 22:00 hasn't gone out (at 19:00 it would have).
+    const next = planReminders({ ...base, now: 20 * 60, basket: 9, log: { laundryPending: '2026-12-09' }, times: late });
+    expect(next.reminders[0]).toMatchObject({ date: '2026-12-09', at: 22 * 60 });
+  });
+
+  it('only offers sensible times, and steps through them', () => {
+    expect(REMINDER_TIME_OPTIONS.outfit).not.toContain(13 * 60);
+    expect(stepReminderTime('outfit', 11 * 60 + 30, 1)).toBe(18 * 60);
+    expect(stepReminderTime('outfit', 18 * 60, -1)).toBe(11 * 60 + 30);
+    expect(stepReminderTime('outfit', 5 * 60, -1)).toBe(5 * 60);
+    expect(stepReminderTime('laundry', 23 * 60, 1)).toBe(23 * 60);
+    expect(reminderTimes({ outfit: 13 * 60 + 10, laundry: Number.NaN })).toEqual({ outfit: 11 * 60 + 30, laundry: LAUNDRY_AT });
+    expect(reminderTimes(undefined)).toEqual({ laundry: LAUNDRY_AT, outfit: OUTFIT_AT });
+  });
+});
+
 describe('outfitForDay', () => {
   const garments = demoCloset('2026-12-09');
   const ctx = { date: '2026-12-10', seed: 3 };
@@ -92,6 +141,9 @@ describe('pins and fixed outfits', () => {
   it('keeps today’s pin after its reminder fired and the one being scheduled', () => {
     expect(keepPins(pins, '2026-12-09', 12 * 60, '2026-12-10').map((p) => p.date)).toEqual(['2026-12-09', '2026-12-10']);
     expect(keepPins(pins, '2026-12-09', 6 * 60).map((p) => p.date)).toEqual([]);
+  });
+  it('a reminder the evening before has already gone out for today', () => {
+    expect(keepPins(pins, '2026-12-09', 6 * 60, '2026-12-10', 21 * 60).map((p) => p.date)).toEqual(['2026-12-09', '2026-12-10']);
   });
   it('plan first, then the pin, nothing after asking for another', () => {
     const plan = [{ date: '2026-12-10', garmentIds: ['p', 'q'] }];

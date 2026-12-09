@@ -222,6 +222,11 @@ perfil, y solo lo ven las cuentas de `moderators`.
     (`dayPins`) para que Hoy enseñe el mismo.
   Se activan por tipo en el perfil (por defecto, los dos), comparten el permiso de notificaciones y el
   canal de Android `reminders`. En la web no hay.
+  - *La hora* se elige en el perfil, en este móvil (`settings.reminderTimes`), a saltos de media hora
+    (`REMINDER_TIME_OPTIONS`): el cesto, de 9:00 a 23:00; el outfit, por la mañana (5:00–11:30) para
+    ese mismo día o por la tarde (18:00–22:30), y entonces sale la víspera con el outfit del día
+    siguiente ("Mañana llueve: aquí tu outfit"). Al mediodía no se ofrece: el día ya va por la mitad y
+    aún es pronto para saber qué pedirá mañana.
 
 ## Outfits
 

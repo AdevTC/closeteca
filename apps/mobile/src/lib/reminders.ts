@@ -9,10 +9,13 @@ import {
   planReminders,
   REMINDER_KINDS,
   reminderTime,
+  reminderTimes as validTimes,
+  announcesNextDay,
   type DayPin,
   type PlannedReminder,
   type ReminderKind,
   type ReminderPrefs,
+  type ReminderTimes,
 } from '@vaultrobe/core';
 import * as Notifications from 'expo-notifications';
 import { SchedulableTriggerInputTypes } from 'expo-notifications';
@@ -36,6 +39,7 @@ const IDS: Record<ReminderKind, string> = { laundry: 'vaultrobe-reminder-laundry
 export const remindersSupported = pushSupported;
 
 export const reminderPrefs = (s = useVault.getState()): ReminderPrefs => s.settings.reminders ?? DEFAULT_REMINDER_PREFS;
+export const reminderTimes = (s = useVault.getState()): ReminderTimes => validTimes(s.settings.reminderTimes);
 
 function joinNames(names: string[]): string {
   if (names.length < 2) return names.join('');
@@ -49,14 +53,16 @@ function compose(r: PlannedReminder, pins: DayPin[]): { title: string; body: str
   }
   const s = useVault.getState();
   const weather = r.weather!;
+  const day = r.day ?? r.date;
   const range = i18n.t('weather.range', { min: weather.tempMin, max: weather.tempMax });
-  const ctx = { date: r.date, weather, seed: s.todaySeed, lastWorn: indexWears(s.wearLogs).last, preferredStyles: [computeStyleDNA(s.garments).primary] };
-  const outfit = outfitForDay(s.garments, ctx, fixedForDay(r.date, s.plan, pins, s.shuffledOn));
-  const title = i18n.t(`reminders.outfit_${r.alert!}`);
+  const ctx = { date: day, weather, seed: s.todaySeed, lastWorn: indexWears(s.wearLogs).last, preferredStyles: [computeStyleDNA(s.garments).primary] };
+  const outfit = outfitForDay(s.garments, ctx, fixedForDay(day, s.plan, pins, s.shuffledOn));
+  // The evening before, it's about tomorrow.
+  const title = i18n.t(announcesNextDay(r.at) ? `reminders.outfitEve_${r.alert!}` : `reminders.outfit_${r.alert!}`);
   if (!outfit) return { title, body: `${i18n.t(weatherAdviceKey(weather))} ${range}`, url: '/' };
   const byId = new Map(s.garments.map((g) => [g.id, g.name]));
   const names = outfit.garmentIds.map((id) => byId.get(id)).filter((n): n is string => !!n);
-  return { title, body: `${joinNames(names)}. ${range}`, url: '/', pin: { date: r.date, garmentIds: outfit.garmentIds } };
+  return { title, body: `${joinNames(names)}. ${range}`, url: '/', pin: { date: day, garmentIds: outfit.garmentIds } };
 }
 
 async function cancelAll(): Promise<void> {
@@ -72,6 +78,7 @@ async function reschedule(): Promise<void> {
   const now = new Date();
   const today = localToday(now);
   const minutes = now.getHours() * 60 + now.getMinutes();
+  const times = reminderTimes(s);
   const { reminders, log } = planReminders({
     today,
     now: minutes,
@@ -79,11 +86,12 @@ async function reschedule(): Promise<void> {
     basket: laundrySummary(s.garments).basket,
     forecast,
     log: s.reminderLog,
+    times,
   });
 
   await ensureChannels();
-  const outfitDate = reminders.find((r) => r.kind === 'outfit')?.date;
-  let pins = keepPins(s.dayPins, today, minutes, outfitDate);
+  const outfit = reminders.find((r) => r.kind === 'outfit');
+  let pins = keepPins(s.dayPins, today, minutes, outfit?.day, times.outfit);
   for (const kind of REMINDER_KINDS) {
     const r = reminders.find((x) => x.kind === kind);
     if (!r) {
@@ -91,7 +99,7 @@ async function reschedule(): Promise<void> {
       continue;
     }
     const content = compose(r, pins);
-    if (content.pin) pins = [...pins.filter((p) => p.date !== r.date), content.pin];
+    if (content.pin) pins = [...pins.filter((p) => p.date !== content.pin!.date), content.pin];
     // The same identifier replaces what was scheduled before.
     await Notifications.scheduleNotificationAsync({
       identifier: IDS[kind],
@@ -117,6 +125,11 @@ export async function setReminder(kind: ReminderKind, on: boolean): Promise<bool
   return true;
 }
 
+/** Moves one reminder to the next time on offer, earlier or later. */
+export function setReminderTime(kind: ReminderKind, at: number): void {
+  useVault.getState().setReminderTimes({ ...reminderTimes(), [kind]: at });
+}
+
 /** Root layout: keeps the reminders in step with the closet, the plan and the clock. */
 export function useReminderEngine(): void {
   useEffect(() => {
@@ -134,6 +147,7 @@ export function useReminderEngine(): void {
         s.wearLogs !== prev.wearLogs ||
         s.todaySeed !== prev.todaySeed ||
         s.settings.reminders !== prev.settings.reminders ||
+        s.settings.reminderTimes !== prev.settings.reminderTimes ||
         s.settings.language !== prev.settings.language
       )
         soon();
