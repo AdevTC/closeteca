@@ -64,6 +64,8 @@ Cada fase termina con algo que se puede usar y enseñar. Las casillas marcadas y
 
 ## Fase 3 — Compraventa
 
+Oculta en la v1 (`FEATURES.marketplace` en `@vaultrobe/core`): se enciende cuando funcione de verdad.
+
 - [x] Pantalla de mercado, ofertas y "te queda bien" según tu pasaporte de tallas (demo)
 - [ ] Ofertas y contraofertas reales, chat, estado "reservada"
 - [ ] "¿Lo vendes?" para prendas sin usar en 6 meses
