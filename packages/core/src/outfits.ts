@@ -114,7 +114,7 @@ function buildPool(garments: Garment[], ctx: OutfitContext): Pool {
   return pool;
 }
 
-function scoreOutfit(items: Garment[], ctx: OutfitContext): ScoredOutfit {
+export function scoreOutfit(items: Garment[], ctx: OutfitContext): ScoredOutfit {
   const reasons: OutfitReason[] = [];
 
   const harmony = paletteHarmony(items.filter((g) => slotOf(g.category) !== 'accessory').map((g) => g.colors[0]!).filter(Boolean));
@@ -274,4 +274,17 @@ export function planWeek(garments: Garment[], days: PlanDayInput[], base: Omit<O
     plan.push({ date: day.date, garmentIds: best.garmentIds, occasion: day.occasion });
   });
   return plan;
+}
+
+/**
+ * The outfit for one day: the garments fixed for it (the planned day, or what a reminder already
+ * announced) while they're all in the closet and clean; otherwise a fresh suggestion.
+ */
+export function outfitForDay(garments: Garment[], ctx: OutfitContext, fixed?: string[]): ScoredOutfit | undefined {
+  if (fixed?.length) {
+    const byId = new Map(garments.map((g) => [g.id, g]));
+    const items = fixed.map((id) => byId.get(id));
+    if (items.every((g): g is Garment => !!g && isWearable(g))) return scoreOutfit(items as Garment[], ctx);
+  }
+  return generateOutfits(garments, ctx, 1)[0];
 }

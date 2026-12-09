@@ -1,4 +1,4 @@
-import { computeStyleDNA, forgotten, generateOutfits, indexWears, laundrySummary, wearStreak, type Garment } from '@vaultrobe/core';
+import { computeStyleDNA, fixedForDay, forgotten, indexWears, laundrySummary, outfitForDay, wearStreak, type Garment } from '@vaultrobe/core';
 import { router } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
@@ -30,6 +30,9 @@ export default function TodayScreen() {
   const profile = useVault((s) => s.profile);
   const seed = useVault((s) => s.todaySeed);
   const shuffle = useVault((s) => s.shuffleToday);
+  const plan = useVault((s) => s.plan);
+  const pins = useVault((s) => s.dayPins);
+  const shuffledOn = useVault((s) => s.shuffledOn);
   const logWear = useVault((s) => s.logWear);
   const forecast = useForecast();
   const [changing, setChanging] = useState(false);
@@ -39,9 +42,11 @@ export default function TodayScreen() {
   const index = useMemo(() => indexWears(logs), [logs]);
   const dna = useMemo(() => computeStyleDNA(garments), [garments]);
   const byId = useMemo(() => new Map(garments.map((g) => [g.id, g])), [garments]);
+  // The planned outfit, or the one this morning's reminder announced, until "show another".
+  const fixed = useMemo(() => fixedForDay(today, plan, pins, shuffledOn), [today, plan, pins, shuffledOn]);
   const suggestion = useMemo(
-    () => generateOutfits(garments, { date: today, weather, seed, lastWorn: index.last, preferredStyles: [dna.primary] }, 1)[0],
-    [garments, today, weather, seed, index, dna.primary],
+    () => outfitForDay(garments, { date: today, weather, seed, lastWorn: index.last, preferredStyles: [dna.primary] }, fixed),
+    [garments, today, weather, seed, index, dna.primary, fixed],
   );
   const todayLog = logs.find((l) => l.date === today);
   const laundry = laundrySummary(garments);

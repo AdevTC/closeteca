@@ -33,7 +33,10 @@ Cada fase termina con algo que se puede usar y enseñar. Las casillas marcadas y
 - [ ] Eliminación de fondo en el dispositivo (Vision en iOS / ML Kit en Android) como vista previa instantánea
 - [ ] Detección de duplicados por similitud de imagen
 - [ ] Importar prenda desde un enlace de tienda
-- [ ] Notificaciones: "tienes 8 prendas en el cesto", "mañana llueve: aquí tu outfit"
+- [x] Recordatorios en el móvil: "tienes 8 prendas en el cesto" (19:00, como mucho cada 3 días) y,
+  los días de lluvia, nieve, frío o calor, "hoy llueve: aquí tu outfit" (7:30), que es el mismo que
+  luego enseña Hoy. Funcionan sin cuenta y sin conexión
+- [ ] Elegir la hora de los recordatorios
 - [ ] Widgets de iOS/Android con el outfit del día
 
 ## Fase 2 — Social
