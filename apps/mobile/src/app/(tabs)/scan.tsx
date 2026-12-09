@@ -6,7 +6,6 @@ import { StyleSheet, View, useWindowDimensions } from 'react-native';
 import { GarmentArt } from '@/components/garment-art';
 import { Card } from '@/components/ui/bits';
 import { Button } from '@/components/ui/button';
-import { Chip } from '@/components/ui/chip';
 import { Icon } from '@/components/ui/icon';
 import { Screen, Section } from '@/components/ui/screen';
 import { Txt } from '@/components/ui/text';
@@ -92,15 +91,12 @@ export default function ScanScreen() {
       <View style={{ gap: 10 }}>
         <Button label={t('scan.takePhoto')} icon="camera" size="lg" disabled={full} onPress={() => router.push('/camera')} />
         <Button label={t('scan.fromGallery')} icon="gallery" variant="secondary" size="lg" disabled={full} onPress={() => void pickFromLibrary()} />
+        <Button label={t('scan.fromLink')} icon="link" variant="ghost" size="lg" disabled={full} onPress={() => router.push('/import-link')} />
         {room !== null && room > 0 && room <= ROOM_WARNING ? (
           <Txt variant="caption" align="center">
             {t('scan.roomLeft', { count: room })}
           </Txt>
         ) : null}
-        <View style={styles.soonRow}>
-          <Button label={t('scan.fromLink')} icon="link" variant="ghost" disabled grow />
-          <Chip label={t('scan.soon')} tone={colors.brass} />
-        </View>
       </View>
 
       {sample ? (
@@ -128,6 +124,5 @@ export default function ScanScreen() {
 
 const styles = StyleSheet.create({
   corner: { position: 'absolute', width: 28, height: 28, borderWidth: 3, borderRadius: 6 },
-  soonRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   tip: { flexDirection: 'row', alignItems: 'center', gap: 12 },
 });

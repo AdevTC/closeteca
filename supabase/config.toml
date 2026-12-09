@@ -48,6 +48,9 @@ file_size_limit = "10MiB"
 [functions.scan-garments]
 verify_jwt = true
 
+[functions.import-garment]
+verify_jwt = true
+
 [functions.suggest-outfits]
 verify_jwt = true
 

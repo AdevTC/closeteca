@@ -1,12 +1,14 @@
 import { describe, expect, it } from 'vitest';
 
 import * as pushActivity from '../../../supabase/functions/_shared/activity.ts';
+import * as sharedProduct from '../../../supabase/functions/_shared/product.ts';
 import * as sharedSignature from '../../../supabase/functions/_shared/signature.ts';
 import * as vocab from '../../../supabase/functions/_shared/vocab.ts';
 import { ACTIVITY_KINDS, activityPath, DEFAULT_PUSH_PREFS, pushCategory } from './activity';
 import { en } from './i18n/en';
 import { es } from './i18n/es';
 import { WEARABLE } from './laundry';
+import { productUrl, storeName } from './links';
 import { rng } from './outfits';
 import { imageSignature, SIGNATURE_VERSION, signatureSimilarity } from './signature';
 import { CATEGORIES } from './taxonomy';
@@ -67,5 +69,26 @@ describe('image signature parity', () => {
     });
     expect(signatures.filter(Boolean).length).toBeGreaterThan(2);
     for (const a of signatures) for (const b of signatures) if (a && b) expect(sharedSignature.signatureSimilarity(a, b)).toBe(signatureSimilarity(a, b));
+  });
+});
+
+describe('product link parity', () => {
+  const texts = [
+    'Mira esto: https://www.zara.com/es/es/chaqueta-p0123.html?v1=9&utm_source=ig#top',
+    'mango.com/es/camisa_1.html',
+    'https://www2.hm.com/es_es/productpage.1.html?fbclid=x&colour=2',
+    'https://www.amazon.co.uk/dp/B0?ref=x',
+    'https://www.thenorthface.es/x',
+    'http://127.0.0.1/x',
+    'https://zara.com:8443/x',
+    'nada que ver',
+  ];
+
+  it('cleans links and names shops the same way in the app and on the server', () => {
+    for (const text of texts) {
+      const url = productUrl(text);
+      expect(sharedProduct.productUrl(text), text).toBe(url);
+      if (url) expect(sharedProduct.storeName(url)).toBe(storeName(url));
+    }
   });
 });
