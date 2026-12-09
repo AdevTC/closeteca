@@ -19,6 +19,7 @@ export const ICONS = {
   close: { ios: 'xmark', md: 'close' },
   back: { ios: 'chevron.left', md: 'arrow_back' },
   chevron: { ios: 'chevron.right', md: 'chevron_right' },
+  chevronBack: { ios: 'chevron.left', md: 'chevron_left' },
   check: { ios: 'checkmark', md: 'check' },
   plus: { ios: 'plus', md: 'add' },
   shuffle: { ios: 'shuffle', md: 'shuffle' },

@@ -22,6 +22,7 @@ import {
   type Profile,
   type ReminderLog,
   type ReminderPrefs,
+  type ReminderTimes,
   type SizePassportEntry,
   type SyncTable,
   type WearLog,
@@ -59,8 +60,9 @@ interface VaultState {
   /**
    * pushToken: this device's Expo push token while notifications are on here.
    * reminders: which local reminders this device shows (missing in older saved state: defaults).
+   * reminderTimes: when this device shows them (missing: the default times).
    */
-  settings: { theme: ThemePreference; language: LanguagePreference; pushToken?: string | null; reminders?: ReminderPrefs };
+  settings: { theme: ThemePreference; language: LanguagePreference; pushToken?: string | null; reminders?: ReminderPrefs; reminderTimes?: ReminderTimes };
   /** Bumped by "show another" on the Today screen. */
   todaySeed: number;
   /** The day "show another" was last used: that day's planned or announced outfit no longer applies. */
@@ -95,6 +97,7 @@ interface VaultState {
   setLanguage: (language: LanguagePreference) => void;
   setPushToken: (token: string | null) => void;
   setReminderPrefs: (prefs: ReminderPrefs) => void;
+  setReminderTimes: (times: ReminderTimes) => void;
   setReminderState: (log: ReminderLog, pins: DayPin[]) => void;
   shuffleToday: () => void;
   toggleFollow: (friendId: string) => void;
@@ -279,6 +282,7 @@ export const useVault = create<VaultState>()(
         setLanguage: (language) => set((s) => ({ settings: { ...s.settings, language } })),
         setPushToken: (pushToken) => set((s) => ({ settings: { ...s.settings, pushToken } })),
         setReminderPrefs: (reminders) => set((s) => ({ settings: { ...s.settings, reminders } })),
+        setReminderTimes: (reminderTimes) => set((s) => ({ settings: { ...s.settings, reminderTimes } })),
         setReminderState: (reminderLog, dayPins) => set({ reminderLog, dayPins }),
         shuffleToday: () => set((s) => ({ todaySeed: s.todaySeed + 1, shuffledOn: localToday() })),
         toggleFollow: (friendId) =>
