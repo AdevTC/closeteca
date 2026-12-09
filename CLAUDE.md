@@ -57,5 +57,6 @@ Edge Functions (`supabase/functions`, Deno): no se pueden importar desde `packag
 un vocabulario (categorías, estilos…), cámbialo también en `_shared/vocab.ts`; el test de paridad avisa.
 Para probar con backend en local, crea `apps/mobile/.env.local` con la URL y la clave publicable que
 imprime `npx supabase start`; sin ese archivo la app arranca en modo demo.
-Despliegue: `npx supabase db push`, `npx supabase secrets set --env-file supabase/functions/.env`,
-`npx supabase functions deploy`.
+Despliegue (proyecto `tqkjpqovfhmiltyqrulz`, ya enlazado; detalles en ARCHITECTURE → Producción):
+`npx supabase db push --remote` (sin `--remote` va a la base local), `npx supabase functions deploy`,
+`npx supabase config push`, `npx supabase secrets set --env-file supabase/functions/.env`.

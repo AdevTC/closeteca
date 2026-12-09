@@ -332,7 +332,7 @@ también funciona en un clon limpio.
 
 | Variable | Dónde | Para qué |
 |---|---|---|
-| `EXPO_PUBLIC_SUPABASE_URL` / `EXPO_PUBLIC_SUPABASE_ANON_KEY` | `apps/mobile/.env.local` | Conectar la app con Supabase. Sin ellas → modo demo. En local: `http://127.0.0.1:54321` y la clave publicable que imprime `npx supabase start` |
+| `EXPO_PUBLIC_SUPABASE_URL` / `EXPO_PUBLIC_SUPABASE_ANON_KEY` | `apps/mobile/.env.local` (desarrollo, fuera de Git) y `apps/mobile/.env.production` (builds) | Conectar la app con Supabase. Sin ellas → modo demo. En local: `http://127.0.0.1:54321` y la clave publicable que imprime `npx supabase start`; en los builds, el proyecto alojado. Las dos son públicas por diseño |
 | `EXPO_PUBLIC_AUTH_PROVIDERS` | `apps/mobile/.env.local` | `apple,google` para mostrar esos botones (vacío: solo email) |
 | `SUPABASE_AUTH_EXTERNAL_APPLE_SECRET`, `SUPABASE_AUTH_EXTERNAL_GOOGLE_CLIENT_ID` / `_SECRET` | entorno del CLI / panel de Supabase | Acceso con Apple y Google |
 | `ANTHROPIC_API_KEY` | secretos de Supabase | Claude en las Edge Functions |
@@ -343,3 +343,23 @@ también funciona en un clon limpio.
 | `SUPABASE_URL` / `SUPABASE_ANON_KEY` | `apps/web/.env.local` (servidor) | Perfiles públicos `/u/<usuario>`. Sin ellas → perfiles de ejemplo |
 | `LEGAL_OWNER`, `LEGAL_TAX_ID`, `LEGAL_ADDRESS`, `LEGAL_EMAIL` | Vercel (servidor) | Titular del servicio en las páginas legales. No van en el repositorio |
 | `LEGAL_REVIEWED` | Vercel (servidor) | `true` cuando un abogado haya revisado los textos: quita el aviso de borrador |
+
+## Producción (Supabase)
+
+- **Proyecto:** `vaultrobe` (`tqkjpqovfhmiltyqrulz`), en la organización Vaultrobe, Fráncfort, plan Free.
+- **Un solo `config.toml` para los dos entornos.** El bloque `[remotes.production]` cambia lo que en
+  producción debe ser distinto: la única redirección permitida es `vaultrobe://auth-callback`, porque
+  Expo Go (`exp://`) y localhost solo sirven para desarrollar.
+- **Desplegar.** Con la CLI 3.x, `db push` apunta a la base local si no se le pasa `--remote`:
+  ```bash
+  npx supabase db push --remote
+  npx supabase functions deploy
+  npx supabase config push
+  npx supabase secrets set --env-file supabase/functions/.env
+  ```
+- **Plantillas de correo.** Mientras no haya SMTP propio, `config push` falla: el plan Free no deja
+  cambiar las plantillas con el correo de Supabase. El resto se sube con una copia de `config.toml`
+  sin los bloques `[auth.email.template.*]` (`--workdir <copia> --remote=<ref>`).
+- **Enlace de acceso.** El correo por defecto trae un enlace en vez del código. Por eso la app pide el
+  código con `emailRedirectTo`: el enlace vuelve a `/auth-callback?code=…` y ese mismo dispositivo lo
+  canjea (PKCE).

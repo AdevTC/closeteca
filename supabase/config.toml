@@ -60,3 +60,13 @@ verify_jwt = true
 # Called by the database (pg_net) with x-push-secret, not by the app.
 [functions.send-push]
 verify_jwt = false
+
+# The hosted project (Frankfurt). `supabase config push` uses these values over the ones above when
+# the repo is linked to it. Only the app's own scheme may receive a sign-in: Expo Go (exp://) and
+# localhost are for development, and the web domain goes here once it is ours.
+[remotes.production]
+project_id = "tqkjpqovfhmiltyqrulz"
+
+[remotes.production.auth]
+site_url = "vaultrobe://"
+additional_redirect_urls = ["vaultrobe://auth-callback"]

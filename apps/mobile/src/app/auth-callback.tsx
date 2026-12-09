@@ -1,32 +1,31 @@
-import * as Linking from 'expo-linking';
-import { Redirect } from 'expo-router';
+import { Redirect, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, Platform, StyleSheet, View } from 'react-native';
 
 import { Txt } from '@/components/ui/text';
-import { completeOAuth, useAuth } from '@/lib/auth';
+import { exchangeAuthCode, useAuth } from '@/lib/auth';
 import { useI18n } from '@/lib/i18n';
 import { useTheme } from '@/lib/theme';
 
 /**
- * Where Google/Apple send people back. On web the Supabase client trades the ?code= for a session
- * by itself; on a phone the browser sheet usually hands the URL to the app directly, but if the
- * system opens this route instead, finish the exchange here.
+ * Where Google/Apple and the sign-in link of an email send people back. On web the Supabase client
+ * trades the ?code= for a session by itself. On a phone the browser sheet usually hands an OAuth URL
+ * to the app directly; when the system opens this route instead (always, for the email link, which
+ * may arrive while the app is already open), finish the exchange here.
  */
 export default function AuthCallbackScreen() {
   const { t } = useI18n();
   const { colors } = useTheme();
   const status = useAuth((s) => s.status);
   const [failed, setFailed] = useState(false);
+  const { code, error } = useLocalSearchParams<{ code?: string; error?: string }>();
 
   useEffect(() => {
-    if (Platform.OS === 'web') return;
-    void Linking.getInitialURL().then((url) => {
-      if (url?.includes('code=')) return completeOAuth(url).catch(() => setFailed(true));
-    });
-  }, []);
+    if (Platform.OS === 'web' || !code) return;
+    exchangeAuthCode(code).catch(() => setFailed(true));
+  }, [code]);
 
-  if (status === 'signedIn' || failed) return <Redirect href="/" />;
+  if (status === 'signedIn' || failed || (!code && error)) return <Redirect href="/" />;
   if (status === 'signedOut' && Platform.OS === 'web' && !window.location.search.includes('code=')) return <Redirect href="/" />;
 
   return (
