@@ -1,4 +1,4 @@
-import { demoCloset } from '@vaultrobe/core';
+import { demoCloset, FREE_GARMENT_LIMIT, garmentRoom, ROOM_WARNING } from '@vaultrobe/core';
 import * as ImagePicker from 'expo-image-picker';
 import { router } from 'expo-router';
 import { StyleSheet, View, useWindowDimensions } from 'react-native';
@@ -12,7 +12,7 @@ import { Txt } from '@/components/ui/text';
 import { localToday } from '@/lib/format';
 import { useI18n } from '@/lib/i18n';
 import type { IconName } from '@/lib/icons';
-import { useSampleMode } from '@/lib/store';
+import { useSampleMode, useVault } from '@/lib/store';
 import { useTheme } from '@/lib/theme';
 
 const SAMPLE = demoCloset(localToday());
@@ -55,6 +55,8 @@ export default function ScanScreen() {
   const { colors } = useTheme();
   const { width } = useWindowDimensions();
   const contentWidth = Math.min(width, 560) - 40;
+  const room = useVault((s) => garmentRoom(s.profile, s.garments.length));
+  const full = room === 0;
 
   const pickFromLibrary = async () => {
     const result = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], quality: 0.9, exif: false });
@@ -79,10 +81,22 @@ export default function ScanScreen() {
 
       <ScanIllustration width={contentWidth} />
 
+      {full ? (
+        <Card tone="brass">
+          <Txt variant="subheading">{t('scan.closetFull')}</Txt>
+          <Txt>{t('scan.closetFullBody', { max: FREE_GARMENT_LIMIT })}</Txt>
+        </Card>
+      ) : null}
+
       <View style={{ gap: 10 }}>
-        <Button label={t('scan.takePhoto')} icon="camera" size="lg" onPress={() => router.push('/camera')} />
-        <Button label={t('scan.fromGallery')} icon="gallery" variant="secondary" size="lg" onPress={() => void pickFromLibrary()} />
-        <Button label={t('scan.fromLink')} icon="link" variant="ghost" size="lg" onPress={() => router.push('/import-link')} />
+        <Button label={t('scan.takePhoto')} icon="camera" size="lg" disabled={full} onPress={() => router.push('/camera')} />
+        <Button label={t('scan.fromGallery')} icon="gallery" variant="secondary" size="lg" disabled={full} onPress={() => void pickFromLibrary()} />
+        <Button label={t('scan.fromLink')} icon="link" variant="ghost" size="lg" disabled={full} onPress={() => router.push('/import-link')} />
+        {room !== null && room > 0 && room <= ROOM_WARNING ? (
+          <Txt variant="caption" align="center">
+            {t('scan.roomLeft', { count: room })}
+          </Txt>
+        ) : null}
       </View>
 
       {sample ? (

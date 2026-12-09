@@ -40,6 +40,12 @@ vaultrobe/
 | Tiempo | Open-Meteo (sin clave) + `expo-location` | Outfits según temperatura y lluvia |
 | Backend | `@supabase/supabase-js` | Auth, Postgres, Storage, Realtime, Edge Functions |
 
+**Funciones encendidas** (`FEATURES` en `@vaultrobe/core/features`): lo que aún no funciona de
+principio a fin no se ve en la app, porque Apple rechaza funciones a medias o "próximamente" (guía
+2.1). Ahora mismo están apagados el mercado (`marketplace`: la pestaña Mercado de Social, "¿La
+vendes?" y las fichas de anuncio) y la suscripción Pro (`subscriptions`: la tarjeta de Pro del
+perfil). El código se queda; para enseñarlo, cambia el valor a `true`.
+
 ## Pipeline de escaneo (Edge Function `scan-garments`)
 
 ```
@@ -135,11 +141,11 @@ Si falla, la app usa el motor local. Plan gratis: 3 looks IA al día.
 Apple nativo en iOS (`expo-apple-authentication` + `signInWithIdToken`) y Google (y Apple fuera de
 iOS) por navegador con PKCE (`expo-web-browser`). Apple y Google se activan con
 `EXPO_PUBLIC_AUTH_PROVIDERS=apple,google` cuando existan las credenciales. La primera vez se elige
-nombre y @usuario (`handle_available` comprueba mientras escribes).
+nombre y @usuario (`handle_available` comprueba mientras escribes) y se aceptan las condiciones.
 
 **Quién ve qué.** `_layout.tsx` usa `Stack.Protected`: sin backend, la app siempre (modo demo); sin
 sesión, la bienvenida y el acceso, o la app con el armario de ejemplo como invitado; con sesión y sin
-usuario elegido, la pantalla de usuario; con sesión, la app.
+usuario elegido o sin las condiciones vigentes aceptadas, la pantalla de usuario; con sesión, la app.
 
 **Local-first.** El dispositivo manda en lo que ves; cada cambio entra en una cola (`outbox`) y se
 sube cuando hay sesión y red (al cambiar algo, con 1,5 s de margen; al volver a primer plano; cuando
@@ -156,10 +162,22 @@ tests; la parte de red en `apps/mobile/src/lib/sync.ts`.
 - Al cerrar sesión se intenta subir lo pendiente y se borra el armario del dispositivo.
 - Eliminar cuenta (`delete-account`) borra las fotos de los buckets y el usuario; todo lo demás cae
   en cascada. Lo exigen App Store y Google Play.
+- Descargar mis datos (RGPD, acceso y portabilidad): `export_my_data()` devuelve en un JSON todo lo
+  que guardamos de ti. Exporta las filas enteras, así que las columnas nuevas entran solas. Deja fuera
+  los campos internos, el token de push y la copia del contenido ajeno que guarda una denuncia; a las
+  demás personas las nombra por su @usuario. La app añade enlaces firmados de 7 días a cada foto
+  (`@vaultrobe/core/export`) y comparte el archivo con la hoja del sistema (en la web, lo descarga).
+  Si añades una tabla con datos de una persona, añádela también a la exportación.
 - Las fotos recortadas viven en el bucket privado `garments`; la app guarda su ruta y pide URLs
   firmadas de un año, que renueva un mes antes de caducar.
 - Una fila que Postgres rechaza por sus datos se descarta de la cola (con aviso en consola) para
   que no bloquee el resto.
+- **Límite de prendas** (plan gratis, 150; Pro sin límite): la app no deja pasar de ahí (la pestaña
+  Escanear avisa cuando quedan 20 y se bloquea al llenarse; la revisión del escaneo desmarca lo que
+  no cabe), con las reglas en `@vaultrobe/core/plans`. En el servidor, un trigger en `garments`
+  rechaza con `garment_limit_reached` una prenda nueva o recuperada de la papelera si no cabe
+  (editar las que ya tienes siempre funciona). Si pasa (una versión vieja, dos móviles añadiendo sin
+  conexión), esa prenda se queda en la cola y sube cuando hay sitio, en vez de perderse.
 - **En vivo entre dispositivos** (`apps/mobile/src/lib/live.ts`): cuando cambian tus prendas, tus
   registros de uso, tus conjuntos, tu plan, tu pasaporte de tallas o tu perfil, un trigger manda un
   aviso sin datos (`realtime.send`) a tu canal privado de Realtime `sync:<tu id>`: uno por sentencia,
@@ -268,6 +286,19 @@ perfil, y solo lo ven las cuentas de `moderators`.
 - **Estilista IA (Edge Function `suggest-outfits`)**: recibe el inventario compacto, el tiempo, la
   ocasión y el historial; Claude elige entre las prendas reales (ids validados) y explica el porqué.
 
+## Legal
+
+- **Páginas** en la landing, en los dos idiomas: `/privacy`, `/terms` y `/delete-account` (la URL
+  que pide Google Play). El texto vive en `apps/web/src/app/[lang]/legal-content.ts` y describe lo
+  que hace el código: si cambias qué datos se guardan o a quién se envían, cámbialo también allí.
+  Los datos del titular salen de variables del servidor (`LEGAL_*`); sin ellas, corchetes y un
+  aviso de borrador. El aviso desaparece con `LEGAL_REVIEWED=true`, tras revisarlo un abogado.
+- **Aceptación** (App Store, guía 1.2): `TERMS_VERSION` en `@vaultrobe/core` es la fecha del último
+  cambio importante. Al crear la cuenta hay que marcar la casilla; `accept_terms()` guarda la
+  versión y la hora del servidor en `profiles` (un trigger impide escribirlas de otra forma). Si
+  subes `TERMS_VERSION`, todos verán "Hemos actualizado las condiciones" hasta aceptarlas.
+- **Ubicación**: a Open-Meteo solo le llega la posición redondeada a un decimal (unos 10 km).
+
 ## Modelo de datos (resumen)
 
 `profiles` · `size_passport` · `garments` · `wear_logs` · `outfits` · `planned_outfits` ·
@@ -305,3 +336,5 @@ también funciona en un clon limpio.
 | `EXPO_ACCESS_TOKEN` | secretos de Supabase (opcional) | Si activas la seguridad reforzada de push en Expo |
 | `NEXT_PUBLIC_IOS_URL` / `NEXT_PUBLIC_ANDROID_URL` | `apps/web/.env` | Enlaces de las tiendas en la landing |
 | `SUPABASE_URL` / `SUPABASE_ANON_KEY` | `apps/web/.env.local` (servidor) | Perfiles públicos `/u/<usuario>`. Sin ellas → perfiles de ejemplo |
+| `LEGAL_OWNER`, `LEGAL_TAX_ID`, `LEGAL_ADDRESS`, `LEGAL_EMAIL` | Vercel (servidor) | Titular del servicio en las páginas legales. No van en el repositorio |
+| `LEGAL_REVIEWED` | Vercel (servidor) | `true` cuando un abogado haya revisado los textos: quita el aviso de borrador |

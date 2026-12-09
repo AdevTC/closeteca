@@ -66,6 +66,8 @@ Cada fase termina con algo que se puede usar y enseñar. Las casillas marcadas y
 
 ## Fase 3 — Compraventa
 
+Oculta en la v1 (`FEATURES.marketplace` en `@vaultrobe/core`): se enciende cuando funcione de verdad.
+
 - [x] Pantalla de mercado, ofertas y "te queda bien" según tu pasaporte de tallas (demo)
 - [ ] Ofertas y contraofertas reales, chat, estado "reservada"
 - [ ] "¿Lo vendes?" para prendas sin usar en 6 meses
@@ -75,12 +77,13 @@ Cada fase termina con algo que se puede usar y enseñar. Las casillas marcadas y
 ## Fase 4 — Negocio y lanzamiento
 
 - [ ] Suscripciones Pro con RevenueCat (paywall, prueba gratuita de 7 días)
-- [x] Límites del plan gratis aplicados en servidor (10 escaneos/mes, 3 looks IA/día)
+- [x] Límites del plan gratis aplicados en servidor (150 prendas, 10 escaneos/mes, 3 looks IA/día)
 - [ ] Analítica de producto (PostHog) y errores (Sentry)
 - [ ] Builds con EAS, TestFlight y pruebas internas de Google Play
 - [ ] Ficha de tienda en ES/EN, capturas, vídeo
 - [x] Borrado de cuenta desde la app (fotos y datos), como piden App Store y Google Play
-- [ ] Política de privacidad, términos y exportación de datos (RGPD)
+- [x] Política de privacidad, condiciones de uso y página de borrado de cuenta en la web; aceptar las condiciones al crear la cuenta
+- [x] Exportación de tus datos (RGPD): "Descargar mis datos" en el perfil, un JSON con enlaces a tus fotos
 
 ## Fase 5 — Más allá
 

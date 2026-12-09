@@ -1,4 +1,4 @@
-import { formatSize } from '@vaultrobe/core';
+import { FEATURES, formatSize } from '@vaultrobe/core';
 import { useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
@@ -27,6 +27,8 @@ export default function ListingSheet() {
   const makeOffer = useVault((s) => s.makeOffer);
   const [amount, setAmount] = useState(() => (listing ? String(Math.round(listing.price * 0.9)) : ''));
 
+  // Old links land here while the marketplace is switched off.
+  if (!FEATURES.marketplace) return <EmptyState icon="store" message={t('social.marketSoon')} />;
   if (!listing) return <EmptyState icon="tag" message={t('closet.noResults')} />;
   const seller = findFriend(listing.friendId);
   const value = Number(amount.replace(',', '.'));

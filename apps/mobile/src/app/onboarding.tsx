@@ -1,14 +1,15 @@
-import { HANDLE_MAX, isPlaceholderHandle, isValidHandle, normalizeHandle, suggestHandle } from '@vaultrobe/core';
+import { HANDLE_MAX, isPlaceholderHandle, isValidHandle, normalizeHandle, suggestHandle, TERMS_VERSION } from '@vaultrobe/core';
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { LegalConsent } from '@/components/legal-consent';
 import { Avatar, Field } from '@/components/ui/bits';
 import { Button } from '@/components/ui/button';
 import { Icon } from '@/components/ui/icon';
 import { Txt } from '@/components/ui/text';
-import { useAuth } from '@/lib/auth';
-import { haptic } from '@/lib/feedback';
+import { signOut, useAuth } from '@/lib/auth';
+import { haptic, toast } from '@/lib/feedback';
 import { useI18n } from '@/lib/i18n';
 import { useVault } from '@/lib/store';
 import { supabase } from '@/lib/supabase';
@@ -17,11 +18,15 @@ import { useTheme } from '@/lib/theme';
 
 type HandleState = 'idle' | 'checking' | 'free' | 'taken' | 'invalid';
 
-/** First sign-in: pick the name and @username friends will see. */
+/**
+ * First sign-in: pick the name and @username friends will see, and accept the terms. Someone who
+ * already has a username lands here only when the terms change, to accept the new ones.
+ */
 export default function OnboardingScreen() {
   const { t } = useI18n();
   const { colors } = useTheme();
   const loaded = useVault((s) => s.profile.handle !== '');
+  const named = useVault((s) => !isPlaceholderHandle(s.profile.handle));
   const sync = useSyncStatus((s) => s.status);
 
   // The profile arrives with the first pull; until then there's nothing to prefill from.
@@ -42,7 +47,52 @@ export default function OnboardingScreen() {
       </View>
     );
   }
-  return <OnboardingForm />;
+  return named ? <TermsUpdate /> : <OnboardingForm />;
+}
+
+/** Records the current terms on the account; the server stamps the time. */
+async function acceptTerms(): Promise<boolean> {
+  if (!supabase) return false;
+  const { error } = await supabase.rpc('accept_terms', { accepted_version: TERMS_VERSION });
+  if (error) return false;
+  useVault.setState((s) => ({ profile: { ...s.profile, termsVersion: TERMS_VERSION } }));
+  return true;
+}
+
+function TermsUpdate() {
+  const { t } = useI18n();
+  const { colors } = useTheme();
+  const insets = useSafeAreaInsets();
+  const [accepted, setAccepted] = useState(false);
+  const [busy, setBusy] = useState(false);
+
+  const accept = async () => {
+    setBusy(true);
+    const ok = await acceptTerms();
+    if (ok) {
+      haptic.success();
+      return;
+    }
+    setBusy(false);
+    haptic.warning();
+    toast(t('legal.saveError'));
+  };
+
+  return (
+    <ScrollView style={{ backgroundColor: colors.bg }} contentContainerStyle={[styles.content, { paddingTop: insets.top + 32, paddingBottom: insets.bottom + 32 }]}>
+      <View style={{ gap: 10 }}>
+        <Txt variant="title" accessibilityRole="header">
+          {t('legal.updatedTitle')}
+        </Txt>
+        <Txt color="textMuted">{t('legal.updatedBody')}</Txt>
+      </View>
+      <LegalConsent accepted={accepted} onChange={setAccepted} />
+      <View style={{ gap: 10 }}>
+        <Button label={t('legal.acceptAndContinue')} size="lg" loading={busy} disabled={!accepted} onPress={() => void accept()} />
+        <Button label={t('account.signOut')} variant="ghost" onPress={() => void signOut()} />
+      </View>
+    </ScrollView>
+  );
 }
 
 function OnboardingForm() {
@@ -59,6 +109,7 @@ function OnboardingForm() {
   const [edited, setEdited] = useState(false);
   const [checked, setChecked] = useState<{ handle: string; free: boolean } | null>(null);
   const [busy, setBusy] = useState(false);
+  const [accepted, setAccepted] = useState(false);
 
   const state: HandleState = !handle
     ? 'idle'
@@ -86,7 +137,7 @@ function OnboardingForm() {
   }, [handle]);
 
   const finish = async () => {
-    if (!supabase || !account || state !== 'free') return;
+    if (!supabase || !account || state !== 'free' || !accepted) return;
     setBusy(true);
     const trimmed = name.trim();
     const { error } = await supabase.from('profiles').update({ name: trimmed, handle }).eq('id', account.userId);
@@ -96,8 +147,14 @@ function OnboardingForm() {
       if (error.code === '23505') setChecked({ handle, free: false });
       return;
     }
+    if (!(await acceptTerms())) {
+      setBusy(false);
+      haptic.warning();
+      toast(t('legal.saveError'));
+      return;
+    }
     haptic.success();
-    // A real handle lifts the onboarding guard.
+    // A real handle (and the accepted terms) lift the onboarding guard.
     useVault.setState((s) => ({ profile: { ...s.profile, name: trimmed, handle } }));
   };
 
@@ -164,11 +221,13 @@ function OnboardingForm() {
           </Txt>
         </View>
 
+        <LegalConsent accepted={accepted} onChange={setAccepted} />
+
         <Button
           label={t('auth.finish')}
           size="lg"
           loading={busy}
-          disabled={state !== 'free' || name.trim().length === 0 || isPlaceholderHandle(handle)}
+          disabled={state !== 'free' || name.trim().length === 0 || isPlaceholderHandle(handle) || !accepted}
           onPress={() => void finish()}
         />
       </ScrollView>

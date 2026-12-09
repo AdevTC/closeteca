@@ -2,7 +2,7 @@ import '@/lib/i18n';
 
 import { BigShoulders_700Bold, BigShoulders_800ExtraBold, useFonts } from '@expo-google-fonts/big-shoulders';
 import { InstrumentSans_400Regular, InstrumentSans_500Medium, InstrumentSans_600SemiBold, InstrumentSans_700Bold } from '@expo-google-fonts/instrument-sans';
-import { isPlaceholderHandle } from '@vaultrobe/core';
+import { isPlaceholderHandle, needsTermsAcceptance } from '@vaultrobe/core';
 import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
@@ -32,7 +32,7 @@ function useHydrated() {
  * Who is using the app decides which screens exist:
  * - no backend (demo mode): the app, always;
  * - signed out: the welcome and sign-in screens, or the app with the sample closet as a guest;
- * - signed in without a username yet: onboarding;
+ * - signed in without a username or the current terms accepted: onboarding;
  * - signed in: the app, synced with the account.
  */
 function useAccess() {
@@ -40,8 +40,9 @@ function useAccess() {
   const account = useVault((s) => s.account);
   const guest = useVault((s) => s.guest);
   const handle = useVault((s) => s.profile.handle);
+  const termsAccepted = useVault((s) => !needsTermsAcceptance(s.profile));
   const signedIn = !isDemoMode && auth === 'signedIn' && account !== null;
-  const needsOnboarding = signedIn && (handle === '' || isPlaceholderHandle(handle));
+  const needsOnboarding = signedIn && (handle === '' || isPlaceholderHandle(handle) || !termsAccepted);
   return {
     loading: auth === 'loading',
     signedIn,

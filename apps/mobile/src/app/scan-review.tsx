@@ -1,4 +1,15 @@
-import { CATEGORIES, COLOR_FAMILIES, familyDef, findDuplicate, productUrl, storeName, type DuplicateMatch, type Garment } from '@vaultrobe/core';
+import {
+  CATEGORIES,
+  COLOR_FAMILIES,
+  familyDef,
+  findDuplicate,
+  garmentRoom,
+  overflowing,
+  productUrl,
+  storeName,
+  type DuplicateMatch,
+  type Garment,
+} from '@vaultrobe/core';
 import { Image } from 'expo-image';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
@@ -74,6 +85,7 @@ export default function ScanReviewScreen() {
   const insets = useSafeAreaInsets();
   const addGarments = useVault((s) => s.addGarments);
   const closet = useVault((s) => s.garments);
+  const room = useVault((s) => garmentRoom(s.profile, s.garments.length));
   const [phase, setPhase] = useState<Phase>('analyzing');
   const [step, setStep] = useState(0);
   const [items, setItems] = useState<Garment[]>([]);
@@ -93,9 +105,11 @@ export default function ScanReviewScreen() {
       .then((r) => {
         if (!alive) return;
         setItems(r.garments);
-        // What you clearly already have starts unticked; the card says why.
-        const owned = useVault.getState().garments;
-        setExcluded(new Set(r.garments.filter((g) => findDuplicate(g, owned)?.confidence === 'likely').map((g) => g.id)));
+        // What you clearly already have starts unticked (the card says why), and so does whatever
+        // doesn't fit in a full free closet.
+        const { garments: owned, profile } = useVault.getState();
+        const likely = new Set(r.garments.filter((g) => findDuplicate(g, owned)?.confidence === 'likely').map((g) => g.id));
+        setExcluded(overflowing(r.garments, likely, garmentRoom(profile, owned.length)));
         setDemo(r.demo);
         setPartial(r.partial ?? false);
         setPhase('review');
@@ -128,8 +142,12 @@ export default function ScanReviewScreen() {
     if (match) duplicates.set(g.id, match);
   }
   const skipped = items.filter((g) => excluded.has(g.id) && duplicates.get(g.id)?.confidence === 'likely').length;
+  // Shown while the free closet can't take everything that was found.
+  const tight = room !== null && items.length - skipped > room;
+  const tooMany = room !== null && selected.length > room;
 
   const confirm = () => {
+    if (tooMany) return;
     addGarments(selected);
     haptic.success();
     toast(t('scan.added', { count: selected.length }));
@@ -174,6 +192,13 @@ export default function ScanReviewScreen() {
               <Txt color="textMuted">{t('scan.reviewHint')}</Txt>
               {skipped ? <Txt color="textMuted">{t('scan.skippedDuplicates', { count: skipped })}</Txt> : null}
             </View>
+            {tight ? (
+              <Card tone="brass">
+                <Txt variant="label" accessibilityLiveRegion="polite">
+                  {t('scan.overRoom', { count: room })}
+                </Txt>
+              </Card>
+            ) : null}
             {demo || partial ? (
               <Card tone="brass">
                 <Txt variant="label">{t(partial ? 'importLink.partial' : link ? 'importLink.demoNotice' : 'scan.demoNotice', { store })}</Txt>
@@ -262,7 +287,7 @@ export default function ScanReviewScreen() {
           ) : (
             <Button label={t('scan.retake')} variant="secondary" size="lg" onPress={() => router.replace('/camera')} />
           )}
-          <Button label={t('scan.addAll', { count: selected.length })} icon="plus" size="lg" grow disabled={selected.length === 0} onPress={confirm} />
+          <Button label={t('scan.addAll', { count: selected.length })} icon="plus" size="lg" grow disabled={selected.length === 0 || tooMany} onPress={confirm} />
         </View>
       ) : null}
     </View>
