@@ -144,6 +144,19 @@ Pruebas de RLS y de sincronización en `supabase/tests/database` (`npx supabase 
 
 Ver `supabase/migrations/` para el esquema completo con políticas RLS.
 
+## CI (GitHub Actions)
+
+`.github/workflows/ci.yml` se ejecuta en cada pull request y en `master`, con dos trabajos:
+
+- **Types, tests, lint and web build**: `npm ci`, `npm run typecheck`, `npm test`, lint de la app y
+  de la landing, y `next build` de la landing sin variables (perfiles de ejemplo).
+- **Database**: Supabase CLI fijado a la versión 3.5.0, `supabase start` solo con lo que usan las
+  pruebas (Postgres, auth, storage), `supabase test db` y `supabase db lint --fail-on error`.
+
+Los tipos generados (`next-env.d.ts`, `.next/types`, `expo-env.d.ts`) están en `.gitignore`: el
+`typecheck` de la web ejecuta `next typegen` antes y la app incluye `src/expo-types.d.ts`, así que
+también funciona en un clon limpio.
+
 ## Variables de entorno
 
 | Variable | Dónde | Para qué |

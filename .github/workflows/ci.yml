@@ -1,0 +1,71 @@
+# Runs on every pull request and on master: the same checks CLAUDE.md asks for before calling
+# something done, plus the database tests. Public repo, so GitHub-hosted minutes are free.
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [master]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    name: Types, tests, lint and web build
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          # Several dependencies ask for ^22.13 || ^24.3 || >=26.
+          node-version: 24
+          cache: npm
+
+      - run: npm ci
+
+      - name: Typecheck (core, app, landing)
+        run: npm run typecheck
+
+      - name: Domain tests (includes vocabulary parity with the Edge Functions)
+        run: npm test
+
+      - name: Lint the app
+        run: npm run lint -w @vaultrobe/mobile
+
+      - name: Lint the landing
+        run: npm run lint -w @vaultrobe/web
+
+      - name: Build the landing (no Supabase variables, so it uses the sample profiles)
+        run: npm run build -w @vaultrobe/web
+
+  database:
+    name: Database (RLS, sync and social tests)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: supabase/setup-cli@v3
+        with:
+          version: 3.5.0
+
+      # Postgres plus the services whose schemas the tests use (auth, storage); the rest stays off.
+      - name: Start Supabase
+        run: supabase start -x realtime,imgproxy,mailpit,studio,edge-runtime,logflare,vector,supavisor,postgres-meta
+
+      - name: pgTAP tests
+        run: supabase test db
+
+      - name: Schema lint
+        run: supabase db lint --fail-on error
+
+      - name: Stop Supabase
+        if: always()
+        run: supabase stop --no-backup
