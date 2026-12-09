@@ -20,6 +20,7 @@ export * from './reminders';
 export * from './sync';
 export * from './signature';
 export * from './duplicates';
+export * from './features';
 export * from './plans';
 export * from './export';
 export * from './legal';

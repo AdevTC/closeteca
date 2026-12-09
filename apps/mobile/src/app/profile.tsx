@@ -1,4 +1,4 @@
-import { ARCHETYPES, colorDistribution, computeStyleDNA, familyDef, formatSize, indexWears, mostWorn, utilisation, wardrobeValue, wearStreak } from '@vaultrobe/core';
+import { ARCHETYPES, colorDistribution, computeStyleDNA, familyDef, FEATURES, formatSize, indexWears, mostWorn, utilisation, wardrobeValue, wearStreak } from '@vaultrobe/core';
 import Constants from 'expo-constants';
 import { ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -177,13 +177,15 @@ export default function ProfileScreen() {
           </View>
         </Section>
 
-        <Card tone="brass">
-          <Txt variant="heading" style={{ color: colors.brass }}>
-            {t('profile.proTitle')}
-          </Txt>
-          <Txt>{t('profile.proBody')}</Txt>
-          <Button label={t('profile.proAction')} variant="brass" onPress={() => toast(t('scan.soon'))} />
-        </Card>
+        {FEATURES.subscriptions ? (
+          <Card tone="brass">
+            <Txt variant="heading" style={{ color: colors.brass }}>
+              {t('profile.proTitle')}
+            </Txt>
+            <Txt>{t('profile.proBody')}</Txt>
+            <Button label={t('profile.proAction')} variant="brass" onPress={() => toast(t('scan.soon'))} />
+          </Card>
+        ) : null}
 
         {signedIn ? null : (
           <Button

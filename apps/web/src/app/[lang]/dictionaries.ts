@@ -40,7 +40,7 @@ const es = {
   },
   social: {
     title: 'Tus amigos también tienen buen gusto',
-    body: 'Sigue a tus amigos y mira qué llevan hoy. ¿Te gusta su chaqueta? Pregúntales de dónde es con un toque. Y si alguien la vende, hazle una oferta: Vaultrobe te dice antes si te va a quedar bien.',
+    body: 'Sigue a tus amigos y mira qué llevan hoy. ¿Te gusta su chaqueta? Pregúntales de dónde es con un toque. Y muy pronto, si alguien la vende, podrás hacerle una oferta sabiendo antes si te queda bien.',
     question: '¿De dónde es la chaqueta varsity?',
     answer: 'Pull&Bear, del año pasado. ¡Te la vendo!',
     offer: 'Tu oferta: 32 €',
@@ -123,7 +123,7 @@ const en: Dictionary = {
   },
   social: {
     title: 'Your friends have good taste too',
-    body: 'Follow your friends and see what they are wearing today. Love their jacket? Ask where it is from in one tap. And if someone sells it, make an offer: Vaultrobe tells you first whether it will fit.',
+    body: 'Follow your friends and see what they are wearing today. Love their jacket? Ask where it is from in one tap. And soon, if someone sells it, you will be able to make an offer knowing first whether it fits.',
     question: 'Where is the varsity jacket from?',
     answer: 'Pull&Bear, last year. Want it?',
     offer: 'Your offer: €32',

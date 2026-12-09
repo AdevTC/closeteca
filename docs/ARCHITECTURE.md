@@ -40,6 +40,12 @@ vaultrobe/
 | Tiempo | Open-Meteo (sin clave) + `expo-location` | Outfits según temperatura y lluvia |
 | Backend | `@supabase/supabase-js` | Auth, Postgres, Storage, Realtime, Edge Functions |
 
+**Funciones encendidas** (`FEATURES` en `@vaultrobe/core/features`): lo que aún no funciona de
+principio a fin no se ve en la app, porque Apple rechaza funciones a medias o "próximamente" (guía
+2.1). Ahora mismo están apagados el mercado (`marketplace`: la pestaña Mercado de Social, "¿La
+vendes?" y las fichas de anuncio) y la suscripción Pro (`subscriptions`: la tarjeta de Pro del
+perfil). El código se queda; para enseñarlo, cambia el valor a `true`.
+
 ## Pipeline de escaneo (Edge Function `scan-garments`)
 
 ```
