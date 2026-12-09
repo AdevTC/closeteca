@@ -11,11 +11,21 @@ import { accountId, useVault } from './store';
 import { supabase } from './supabase';
 import { check } from './sync';
 
-// Push notifications on iOS and Android (Expo push service). The server decides what to send
-// (activity + push_prefs); this file asks permission, registers the device and opens what was tapped.
+// Notifications on iOS and Android. Push (Expo push service): the server decides what to send
+// (activity + push_prefs); this file asks permission, registers the device and opens what was
+// tapped. Local reminders (reminders.ts) share the permission and the tap handling.
 
 export const pushSupported = Platform.OS === 'ios' || Platform.OS === 'android';
 const CHANNEL = 'social';
+export const REMINDER_CHANNEL = 'reminders';
+
+export type Permission = 'granted' | 'denied' | 'undetermined';
+const granted = new Set<() => void>();
+/** Called whenever the user grants permission from inside the app. */
+export function onPermissionGranted(listener: () => void): () => void {
+  granted.add(listener);
+  return () => granted.delete(listener);
+}
 
 /**
  * on: this device receives notifications. off: not turned on here. denied: the phone's settings
@@ -37,13 +47,23 @@ function projectId(): string | undefined {
 
 const localeTag = (): 'es' | 'en' => (i18n.language === 'en' ? 'en' : 'es');
 
-/** Android needs the channel before the permission prompt and before a token. */
-async function ensureChannel(): Promise<void> {
+/** Android needs the channels before the permission prompt, a token or a scheduled reminder. */
+export async function ensureChannels(): Promise<void> {
   if (Platform.OS !== 'android') return;
-  await Notifications.setNotificationChannelAsync(CHANNEL, {
-    name: i18n.t('notifications.channel'),
-    importance: AndroidImportance.HIGH,
-  });
+  await Notifications.setNotificationChannelAsync(CHANNEL, { name: i18n.t('notifications.channel'), importance: AndroidImportance.HIGH });
+  await Notifications.setNotificationChannelAsync(REMINDER_CHANNEL, { name: i18n.t('reminders.channel'), importance: AndroidImportance.DEFAULT });
+}
+
+/** Asks for permission if the phone still lets us; true when notifications are allowed. */
+export async function askPermission(): Promise<boolean> {
+  if (!pushSupported) return false;
+  await ensureChannels();
+  let permission = await Notifications.getPermissionsAsync();
+  if (permission.status !== 'granted' && permission.canAskAgain) {
+    permission = await Notifications.requestPermissionsAsync();
+    if (permission.status === 'granted') for (const listener of granted) listener();
+  }
+  return permission.status === 'granted';
 }
 
 async function register(): Promise<PushState> {
@@ -63,10 +83,7 @@ async function register(): Promise<PushState> {
 /** Asks permission if it still can, then registers this device for the signed-in account. */
 export async function enablePush(): Promise<PushState> {
   if (!pushSupported) return 'unsupported';
-  await ensureChannel();
-  let permission = await Notifications.getPermissionsAsync();
-  if (permission.status !== 'granted' && permission.canAskAgain) permission = await Notifications.requestPermissionsAsync();
-  if (permission.status !== 'granted') return 'denied';
+  if (!(await askPermission())) return 'denied';
   return register();
 }
 
@@ -82,27 +99,36 @@ export async function refreshPush(): Promise<void> {
   if (!pushSupported || !useVault.getState().settings.pushToken || !accountId()) return;
   const permission = await Notifications.getPermissionsAsync();
   if (permission.status !== 'granted') return;
-  await ensureChannel();
+  await ensureChannels();
   await register();
 }
 
-/** This device's state, re-read when the screen gains focus (the user may change it in Settings). */
+/**
+ * The phone's permission, re-read when the screen gains focus (the user may change it in Settings)
+ * and after asking. null while unknown and on web.
+ */
+export function usePermission(): Permission | null {
+  const [permission, setPermission] = useState<Permission | null>(null);
+  const read = useCallback(() => {
+    if (!pushSupported) return () => {};
+    let alive = true;
+    Notifications.getPermissionsAsync().then(
+      (p) => alive && setPermission(p.status === 'granted' ? 'granted' : p.canAskAgain ? 'undetermined' : 'denied'),
+      () => alive && setPermission(null),
+    );
+    return () => {
+      alive = false;
+    };
+  }, []);
+  useFocusEffect(read);
+  useEffect(() => onPermissionGranted(() => setPermission('granted')), []);
+  return permission;
+}
+
+/** This device's push state. */
 export function usePushState(): PushState {
   const token = useVault((s) => s.settings.pushToken);
-  const [permission, setPermission] = useState<'granted' | 'denied' | 'undetermined' | null>(null);
-  useFocusEffect(
-    useCallback(() => {
-      if (!pushSupported) return;
-      let alive = true;
-      Notifications.getPermissionsAsync().then(
-        (p) => alive && setPermission(p.status === 'granted' ? 'granted' : p.canAskAgain ? 'undetermined' : 'denied'),
-        () => alive && setPermission(null),
-      );
-      return () => {
-        alive = false;
-      };
-    }, []),
-  );
+  const permission = usePermission();
   if (!pushSupported) return 'unsupported';
   if (!projectId()) return 'unavailable';
   if (permission === 'denied') return 'denied';

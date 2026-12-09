@@ -13,6 +13,7 @@ import { ToastHost } from '@/components/ui/bits';
 import { startAuthListener, useAuth } from '@/lib/auth';
 import { i18n, resolveLocale } from '@/lib/i18n';
 import { useNotificationRouting } from '@/lib/notifications';
+import { useReminderEngine } from '@/lib/reminders';
 import { useVault } from '@/lib/store';
 import { isDemoMode } from '@/lib/supabase';
 import { useSyncEngine } from '@/lib/sync';
@@ -92,6 +93,7 @@ function Navigation() {
   const access = useAccess();
   useSyncEngine(access.signedIn);
   useNotificationRouting();
+  useReminderEngine();
   const base = theme.name === 'dark' ? DarkTheme : DefaultTheme;
   const navTheme = {
     ...base,

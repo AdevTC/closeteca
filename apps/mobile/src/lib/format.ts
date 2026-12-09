@@ -50,3 +50,8 @@ export function formatTime(iso: string, locale: Locale): string {
 
 /** The local calendar day of a timestamp. */
 export const localDay = (iso: string): ISODate => localToday(new Date(iso));
+
+/** "7:30", "19:00" from minutes after midnight. */
+export function formatClock(minutes: number, locale: Locale): string {
+  return new Intl.DateTimeFormat(intlLocale(locale), { hour: 'numeric', minute: '2-digit' }).format(new Date(2000, 0, 1, Math.floor(minutes / 60), minutes % 60));
+}

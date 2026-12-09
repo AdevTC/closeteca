@@ -177,6 +177,16 @@ perfil, y solo lo ven las cuentas de `moderators`.
   3. Decirle a la base de datos dónde está la función:
      `select vault.create_secret('https://<proyecto>.supabase.co/functions/v1/send-push', 'push_function_url');`
   Sin esos dos secretos de Vault el trigger no llama a nada y la actividad sigue funcionando en la app.
+- **Recordatorios locales** (`@vaultrobe/core/reminders`, `apps/mobile/src/lib/reminders.ts`): los
+  programa el propio móvil, así que funcionan en modo demo, sin cuenta y sin conexión. Cada vez que
+  cambian el armario, el plan o las preferencias, y al entrar y salir de la app, se vuelven a calcular
+  desde cero (`planReminders`):
+  - *Cesto lleno*: con 8 prendas o más en el cesto, a las 19:00 y como mucho cada 3 días.
+  - *Tiempo y outfit*: la próxima mañana (7:30) con tormenta, nieve, lluvia, frío, calor o una bajada
+    fuerte de temperatura (`weatherAlert`), con el outfit de ese día. El outfit anunciado se guarda
+    (`dayPins`) para que Hoy enseñe el mismo.
+  Se activan por tipo en el perfil (por defecto, los dos), comparten el permiso de notificaciones y el
+  canal de Android `reminders`. En la web no hay.
 
 ## Outfits
 
@@ -184,6 +194,10 @@ perfil, y solo lo ven las cuentas de `moderators`.
   calzado, o vestido + calzado, + capa si hace frío) solo con prendas disponibles y puntúa
   armonía de color, coherencia de formalidad, adecuación al tiempo, frescura (días desde el último
   uso) y afinidad con tu ADN de estilo. Determinista con semilla: "otra" da otro resultado.
+- **Outfit de hoy** (`outfitForDay`, `fixedForDay`): si planificaste el día, Hoy enseña ese outfit;
+  si no, el que anunció el recordatorio de la mañana; si no, una sugerencia. Las prendas fijadas
+  tienen que seguir limpias; si alguna no lo está, se sugiere otro. "Otra opción" suelta lo fijado
+  hasta el día siguiente.
 - **Estilista IA (Edge Function `suggest-outfits`)**: recibe el inventario compacto, el tiempo, la
   ocasión y el historial; Claude elige entre las prendas reales (ids validados) y explica el porqué.
 

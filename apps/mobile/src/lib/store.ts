@@ -17,8 +17,11 @@ import {
   type LaundryAction,
   type Outbox,
   type Outfit,
+  type DayPin,
   type PlannedDay,
   type Profile,
+  type ReminderLog,
+  type ReminderPrefs,
   type SizePassportEntry,
   type SyncTable,
   type WearLog,
@@ -53,10 +56,18 @@ interface VaultState {
   savedOutfits: Outfit[];
   plan: PlannedDay[];
   profile: Profile;
-  /** pushToken: this device's Expo push token while notifications are on here. */
-  settings: { theme: ThemePreference; language: LanguagePreference; pushToken?: string | null };
+  /**
+   * pushToken: this device's Expo push token while notifications are on here.
+   * reminders: which local reminders this device shows (missing in older saved state: defaults).
+   */
+  settings: { theme: ThemePreference; language: LanguagePreference; pushToken?: string | null; reminders?: ReminderPrefs };
   /** Bumped by "show another" on the Today screen. */
   todaySeed: number;
+  /** The day "show another" was last used: that day's planned or announced outfit no longer applies. */
+  shuffledOn: string | null;
+  /** Outfits that outfit reminders announced. */
+  dayPins: DayPin[];
+  reminderLog: ReminderLog;
   following: string[];
   askedAbout: string[];
   offers: SentOffer[];
@@ -83,6 +94,8 @@ interface VaultState {
   setTheme: (theme: ThemePreference) => void;
   setLanguage: (language: LanguagePreference) => void;
   setPushToken: (token: string | null) => void;
+  setReminderPrefs: (prefs: ReminderPrefs) => void;
+  setReminderState: (log: ReminderLog, pins: DayPin[]) => void;
   shuffleToday: () => void;
   toggleFollow: (friendId: string) => void;
   askWhere: (garmentId: string) => void;
@@ -106,6 +119,9 @@ function demoState() {
     plan: [] as PlannedDay[],
     profile: DEMO_PROFILE,
     todaySeed: 1,
+    shuffledOn: null as string | null,
+    dayPins: [] as DayPin[],
+    reminderLog: {} as ReminderLog,
     following: ['f_lucia', 'f_marcos', 'f_nora'],
     askedAbout: [] as string[],
     offers: [] as SentOffer[],
@@ -121,6 +137,9 @@ function blankState() {
     plan: [] as PlannedDay[],
     profile: EMPTY_PROFILE,
     todaySeed: 1,
+    shuffledOn: null as string | null,
+    dayPins: [] as DayPin[],
+    reminderLog: {} as ReminderLog,
     following: [] as string[],
     askedAbout: [] as string[],
     offers: [] as SentOffer[],
@@ -259,7 +278,9 @@ export const useVault = create<VaultState>()(
         setTheme: (theme) => set((s) => ({ settings: { ...s.settings, theme } })),
         setLanguage: (language) => set((s) => ({ settings: { ...s.settings, language } })),
         setPushToken: (pushToken) => set((s) => ({ settings: { ...s.settings, pushToken } })),
-        shuffleToday: () => set((s) => ({ todaySeed: s.todaySeed + 1 })),
+        setReminderPrefs: (reminders) => set((s) => ({ settings: { ...s.settings, reminders } })),
+        setReminderState: (reminderLog, dayPins) => set({ reminderLog, dayPins }),
+        shuffleToday: () => set((s) => ({ todaySeed: s.todaySeed + 1, shuffledOn: localToday() })),
         toggleFollow: (friendId) =>
           set((s) => ({
             following: s.following.includes(friendId) ? s.following.filter((f) => f !== friendId) : [...s.following, friendId],
