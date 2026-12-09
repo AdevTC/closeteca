@@ -36,6 +36,16 @@ sastre `#8FA3B8`, guardada `#7D84B3`.
   como una etiqueta de cartón con su ojal y su cordón: marca, talla, precio, usos, coste por uso.
   Es lo único "decorado" de la app; todo lo demás es sobrio.
 
+## Icono
+
+Una percha en algodón crudo sobre índigo con un tejido de sarga apenas visible; su barra es un
+orillo: la franja clara con el hilo rojo. Es la misma percha del favicon de la web (en un círculo
+rojo), así que no depende del nombre de la marca. En Android, la percha cabe en la zona segura del
+icono adaptativo y tiene versión monocromo para los iconos temáticos; en iOS 26 va como una capa de
+Icon Composer (`assets/expo.icon`) y el sistema pone el cristal, el modo oscuro y el tintado. La
+pantalla de inicio es la percha sola sobre `#0E1230`. Todo sale de `apps/mobile/scripts/make-icons.mjs`
+(`npm run icons -w @vaultrobe/mobile`): cambia el dibujo allí, no en los PNG.
+
 ## Movimiento
 
 Un único momento orquestado: al terminar un escaneo, cada prenda detectada "se levanta" de la foto
