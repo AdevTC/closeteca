@@ -196,6 +196,8 @@ export interface ProfileRow {
   plan: string;
   is_private: boolean;
   closet_visibility: string;
+  /** Read-only for the owner: only moderation sets it. */
+  suspended_at?: string | null;
 }
 
 export interface SizePassportRow {
@@ -332,6 +334,7 @@ export function rowToProfile(r: ProfileRow, passport: SizePassportEntry[]): Prof
     sizePassport: passport,
     isPrivate: r.is_private ?? true,
     closetVisibility: (r.closet_visibility as Visibility | undefined) ?? 'friends',
+    suspendedAt: opt(r.suspended_at),
   };
 }
 

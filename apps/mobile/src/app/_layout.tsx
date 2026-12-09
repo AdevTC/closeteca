@@ -119,6 +119,8 @@ function Navigation() {
           <Stack.Screen name="search" />
           <Stack.Screen name="people" />
           <Stack.Screen name="questions" />
+          <Stack.Screen name="moderation" />
+          <Stack.Screen name="moderation/[id]" />
           <Stack.Screen name="camera" options={{ presentation: 'fullScreenModal', animation: 'fade' }} />
           <Stack.Screen name="scan-review" options={{ presentation: 'fullScreenModal', animation: 'fade' }} />
           <Stack.Screen name="filters" options={{ ...sheet, sheetAllowedDetents: [0.8, 1] }} />

@@ -181,6 +181,8 @@ export interface Profile {
   isPrivate?: boolean;
   /** Visibility for newly added garments. Default 'friends' (approved followers). */
   closetVisibility?: Visibility;
+  /** Set by moderators: the social features are off; the closet keeps working. */
+  suspendedAt?: string;
 }
 
 export type WeatherCondition = 'clear' | 'cloudy' | 'fog' | 'rain' | 'snow' | 'storm';

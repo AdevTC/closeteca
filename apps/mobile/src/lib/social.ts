@@ -28,6 +28,7 @@ import {
   type PersonSummary,
   type ProfileCardRow,
   type QuestionRow,
+  type ReportReason,
   type SharedGarmentRow,
   type SocialGraph,
   type SocialPerson,
@@ -336,8 +337,7 @@ export async function removeFollower(personId: string): Promise<void> {
 // Blocking and reports
 // ---------------------------------------------------------------------------------------------
 
-export type ReportReason = 'spam' | 'inappropriate' | 'harassment' | 'impersonation' | 'other';
-export const REPORT_REASONS: ReportReason[] = ['inappropriate', 'harassment', 'spam', 'impersonation', 'other'];
+export { REPORT_REASONS, type ReportReason } from '@vaultrobe/core';
 
 export async function block(personId: string): Promise<void> {
   const userId = me();

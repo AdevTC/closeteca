@@ -115,8 +115,8 @@ tests; la parte de red en `apps/mobile/src/lib/sync.ts`.
   validado). Un disparador impide reescribir la pregunta o que quien pregunta se responda. Los
   enlaces salen con `utm_source=vaultrobe`; la afiliación se añadirá en `shopLink` (core).
 - **Seguridad**: `blocks` corta los seguimientos en los dos sentidos y oculta el perfil;
-  `reports` guarda una copia del contenido denunciado aunque luego se borre. App Store exige revisar
-  las denuncias en 24 h: falta el panel de moderación.
+  `reports` guarda una copia del contenido denunciado aunque luego se borre. Las denuncias se
+  revisan en el panel de moderación (abajo).
 - **Modos**: con sesión iniciada la app usa Supabase (`useSocial`, sin persistir, con cambios
   optimistas); sin sesión o en la build de demo usa los amigos de ejemplo. Ambos producen los mismos
   tipos (`SocialPerson`, `FeedPost`) de `@vaultrobe/core/social`.
@@ -124,6 +124,32 @@ tests; la parte de red en `apps/mobile/src/lib/sync.ts`.
   clave anónima (solo prendas públicas de cuentas públicas), en caché unos minutos (`'use cache'`).
   La imagen OG se genera con `next/og` y las fuentes de `apps/web/assets/fonts`. Sin variables de
   Supabase enseña los perfiles de ejemplo.
+
+## Moderación
+
+App Store (guideline 1.2) exige revisar las denuncias en 24 horas. El panel está en la app, bajo el
+perfil, y solo lo ven las cuentas de `moderators`.
+
+- **Quién modera**: la tabla `moderators` solo se escribe con la clave de servicio o desde el
+  editor SQL de Supabase. Para añadir a alguien:
+  `insert into public.moderators (user_id) select id from public.profiles where handle = '<usuario>';`
+  Para quitarlo, borra su fila. Todas las funciones del panel comprueban `is_moderator()`.
+- **Cola** (`moderation_queue()`): denuncias abiertas con el contenido tal como está ahora (o la copia
+  si ya no existe), la cuenta responsable y sus medidas anteriores. La app agrupa las denuncias sobre
+  lo mismo en un caso y ordena por plazo (`groupQueue`, `slaStatus` en `@vaultrobe/core/moderation`):
+  rojo si ha vencido, dorado en las últimas 4 horas.
+- **Decisiones** (`resolve_report()`), que cierran todas las denuncias abiertas sobre lo mismo:
+  - *Descartar*: no incumple las normas.
+  - *Retirar contenido*: borra el comentario o la pregunta; una prenda se marca `moderated_at` y deja
+    de verse fuera del armario de su dueño (ni en la app ni en la web).
+  - *Suspender cuenta*: retira lo denunciado y suspende al autor (`profiles.suspended_at`). Se cierran
+    todas sus denuncias abiertas; lo demás que escribió queda oculto mientras dure la suspensión.
+- **Suspensión**: la cuenta desaparece de búsquedas, perfiles, feed, comentarios, preguntas y de su
+  página web, y no puede seguir, dar me gusta, comentar ni preguntar. Su armario, conjuntos y planes
+  siguen funcionando, y la app le muestra un aviso en Social. Se levanta desde la pestaña
+  *Suspendidas* (`lift_suspension()`). Nadie puede cambiar su propia suspensión ni `moderated_at`.
+- **Registro**: `moderation_log` guarda cada decisión (quién, qué, nota interna) aunque luego se borre
+  la denuncia o el contenido.
 
 ## Outfits
 
@@ -138,7 +164,7 @@ tests; la parte de red en `apps/mobile/src/lib/sync.ts`.
 
 `profiles` · `size_passport` · `garments` · `wear_logs` · `outfits` · `planned_outfits` ·
 `usage_events` · `follows` · `blocks` · `reports` · `wear_log_likes` · `wear_log_comments` ·
-`where_from_questions` · `listings` · `offers`
+`where_from_questions` · `moderators` · `moderation_log` · `listings` · `offers`
 
 Pruebas de RLS y de sincronización en `supabase/tests/database` (`npx supabase test db`).
 

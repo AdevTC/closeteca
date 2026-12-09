@@ -36,3 +36,9 @@ export function longToday(locale: Locale, now = new Date()): string {
   const s = new Intl.DateTimeFormat(intlLocale(locale), { weekday: 'long', day: 'numeric', month: 'long' }).format(now);
   return s.charAt(0).toUpperCase() + s.slice(1);
 }
+
+/** "9 dic, 14:05" for a timestamp. */
+export function formatDateTime(iso: string | undefined, locale: Locale): string {
+  if (!iso) return '';
+  return new Intl.DateTimeFormat(intlLocale(locale), { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }).format(new Date(iso));
+}
