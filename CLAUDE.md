@@ -32,6 +32,10 @@ cuentas, publicar).
 5. Instala dependencias de la app con `npx expo install` dentro de `apps/mobile`.
 6. Claude: modelo `claude-opus-5-5`, salidas estructuradas con Zod, `fallbacks: "default"`.
 7. Antes de dar algo por hecho: `npm run typecheck` y `npm test` en la raíz.
+8. Git: el código vive en https://github.com/AdevTC/vaultrobe (rama principal `master`). Cada cambio
+   va en su propia rama (`feat/…`, `fix/…`) creada desde `master` actualizado, se sube y entra por
+   pull request. Nunca commits directos a `master`. Los commits usan el correo noreply de GitHub
+   (configurado en este repositorio) para no publicar el correo personal.
 
 ## Comandos
 
