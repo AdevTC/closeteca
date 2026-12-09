@@ -37,7 +37,7 @@ select is((select x -> 'account' ->> 'email' from ana), 'ana@example.test', 'wit
 select is((select x -> 'profile' ->> 'handle' from ana), 'ana', 'the profile');
 select is((select jsonb_array_length(x -> 'garments') from ana), 2, 'all of her garments, private ones too, and nobody else''s');
 select ok((select not (x -> 'garments' -> 0 ? 'owner_id') from ana), 'without internal ids');
-select is((select x -> 'garments' -> 0 ->> 'image_path' from ana), '00000000-0000-4000-8000-0000000000a1/a001.png', 'with where each picture is stored');
+select is((select g ->> 'image_path' from ana, jsonb_array_elements(x -> 'garments') g where g ->> 'id' = '00000000-0000-4000-8000-00000000a001'), '00000000-0000-4000-8000-0000000000a1/a001.png', 'with where each picture is stored');
 select is((select x -> 'followers' -> 0 ->> 'handle' from ana), 'bruno', 'followers by their @username');
 select is((select jsonb_array_length(x -> 'comments') from ana), 0, 'comments others wrote on her outfits are theirs, not hers');
 

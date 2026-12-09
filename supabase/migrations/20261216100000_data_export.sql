@@ -20,12 +20,12 @@ begin
                                 'sign_in_methods', coalesce(u.raw_app_meta_data -> 'providers', '[]'::jsonb))
       from auth.users u where u.id = me),
     'profile', (select to_jsonb(p) - 'id' from public.profiles p where p.id = me),
-    'size_passport', coalesce((select jsonb_agg(to_jsonb(s) - 'owner_id' order by s.created_at) from public.size_passport s where s.owner_id = me), '[]'::jsonb),
-    'garments', coalesce((select jsonb_agg(to_jsonb(g) - 'owner_id' order by g.created_at) from public.garments g where g.owner_id = me), '[]'::jsonb),
-    'wear_logs', coalesce((select jsonb_agg(to_jsonb(w) - 'owner_id' order by w.worn_on) from public.wear_logs w where w.owner_id = me), '[]'::jsonb),
-    'outfits', coalesce((select jsonb_agg(to_jsonb(o) - 'owner_id' order by o.created_at) from public.outfits o where o.owner_id = me), '[]'::jsonb),
+    'size_passport', coalesce((select jsonb_agg(to_jsonb(s) - 'owner_id' order by s.created_at, s.id) from public.size_passport s where s.owner_id = me), '[]'::jsonb),
+    'garments', coalesce((select jsonb_agg(to_jsonb(g) - 'owner_id' order by g.created_at, g.id) from public.garments g where g.owner_id = me), '[]'::jsonb),
+    'wear_logs', coalesce((select jsonb_agg(to_jsonb(w) - 'owner_id' order by w.worn_on, w.id) from public.wear_logs w where w.owner_id = me), '[]'::jsonb),
+    'outfits', coalesce((select jsonb_agg(to_jsonb(o) - 'owner_id' order by o.created_at, o.id) from public.outfits o where o.owner_id = me), '[]'::jsonb),
     'planned_outfits', coalesce((select jsonb_agg(to_jsonb(po) - 'owner_id' order by po.planned_on) from public.planned_outfits po where po.owner_id = me), '[]'::jsonb),
-    'ai_usage', coalesce((select jsonb_agg(to_jsonb(e) - 'owner_id' order by e.created_at) from public.usage_events e where e.owner_id = me), '[]'::jsonb),
+    'ai_usage', coalesce((select jsonb_agg(to_jsonb(e) - 'owner_id' order by e.created_at, e.id) from public.usage_events e where e.owner_id = me), '[]'::jsonb),
     'following', coalesce((
       select jsonb_agg(jsonb_build_object('handle', p.handle, 'status', f.status, 'requested_at', f.created_at, 'accepted_at', f.accepted_at) order by f.created_at)
       from public.follows f join public.profiles p on p.id = f.followee_id where f.follower_id = me), '[]'::jsonb),
