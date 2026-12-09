@@ -56,9 +56,17 @@ export const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
 // ------------------------------------------------------------------------------------- email code
 
+/**
+ * Our email template only carries the code. Supabase's default one, which a hosted project uses until
+ * it has its own SMTP, carries a link instead: it comes back to /auth-callback with a ?code= that this
+ * same device can trade for a session (PKCE).
+ */
 export async function sendEmailCode(email: string, locale: Locale): Promise<void> {
   if (!supabase) throw new Error('no backend');
-  const { error } = await supabase.auth.signInWithOtp({ email, options: { shouldCreateUser: true, data: { locale } } });
+  const { error } = await supabase.auth.signInWithOtp({
+    email,
+    options: { shouldCreateUser: true, data: { locale }, emailRedirectTo: authRedirectUrl() },
+  });
   if (error) throw error;
 }
 
@@ -122,10 +130,15 @@ export async function signInWithProvider(provider: SocialProvider): Promise<bool
 
 /** Exchanges the ?code= of an OAuth redirect for a session. */
 export async function completeOAuth(url: string): Promise<void> {
-  if (!supabase) return;
   const params = new URL(url).searchParams;
   const code = params.get('code');
   if (!code) throw new Error(params.get('error_description') ?? 'missing code');
+  await exchangeAuthCode(code);
+}
+
+/** Trades the code of a sign-in redirect (OAuth or the email link) for a session. */
+export async function exchangeAuthCode(code: string): Promise<void> {
+  if (!supabase) return;
   const { error } = await supabase.auth.exchangeCodeForSession(code);
   if (error) throw error;
 }

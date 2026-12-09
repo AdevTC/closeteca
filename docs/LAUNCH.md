@@ -69,26 +69,27 @@ compraventa. Consúltalo con un gestor.
 
 ## 3. Supabase (el servidor) — desbloquea: cuentas reales, sincronización y escaneo
 
-1. [ ] Crea la cuenta en [supabase.com/dashboard](https://supabase.com/dashboard), mejor con tu
-   cuenta de GitHub.
-2. [ ] **New project:**
-   - Nombre `vaultrobe`; se puede cambiar después.
-   - Región **Central EU (Frankfurt)**, por el RGPD.
-   - Plan **Free** para empezar. El Pro, a 25 $ al mes, conviene antes de lanzar: copias diarias y
-     el proyecto no se pausa por inactividad.
-   - Contraseña de la base de datos larga, guardada en tu gestor de contraseñas.
-3. [ ] En tu terminal, en la carpeta del proyecto: `npx supabase login`. Se abre el navegador;
-   aceptas y me dices "hecho".
-   - **Yo:**
-     - Enlazo el proyecto, aplico las migraciones y despliego las funciones.
-     - Configuro las URLs de acceso y las plantillas de correo.
-     - Te hago moderador.
-4. [ ] Copia la **URL** y la **Publishable key** del proyecto (Project Settings → API Keys) en
-   `apps/mobile/.env.local`, en lugar de las locales:
-   ```
-   EXPO_PUBLIC_SUPABASE_URL=https://<tu-proyecto>.supabase.co
-   EXPO_PUBLIC_SUPABASE_ANON_KEY=sb_publishable_...
-   ```
+Hecho el 9 de diciembre de 2026. Es el proyecto `vaultrobe` (`tqkjpqovfhmiltyqrulz`), en su propia
+organización (Vaultrobe), con plan Free y región Fráncfort.
+
+1. [x] Cuenta en Supabase.
+2. [x] **New project** `vaultrobe` en **Central EU (Frankfurt)**, plan **Free**.
+   - La contraseña de la base de datos está en tu gestor. Si se pierde, se cambia en Project Settings →
+     Database; yo no la necesito.
+   - El Pro, a 25 $ al mes, conviene antes de lanzar: copias diarias y el proyecto no se pausa por
+     inactividad.
+3. [x] `npx supabase login` en tu terminal.
+   - **Hecho por mí:**
+     - Proyecto enlazado, las 11 migraciones aplicadas y las 5 funciones desplegadas.
+     - Acceso: solo la app (`vaultrobe://auth-callback`) puede recibir un inicio de sesión, con un
+       código de 6 cifras que vale 15 minutos.
+     - La URL y la clave publicable están en `apps/mobile/.env.production`, que es lo que leen los
+       builds. Al desarrollar, la app sigue usando el Supabase local.
+   - **Pendiente:**
+     - **Las plantillas de correo.** En el plan Free, Supabase no deja cambiarlas con su propio correo.
+       Hasta el paso 8, el correo de acceso trae un enlace en vez del código: tócalo en el móvil donde
+       lo pediste y entras. Ese correo solo llega a los miembros de la organización, es decir, a ti.
+     - **Hacerte moderador**, cuando hayas entrado con tu cuenta en la app (paso 7).
 
 ## 4. Anthropic (Claude) — desbloquea: escaneo y estilista con IA de verdad
 
@@ -145,6 +146,7 @@ por hora muy bajo. Necesita el dominio (paso 2).
    - Host `smtp.resend.com`, puerto `465`, usuario `resend`.
    - Contraseña: la API key (la pegas tú).
    - Remitente `no-reply@<dominio>`.
+   - **Yo:** subo la plantilla del código (`npx supabase config push`) y compruebo que llega.
 
 ## 9. Vercel (la web) — desbloquea: landing, perfiles públicos y páginas legales
 
