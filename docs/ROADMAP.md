@@ -50,7 +50,9 @@ Cada fase termina con algo que se puede usar y enseñar. Las casillas marcadas y
 - [ ] Aviso por correo al equipo de moderación cuando llega una denuncia (necesita proveedor de correo)
 - [ ] Moderación automática de imágenes (hoy solo se publican recortes de prendas del escaneo; hará
   falta antes de permitir fotos propias)
-- [ ] Notificaciones push de solicitudes, respuestas y comentarios
+- [x] Actividad y notificaciones push de solicitudes, seguidores, comentarios, me gusta, preguntas y
+  respuestas, con preferencias por tipo (la entrega real necesita un proyecto de EAS y las credenciales
+  de Apple y Firebase)
 - [x] Páginas públicas en la web: `vaultrobe.app/u/<usuario>` con imagen OG
 
 ## Fase 3 — Compraventa

@@ -59,6 +59,7 @@ export const ICONS = {
   personAdd: { ios: 'person.badge.plus', md: 'person_add' },
   shield: { ios: 'checkmark.shield', md: 'shield' },
   undo: { ios: 'arrow.uturn.backward', md: 'undo' },
+  bell: { ios: 'bell', md: 'notifications' },
 } satisfies Record<string, IconDef>;
 
 export type IconName = keyof typeof ICONS;

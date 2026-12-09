@@ -1,7 +1,7 @@
 import { COMMENT_MAX } from '@vaultrobe/core';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { ScrollView, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, ScrollView, StyleSheet, View } from 'react-native';
 
 import { Avatar, EmptyState, Field } from '@/components/ui/bits';
 import { Button, IconButton } from '@/components/ui/button';
@@ -9,7 +9,7 @@ import { ModalHeader } from '@/components/ui/screen';
 import { Txt } from '@/components/ui/text';
 import { haptic, toast } from '@/lib/feedback';
 import { useI18n } from '@/lib/i18n';
-import { addComment, deleteComment, findPost, useSocial, useSocialMode } from '@/lib/social';
+import { addComment, deleteComment, findPost, useSocial, useSocialLoader, useSocialMode } from '@/lib/social';
 import { accountId } from '@/lib/store';
 import { useTheme } from '@/lib/theme';
 
@@ -23,6 +23,10 @@ export default function CommentsSheet() {
   useSocial((s) => s.feed);
   useSocial((s) => s.mine);
   useSocial((s) => s.demoComments);
+  // Opened from a notification, the feed may not be loaded yet.
+  useSocialLoader(mode);
+  const loadedAt = useSocial((s) => s.loadedAt);
+  const status = useSocial((s) => s.status);
   const post = findPost(id, mode);
   const [text, setText] = useState('');
   const [busy, setBusy] = useState(false);
@@ -31,7 +35,11 @@ export default function CommentsSheet() {
     return (
       <View style={{ flex: 1, backgroundColor: colors.surface, padding: 20, gap: 18 }}>
         <ModalHeader title={t('social.comments')} />
-        <EmptyState icon="comment" message={t('social.loadFailed')} />
+        {mode === 'live' && !loadedAt && status !== 'error' && status !== 'offline' ? (
+          <ActivityIndicator color={colors.accent} style={{ marginTop: 24 }} />
+        ) : (
+          <EmptyState icon="comment" message={t(mode === 'live' && loadedAt ? 'social.postGone' : 'social.loadFailed')} />
+        )}
       </View>
     );
   }

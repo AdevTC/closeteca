@@ -121,13 +121,14 @@ const styles = StyleSheet.create({
 });
 
 /** Switch in theme colours (the web build otherwise falls back to its own teal). */
-export function Toggle({ value, onValueChange, label }: { value: boolean; onValueChange: (v: boolean) => void; label: string }) {
+export function Toggle({ value, onValueChange, label, disabled }: { value: boolean; onValueChange: (v: boolean) => void; label: string; disabled?: boolean }) {
   const { colors } = useTheme();
   const webOnly = Platform.OS === 'web' ? ({ activeThumbColor: colors.accentText, activeTrackColor: colors.accent } as object) : {};
   return (
     <Switch
       value={value}
       onValueChange={onValueChange}
+      disabled={disabled}
       accessibilityLabel={label}
       thumbColor={Platform.OS === 'android' ? (value ? colors.accentText : colors.textMuted) : undefined}
       trackColor={{ true: colors.accent, false: colors.surfaceHigh }}

@@ -1,3 +1,5 @@
+import type { PushPrefs } from './activity';
+
 /** ISO date (YYYY-MM-DD) */
 export type ISODate = string;
 /** ISO timestamp */
@@ -183,6 +185,8 @@ export interface Profile {
   closetVisibility?: Visibility;
   /** Set by moderators: the social features are off; the closet keeps working. */
   suspendedAt?: string;
+  /** Which activity reaches your phone. Default: everything but likes. */
+  pushPrefs?: PushPrefs;
 }
 
 export type WeatherCondition = 'clear' | 'cloudy' | 'fog' | 'rain' | 'snow' | 'storm';

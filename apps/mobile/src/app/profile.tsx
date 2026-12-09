@@ -6,6 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AccountSection, PrivacySection } from '@/components/account-section';
 import { GarmentTile } from '@/components/garment-tile';
 import { ModerationEntry } from '@/components/moderation/entry';
+import { NotificationsSection } from '@/components/notifications-section';
 import { Avatar, Card } from '@/components/ui/bits';
 import { Button } from '@/components/ui/button';
 import { ModalHeader, Section } from '@/components/ui/screen';
@@ -142,6 +143,7 @@ export default function ProfileScreen() {
         <AccountSection />
         <ModerationEntry />
         <PrivacySection />
+        <NotificationsSection />
 
         <Section title={t('profile.settings')}>
           <View style={{ gap: 8 }}>

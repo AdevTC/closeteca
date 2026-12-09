@@ -298,7 +298,14 @@ describe('privacy', () => {
     const row: ProfileRow = { id: 'x', handle: 'ana', name: 'Ana', avatar_hue: 3, city: null, locale: 'es', plan: 'free', is_private: false, closet_visibility: 'public' };
     const profile = rowToProfile(row, []);
     expect(profile).toMatchObject({ isPrivate: false, closetVisibility: 'public' });
-    expect(profileToRow(profile)).toEqual({ name: 'Ana', avatar_hue: 3, city: null, is_private: false, closet_visibility: 'public' });
+    expect(profileToRow(profile)).toEqual({
+      name: 'Ana',
+      avatar_hue: 3,
+      city: null,
+      is_private: false,
+      closet_visibility: 'public',
+      push_prefs: { follows: true, comments: true, questions: true, likes: false },
+    });
     expect(profileToRow({ name: 'B', handle: 'b', avatarHue: 1, sizePassport: [] })).toMatchObject({ is_private: true, closet_visibility: 'friends' });
   });
 });

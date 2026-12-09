@@ -53,7 +53,8 @@ interface VaultState {
   savedOutfits: Outfit[];
   plan: PlannedDay[];
   profile: Profile;
-  settings: { theme: ThemePreference; language: LanguagePreference };
+  /** pushToken: this device's Expo push token while notifications are on here. */
+  settings: { theme: ThemePreference; language: LanguagePreference; pushToken?: string | null };
   /** Bumped by "show another" on the Today screen. */
   todaySeed: number;
   following: string[];
@@ -77,10 +78,11 @@ interface VaultState {
   saveOutfit: (garmentIds: string[], source: Outfit['source']) => string;
   removeOutfit: (id: string) => void;
   setPlan: (plan: PlannedDay[]) => void;
-  updateProfile: (patch: Partial<Pick<Profile, 'name' | 'avatarHue' | 'city' | 'isPrivate' | 'closetVisibility'>>) => void;
+  updateProfile: (patch: Partial<Pick<Profile, 'name' | 'avatarHue' | 'city' | 'isPrivate' | 'closetVisibility' | 'pushPrefs'>>) => void;
   setSizePassport: (entries: SizePassportEntry[]) => void;
   setTheme: (theme: ThemePreference) => void;
   setLanguage: (language: LanguagePreference) => void;
+  setPushToken: (token: string | null) => void;
   shuffleToday: () => void;
   toggleFollow: (friendId: string) => void;
   askWhere: (garmentId: string) => void;
@@ -256,6 +258,7 @@ export const useVault = create<VaultState>()(
 
         setTheme: (theme) => set((s) => ({ settings: { ...s.settings, theme } })),
         setLanguage: (language) => set((s) => ({ settings: { ...s.settings, language } })),
+        setPushToken: (pushToken) => set((s) => ({ settings: { ...s.settings, pushToken } })),
         shuffleToday: () => set((s) => ({ todaySeed: s.todaySeed + 1 })),
         toggleFollow: (friendId) =>
           set((s) => ({

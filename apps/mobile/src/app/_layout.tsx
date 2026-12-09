@@ -12,6 +12,7 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { ToastHost } from '@/components/ui/bits';
 import { startAuthListener, useAuth } from '@/lib/auth';
 import { i18n, resolveLocale } from '@/lib/i18n';
+import { useNotificationRouting } from '@/lib/notifications';
 import { useVault } from '@/lib/store';
 import { isDemoMode } from '@/lib/supabase';
 import { useSyncEngine } from '@/lib/sync';
@@ -90,6 +91,7 @@ function Navigation() {
   const theme = useTheme();
   const access = useAccess();
   useSyncEngine(access.signedIn);
+  useNotificationRouting();
   const base = theme.name === 'dark' ? DarkTheme : DefaultTheme;
   const navTheme = {
     ...base,
@@ -119,6 +121,7 @@ function Navigation() {
           <Stack.Screen name="search" />
           <Stack.Screen name="people" />
           <Stack.Screen name="questions" />
+          <Stack.Screen name="activity" />
           <Stack.Screen name="moderation" />
           <Stack.Screen name="moderation/[id]" />
           <Stack.Screen name="camera" options={{ presentation: 'fullScreenModal', animation: 'fade' }} />

@@ -53,3 +53,7 @@ verify_jwt = true
 
 [functions.delete-account]
 verify_jwt = true
+
+# Called by the database (pg_net) with x-push-secret, not by the app.
+[functions.send-push]
+verify_jwt = false

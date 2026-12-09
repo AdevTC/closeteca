@@ -151,6 +151,33 @@ perfil, y solo lo ven las cuentas de `moderators`.
 - **Registro**: `moderation_log` guarda cada decisión (quién, qué, nota interna) aunque luego se borre
   la denuncia o el contenido.
 
+## Actividad y notificaciones
+
+- **Actividad** (`public.activity`): la escriben triggers de la base de datos cuando alguien te pide
+  seguirte, acepta tu solicitud, empieza a seguirte, comenta o da me gusta a tu outfit, te pregunta de
+  dónde es una prenda o te responde. Deshacer la acción (dejar de seguir, quitar el me gusta, borrar el
+  comentario) borra el aviso. Nadie puede insertar a mano; cada uno solo ve lo suyo, y lo de cuentas
+  bloqueadas o suspendidas no se ve. La app lo muestra en la campana de Social (`/activity`) y lo
+  marca como leído al verlo (`mark_activity_read()`). Tipos, rutas y textos: `@vaultrobe/core/activity`.
+- **Push**: al crearse un aviso, el trigger `activity_push` llama por `pg_net` a la Edge Function
+  `send-push` (solo si el destinatario tiene algún dispositivo). La función comprueba el secreto
+  compartido, las preferencias (`profiles.push_prefs`: todo menos los me gusta por defecto), bloqueos y
+  suspensiones, y envía a cada dispositivo en su idioma por el servicio de Expo, con el número de no
+  leídos como insignia y la ruta en `data.url`. Los dispositivos que Expo da por desinstalados se borran.
+  Los textos de la función son copia de los de la app (`_shared/activity.ts`); el test de paridad avisa.
+- **Dispositivos** (`push_tokens`): la app pide permiso desde Actividad o desde el perfil, guarda el
+  token con `register_push_token()` y lo quita al cerrar sesión. En la web no hay avisos.
+- **Puesta en marcha** (una vez por entorno):
+  1. Crear el proyecto de EAS (`npx eas init` en `apps/mobile`, guarda `extra.eas.projectId` en
+     `app.json`) y subir las credenciales de APNs (Apple) y FCM (Firebase) con `npx eas credentials`.
+     Sin `projectId` la app muestra que los avisos llegarán en la app de la tienda.
+  2. Elegir un secreto largo y guardarlo en los dos lados:
+     `npx supabase secrets set PUSH_WEBHOOK_SECRET=<secreto>` y, en el editor SQL,
+     `select vault.create_secret('<secreto>', 'push_webhook_secret');`
+  3. Decirle a la base de datos dónde está la función:
+     `select vault.create_secret('https://<proyecto>.supabase.co/functions/v1/send-push', 'push_function_url');`
+  Sin esos dos secretos de Vault el trigger no llama a nada y la actividad sigue funcionando en la app.
+
 ## Outfits
 
 - **Motor local (`@vaultrobe/core/outfits`)**: genera candidatos (parte de arriba + abajo +
@@ -164,7 +191,8 @@ perfil, y solo lo ven las cuentas de `moderators`.
 
 `profiles` · `size_passport` · `garments` · `wear_logs` · `outfits` · `planned_outfits` ·
 `usage_events` · `follows` · `blocks` · `reports` · `wear_log_likes` · `wear_log_comments` ·
-`where_from_questions` · `moderators` · `moderation_log` · `listings` · `offers`
+`where_from_questions` · `moderators` · `moderation_log` · `activity` · `push_tokens` · `listings` ·
+`offers`
 
 Pruebas de RLS y de sincronización en `supabase/tests/database` (`npx supabase test db`).
 
@@ -192,5 +220,7 @@ también funciona en un clon limpio.
 | `SUPABASE_AUTH_EXTERNAL_APPLE_SECRET`, `SUPABASE_AUTH_EXTERNAL_GOOGLE_CLIENT_ID` / `_SECRET` | entorno del CLI / panel de Supabase | Acceso con Apple y Google |
 | `ANTHROPIC_API_KEY` | secretos de Supabase | Claude en las Edge Functions |
 | `FAL_KEY` | secretos de Supabase | SAM 3 para separar prendas |
+| `PUSH_WEBHOOK_SECRET` | secretos de Supabase (y en Vault como `push_webhook_secret`) | Que solo la base de datos pueda pedir envíos a `send-push` |
+| `EXPO_ACCESS_TOKEN` | secretos de Supabase (opcional) | Si activas la seguridad reforzada de push en Expo |
 | `NEXT_PUBLIC_IOS_URL` / `NEXT_PUBLIC_ANDROID_URL` | `apps/web/.env` | Enlaces de las tiendas en la landing |
 | `SUPABASE_URL` / `SUPABASE_ANON_KEY` | `apps/web/.env.local` (servidor) | Perfiles públicos `/u/<usuario>`. Sin ellas → perfiles de ejemplo |
