@@ -1,6 +1,6 @@
 -- Row level security and sync behaviour. Run with `npx supabase test db` (local stack).
 begin;
-select plan(20);
+select plan(24);
 
 -- Two people. Ana follows Bruno (a public account); Bruno doesn't follow Ana.
 insert into auth.users (id, email, raw_user_meta_data) values
@@ -30,6 +30,10 @@ select is((select count(*)::int from public.size_passport), 2, 'duplicate slot e
 select is((select size ->> 'value' from public.size_passport where slot = 'top'), 'L', 'the last duplicate wins');
 
 select throws_ok($$ update public.profiles set plan = 'pro' where id = auth.uid() $$, '42501', null, 'nobody upgrades their own plan');
+select throws_ok($$ update public.profiles set terms_version = '2026-12-09' where id = auth.uid() $$, '42501', null, 'terms are not accepted by editing the profile');
+select lives_ok($$ select public.accept_terms('2026-12-09') $$, 'terms are accepted through accept_terms');
+select is((select terms_version from public.profiles where id = auth.uid()), '2026-12-09', 'which records the version');
+select ok((select terms_accepted_at > now() - interval '1 minute' from public.profiles where id = auth.uid()), 'and the server time');
 update public.profiles set handle = 'bruno', is_private = false where id = auth.uid();
 
 -- Ana, a follower ------------------------------------------------------------------------------

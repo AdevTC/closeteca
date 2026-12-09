@@ -4,6 +4,7 @@ import { notFound } from 'next/navigation';
 
 import { Garment } from '@/components/garment';
 import { QrTag } from '@/components/qr-tag';
+import { SiteFooter } from '@/components/site-footer';
 import { StoreButtons } from '@/components/store-buttons';
 import { Wordmark } from '@/components/wordmark';
 
@@ -173,14 +174,7 @@ export default async function Home({ params }: PageProps<'/[lang]'>) {
         </section>
       </main>
 
-      <footer className="footer">
-        <span>
-          © 2026 {t.footer.rights}
-        </span>
-        <Link href={`/${other}`} hrefLang={other} lang={other}>
-          {t.nav.otherLanguage}
-        </Link>
-      </footer>
+      <SiteFooter lang={lang} />
     </>
   );
 }
