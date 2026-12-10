@@ -1,0 +1,7 @@
+<!--
+  No com.google.mlkit.vision.DEPENDENCIES meta-data here: expo-camera already declares it
+  (barcode_ui) and the manifests would clash. The module asks Play services for the model with
+  prepare() instead, when the Scan tab opens.
+-->
+<manifest>
+</manifest>

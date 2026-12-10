@@ -33,7 +33,9 @@ Cada fase termina con algo que se puede usar y enseñar. Las casillas marcadas y
 - [ ] Probar el escaneo real con claves (Supabase, Anthropic, fal) y ajustar el prompt con fotos de
   verdad, y con ellas los umbrales de duplicados (la función ya se ha ejecutado entera en local con
   Claude simulado)
-- [ ] Eliminación de fondo en el dispositivo (Vision en iOS / ML Kit en Android) como vista previa instantánea
+- [x] Eliminación de fondo en el dispositivo como vista previa instantánea, en Android (ML Kit con
+  Google Play services, `modules/subject-cutout`)
+- [ ] Lo mismo en iOS con Vision (`VNGenerateForegroundInstanceMaskRequest`, iOS 17)
 - [x] Detección de duplicados al escanear: firma de color y textura de cada recorte, más color,
   estampado, nombre y marca; lo que seguro ya tienes queda sin marcar y lo dudoso pregunta
 - [x] Importar prenda desde un enlace de tienda (lee la página si la tienda lo permite; si no, la deduce del enlace y de lo que comparte la tienda)

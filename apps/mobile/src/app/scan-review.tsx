@@ -14,7 +14,7 @@ import { Image } from 'expo-image';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
-import Animated, { Easing, FadeIn, FadeInDown, useAnimatedStyle, useSharedValue, withRepeat, withTiming } from 'react-native-reanimated';
+import Animated, { Easing, FadeIn, FadeInDown, FadeOut, useAnimatedStyle, useSharedValue, withRepeat, withTiming } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { GarmentArt } from '@/components/garment-art';
@@ -27,6 +27,7 @@ import { ImportError, importLink, scanPhoto, type ImportErrorCode } from '@/lib/
 import { haptic, toast } from '@/lib/feedback';
 import { useI18n } from '@/lib/i18n';
 import { useCloset } from '@/lib/store';
+import { cutOutSubjects, type SubjectCutout } from '@/lib/subject-cutout';
 import { useTheme } from '@/lib/theme';
 import { timeSeed } from '@/lib/format';
 import { goBack } from '@/lib/nav';
@@ -57,18 +58,41 @@ function ReadingLink({ store, url }: { store: string; url: string }) {
   );
 }
 
+/**
+ * The photo while it's read, with a scan line. Where the phone can cut the clothes out itself
+ * (Android with Google Play services), they replace the photo after a moment, over the garment
+ * background, as a preview of what the scan will add.
+ */
 function ScanningPhoto({ uri, width }: { uri: string; width: number }) {
   const { colors, radii } = useTheme();
   const height = width * 1.2;
+  const [cutout, setCutout] = useState<SubjectCutout | null>(null);
   const y = useSharedValue(0);
   useEffect(() => {
     y.value = withRepeat(withTiming(1, { duration: 1600, easing: Easing.inOut(Easing.quad) }), -1, true);
   }, [y]);
+  useEffect(() => {
+    let alive = true;
+    void cutOutSubjects(uri).then((c) => {
+      if (alive) setCutout(c);
+    });
+    return () => {
+      alive = false;
+    };
+  }, [uri]);
   const line = useAnimatedStyle(() => ({ transform: [{ translateY: y.value * (height - 4) }] }));
   return (
-    <View style={{ width, height, borderRadius: radii.sheet, overflow: 'hidden', backgroundColor: colors.surface }}>
-      <Image source={{ uri }} style={StyleSheet.absoluteFill} contentFit="cover" />
-      <View style={[StyleSheet.absoluteFill, { backgroundColor: 'rgba(14,18,48,0.25)' }]} />
+    <View style={{ width, height, borderRadius: radii.sheet, overflow: 'hidden', backgroundColor: cutout ? colors.garmentStage : colors.surface }}>
+      {cutout ? (
+        <Animated.View entering={FadeIn.duration(450)} style={[StyleSheet.absoluteFill, styles.cutout]}>
+          <Image source={{ uri: cutout.uri }} style={styles.cutoutImage} contentFit="contain" />
+        </Animated.View>
+      ) : (
+        <Animated.View exiting={FadeOut.duration(350)} style={StyleSheet.absoluteFill}>
+          <Image source={{ uri }} style={StyleSheet.absoluteFill} contentFit="cover" />
+          <View style={[StyleSheet.absoluteFill, { backgroundColor: 'rgba(14,18,48,0.25)' }]} />
+        </Animated.View>
+      )}
       <Animated.View style={[styles.scanLine, { backgroundColor: colors.accent, shadowColor: colors.accent }, line]} />
     </View>
   );
@@ -298,6 +322,8 @@ const styles = StyleSheet.create({
   header: { flexDirection: 'row' },
   reading: { width: '100%', alignItems: 'center', gap: 10, paddingVertical: 36, paddingHorizontal: 20 },
   readingIcon: { width: 64, height: 64, alignItems: 'center', justifyContent: 'center', marginBottom: 6 },
+  cutout: { padding: 24 },
+  cutoutImage: { flex: 1 },
   scanLine: { position: 'absolute', left: 0, right: 0, height: 3, shadowOpacity: 0.9, shadowRadius: 12, shadowOffset: { width: 0, height: 0 } },
   item: { padding: 12 },
   itemRow: { flexDirection: 'row', alignItems: 'center', gap: 14 },
