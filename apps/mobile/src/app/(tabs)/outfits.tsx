@@ -4,6 +4,7 @@ import { useMemo, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
 import Animated, { FadeIn } from 'react-native-reanimated';
 
+import { NoOutfit } from '@/components/no-outfit';
 import { OutfitFlatlay } from '@/components/outfit-flatlay';
 import { Card, EmptyState, Field } from '@/components/ui/bits';
 import { Button, IconButton } from '@/components/ui/button';
@@ -106,7 +107,7 @@ export default function OutfitsScreen() {
       {garments.length === 0 ? (
         <EmptyState icon="scan" message={t('today.emptyCloset')} action={t('closet.emptyAction')} onAction={() => router.push('/scan')} />
       ) : outfits.length === 0 ? (
-        <EmptyState icon="outfits" message={`${t('outfits.noneTitle')}. ${t('outfits.noneBody')}`} action={t('today.noOutfitAction')} onAction={() => router.push('/laundry')} />
+        <NoOutfit garments={garments} unavailable={`${t('outfits.noneTitle')}. ${t('outfits.noneBody')}`} />
       ) : (
         <View style={{ gap: 14 }}>
           <ScrollView horizontal showsHorizontalScrollIndicator={false} snapToInterval={cardWidth + 14} decelerationRate="fast" style={{ marginHorizontal: -20 }} contentContainerStyle={{ gap: 14, paddingHorizontal: 20 }}>

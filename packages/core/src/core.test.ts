@@ -11,6 +11,7 @@ import {
   indexWears,
   InvalidTransitionError,
   isWearable,
+  missingForOutfit,
   nearestFamily,
   planWeek,
   shoeToEu,
@@ -89,6 +90,16 @@ describe('outfits', () => {
       expect(slots.includes('shoes')).toBe(true);
       expect(slots.includes('onepiece') || (slots.includes('top') && slots.includes('bottom'))).toBe(true);
     }
+  });
+
+  it('says which pieces a closet lacks for any outfit', () => {
+    // A first scan: two T-shirts, a hoodie and a backpack. Clean, but nothing to wear below.
+    expect(missingForOutfit([{ category: 'tshirt' }, { category: 'hoodie' }, { category: 'bag' }])).toEqual(['bottom']);
+    expect(missingForOutfit([{ category: 'jeans' }])).toEqual(['top']);
+    expect(missingForOutfit([{ category: 'bag' }])).toEqual(['top', 'bottom']);
+    expect(missingForOutfit([{ category: 'dress' }])).toEqual([]);
+    // The demo closet has everything; when it can't dress you, it's the laundry, not missing pieces.
+    expect(missingForOutfit(closet)).toEqual([]);
   });
 
   it('adds outerwear when it is cold and avoids shorts', () => {

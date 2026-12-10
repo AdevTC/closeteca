@@ -1,4 +1,4 @@
-import { HANDLE_MAX, isPlaceholderHandle, isValidHandle, normalizeHandle, suggestHandle, TERMS_VERSION } from '@closeteca/core';
+import { HANDLE_MAX, isPlaceholderHandle, isValidHandle, suggestHandle, TERMS_VERSION, typeHandle } from '@closeteca/core';
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -204,7 +204,7 @@ function OnboardingForm() {
                 value={handle}
                 onChangeText={(v) => {
                   setEdited(true);
-                  setHandle(normalizeHandle(v.replace(/\s/g, '_')).slice(0, HANDLE_MAX));
+                  setHandle(typeHandle(v));
                 }}
                 accessibilityLabel={t('auth.handleLabel')}
                 autoCapitalize="none"

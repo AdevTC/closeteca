@@ -13,16 +13,29 @@ export function isPlaceholderHandle(handle: string): boolean {
   return /^u[0-9a-f]{11}$/.test(handle);
 }
 
+const plain = (input: string) => input.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+
 /** Lowercase, accents stripped, spaces to dots, only allowed characters. */
 export function normalizeHandle(input: string): string {
-  return input
-    .normalize('NFD')
-    .replace(/[̀-ͯ]/g, '')
-    .toLowerCase()
+  return plain(input)
     .replace(/\s+/g, '.')
     .replace(/[^a-z0-9._]/g, '')
     .replace(/[._]{2,}/g, '.')
     .replace(/^[._]+|[._]+$/g, '')
+    .slice(0, HANDLE_MAX);
+}
+
+/**
+ * The username field, keystroke by keystroke. Like normalizeHandle, but a dot or underscore at the end
+ * stays so the next letter can follow it (spaces become underscores), and of two separators in a row
+ * the last one typed wins. Until a letter follows, isValidHandle says the handle can't end like that.
+ */
+export function typeHandle(input: string): string {
+  return plain(input)
+    .replace(/\s/g, '_')
+    .replace(/[^a-z0-9._]/g, '')
+    .replace(/[._]{2,}/g, (run) => run.slice(-1))
+    .replace(/^[._]+/, '')
     .slice(0, HANDLE_MAX);
 }
 

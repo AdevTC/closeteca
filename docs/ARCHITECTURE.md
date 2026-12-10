@@ -362,6 +362,7 @@ también funciona en un clon limpio.
 |---|---|---|
 | `EXPO_PUBLIC_SUPABASE_URL` / `EXPO_PUBLIC_SUPABASE_ANON_KEY` | `apps/mobile/.env.local` (desarrollo, fuera de Git) y `apps/mobile/.env.production` (builds) | Conectar la app con Supabase. Sin ellas → modo demo. En local: `http://127.0.0.1:54321` y la clave publicable que imprime `npx supabase start`; en los builds, el proyecto alojado. Las dos son públicas por diseño |
 | `EXPO_PUBLIC_AUTH_PROVIDERS` | `apps/mobile/.env.local` | `apple,google` para mostrar esos botones (vacío: solo email) |
+| `EXPO_PUBLIC_AUTH_EMAIL` | `apps/mobile/.env.production` | `link` mientras el proyecto alojado use el correo de Supabase, que manda un enlace en vez de nuestro código: la pantalla de acceso pide abrir el enlace. Se quita con el SMTP propio (LAUNCH, paso 8) |
 | `SUPABASE_AUTH_EXTERNAL_APPLE_SECRET`, `SUPABASE_AUTH_EXTERNAL_GOOGLE_CLIENT_ID` / `_SECRET` | entorno del CLI / panel de Supabase | Acceso con Apple y Google |
 | `ANTHROPIC_API_KEY` | secretos de Supabase | Claude en las Edge Functions |
 | `FAL_KEY` | secretos de Supabase | SAM 3 para separar prendas |

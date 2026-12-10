@@ -172,7 +172,7 @@ function pageText(product: ProductPage, store: string, picture: Picture | null, 
     product.description && `Description: ${product.description}`,
   ].filter(Boolean);
   const size = picture?.photo ? `The photo is ${picture.photo.width}×${picture.photo.height} px.` : picture ? 'The photo size is unknown: set box to null.' : 'There is no photo: describe it from the text and set box to null.';
-  return `<page>\n${lines.join('\n')}\n</page>\n${size} Write the name in ${LANGUAGE[locale]}.`;
+  return `<page>\n${lines.join('\n')}\n</page>\n${size} Write the name and material in ${LANGUAGE[locale]}.`;
 }
 
 async function describe(product: ProductPage, store: string, picture: Picture | null, locale: Locale) {
