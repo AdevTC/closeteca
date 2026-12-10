@@ -28,6 +28,8 @@ export * from './export';
 export * from './legal';
 export { es, type Messages } from './i18n/es';
 export { en } from './i18n/en';
+export { MESSAGES } from './i18n/messages';
+export * from './i18n/locales';
 export * from './today';
 export * from './trip';
 export * from './wrapped';

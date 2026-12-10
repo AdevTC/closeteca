@@ -14,9 +14,10 @@
 
 import { z } from 'npm:zod@4.6.7';
 
-import { anthropic, betaZodOutputFormat, FALLBACK_BETA, LANGUAGE, MODEL, recordUsage, withinQuota, type Locale } from '../_shared/claude.ts';
+import { anthropic, betaZodOutputFormat, FALLBACK_BETA, MODEL, recordUsage, withinQuota } from '../_shared/claude.ts';
 import { base64, BoxSchema, clampBox, cutAndStore, GarmentFields, hasTransparency, Image, tidy, type DetectedGarment } from '../_shared/garments.ts';
 import { adminClient, callerOf, corsHeaders, fail, json } from '../_shared/http.ts';
+import { acceptLanguage, LANGUAGE, requestLocale, type Locale } from '../_shared/locale.ts';
 import { isPublicAddress, isPublicUrl, productUrl, readProduct, shopLabel, storeName, type ProductPage } from '../_shared/product.ts';
 
 const MAX_PAGE = 1_500_000;
@@ -32,7 +33,7 @@ const USER_AGENT = 'Mozilla/5.0 (compatible; ClosetecaBot/1.0; +https://closetec
 
 const Input = z.object({
   url: z.string().min(4).max(2000),
-  locale: z.enum(['es', 'en']).default('es'),
+  locale: z.unknown().optional().transform(requestLocale),
   page: z.object({ url: z.string().max(2000), html: z.string().max(MAX_COPIED_PAGE) }).optional(),
 });
 
@@ -237,7 +238,7 @@ Deno.serve(async (req) => {
   const url = productUrl(input.data.url);
   if (!url) return fail('bad_request', 400);
   const { locale } = input.data;
-  const language = locale === 'es' ? 'es-ES,es;q=0.9,en;q=0.6' : 'en-GB,en;q=0.9,es;q=0.5';
+  const language = acceptLanguage(locale);
 
   const admin = adminClient();
   let upload: string | null = null;

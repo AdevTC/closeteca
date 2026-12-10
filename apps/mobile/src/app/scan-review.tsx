@@ -4,6 +4,7 @@ import {
   familyDef,
   findDuplicate,
   garmentRoom,
+  midSentence,
   overflowing,
   productUrl,
   storeName,
@@ -245,7 +246,7 @@ export default function ScanReviewScreen() {
                           {g.name}
                         </Txt>
                         <Txt variant="caption">
-                          {t(`category.${g.category}`)}, {g.colors.map((c) => t(`color.${c.family}`).toLowerCase()).join(' / ')}
+                          {t(`category.${g.category}`)}, {g.colors.map((c) => midSentence(t(`color.${c.family}`), locale)).join(' / ')}
                         </Txt>
                         {g.brand ? <Txt variant="caption">{g.brand}</Txt> : null}
                       </View>

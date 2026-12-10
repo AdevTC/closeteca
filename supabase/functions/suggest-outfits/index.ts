@@ -7,8 +7,9 @@
 
 import { z } from 'npm:zod@4.6.7';
 
-import { anthropic, betaZodOutputFormat, FALLBACK_BETA, LANGUAGE, MODEL, recordUsage, withinQuota } from '../_shared/claude.ts';
+import { anthropic, betaZodOutputFormat, FALLBACK_BETA, MODEL, recordUsage, withinQuota } from '../_shared/claude.ts';
 import { adminClient, callerOf, corsHeaders, fail, json } from '../_shared/http.ts';
+import { LANGUAGE, requestLocale } from '../_shared/locale.ts';
 import { CATEGORY_IDS, OCCASIONS, PATTERNS, SEASONS, STATUSES, STYLES, WEARABLE_STATUSES, type CategoryId } from '../_shared/vocab.ts';
 
 const Garment = z.object({
@@ -31,7 +32,7 @@ const Input = z.object({
     .partial()
     .nullish(),
   garments: z.array(Garment).min(2).max(600),
-  locale: z.enum(['es', 'en']).default('es'),
+  locale: z.unknown().optional().transform(requestLocale),
 });
 
 const Look = z.object({

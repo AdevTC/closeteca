@@ -6,7 +6,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { Platform } from 'react-native';
 
 import { refreshActivity } from './activity';
-import { i18n } from './i18n';
+import { currentLocale, i18n } from './i18n';
 import { accountId, useCloset } from './store';
 import { supabase } from './supabase';
 import { check } from './sync';
@@ -45,8 +45,6 @@ function projectId(): string | undefined {
   return extra?.eas?.projectId ?? Constants.easConfig?.projectId;
 }
 
-const localeTag = (): 'es' | 'en' => (i18n.language === 'en' ? 'en' : 'es');
-
 /** Android needs the channels before the permission prompt, a token or a scheduled reminder. */
 export async function ensureChannels(): Promise<void> {
   if (Platform.OS !== 'android') return;
@@ -75,7 +73,7 @@ async function register(): Promise<PushState> {
   } catch {
     return 'unavailable';
   }
-  check(await supabase.rpc('register_push_token', { p_token: token, p_platform: Platform.OS, p_locale: localeTag() }));
+  check(await supabase.rpc('register_push_token', { p_token: token, p_platform: Platform.OS, p_locale: currentLocale() }));
   useCloset.getState().setPushToken(token);
   return 'on';
 }
@@ -94,7 +92,7 @@ export async function disablePush(): Promise<void> {
   if (token && supabase && accountId()) await supabase.rpc('unregister_push_token', { p_token: token });
 }
 
-/** At launch and on sign-in: keeps the token and language current, without asking anything. */
+/** At launch, on sign-in and when the language changes: keeps the token and its language current. */
 export async function refreshPush(): Promise<void> {
   if (!pushSupported || !useCloset.getState().settings.pushToken || !accountId()) return;
   const permission = await Notifications.getPermissionsAsync();
@@ -150,9 +148,13 @@ export function useNotificationRouting(): void {
     const tapped = Notifications.addNotificationResponseReceivedListener((r) => open(r.notification));
     const received = Notifications.addNotificationReceivedListener(() => void refreshActivity().catch(() => {}));
     void refreshPush().catch(() => {});
+    // Another language: the channels take its names and the server writes in it from now on.
+    const relabel = () => void refreshPush().catch(() => {});
+    i18n.on('languageChanged', relabel);
     return () => {
       tapped.remove();
       received.remove();
+      i18n.off('languageChanged', relabel);
     };
   }, []);
 }

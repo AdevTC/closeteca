@@ -5,8 +5,7 @@
 // Edge Function (Deno can't import this package); backend-parity.test.ts checks they agree.
 
 import { COLOR_FAMILIES } from './colors';
-import { en } from './i18n/en';
-import { es } from './i18n/es';
+import { MESSAGES } from './i18n/messages';
 import type { CategoryId, ColorFamily, Locale, Pattern } from './types';
 
 /** Query parameters that only track where you came from; they never change the product. */
@@ -147,7 +146,14 @@ export function staysInShop(start: string, next: string): boolean {
   return from !== null && to !== null && shopLabel(from) === shopLabel(to);
 }
 
-const plain = (word: string) => word.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+const plain = (word: string) =>
+  word
+    .normalize('NFD')
+    .replace(/[̀-ͯ]/g, '')
+    .toLowerCase()
+    .replace(/ß/g, 'ss')
+    .replace(/œ/g, 'oe')
+    .replace(/æ/g, 'ae');
 
 /** Words in a slug, singular and plural, mapped to what they mean. */
 function lexicon<T>(entries: Array<[T, string[]]>): Map<string, T> {
@@ -162,62 +168,162 @@ function lexicon<T>(entries: Array<[T, string[]]>): Map<string, T> {
   return map;
 }
 
+/**
+ * A German colour with the endings it takes before a noun: schwarz, schwarze, schwarzen… Shops
+ * that drop the umlaut write it out ("gruen", "muetze"), so both spellings are listed.
+ */
+const inflected = (...colours: string[]) => colours.flatMap((c) => [c, `${c}e`, `${c}en`, `${c}er`]);
+
 // Strong nouns name the garment; weak ones ("oxford", "vaquero") only when nothing else does.
+// Each list runs Spanish, English, French, Italian, German, Portuguese; a word shared by several
+// languages appears once. Words that mean something else in another language's slugs ("pull" in
+// "pull-on", "rock" in "rock-tee", "cintura" in "cintura alta") are weak.
 const CATEGORY_WORDS = lexicon<CategoryId>([
-  ['tshirt', ['camiseta', 'tshirt', 'tee']],
-  ['polo', ['polo']],
-  ['shirt', ['camisa', 'shirt', 'blusa', 'blouse', 'overshirt', 'sobrecamisa']],
-  ['sweater', ['jersey', 'jerseis', 'sweater', 'jumper', 'cardigan', 'rebeca', 'pullover']],
-  ['hoodie', ['sudadera', 'hoodie', 'sweatshirt']],
-  ['jacket', ['chaqueta', 'cazadora', 'americana', 'blazer', 'jacket', 'bomber', 'chaleco', 'gilet', 'vest']],
-  ['coat', ['abrigo', 'coat', 'parka', 'gabardina', 'trench', 'plumifero', 'puffer', 'anorak']],
+  ['tshirt', ['camiseta', 'tshirt', 'tee', 'maglietta', 'magliette']],
+  ['polo', ['polo', 'poloshirt']],
+  ['shirt', ['camisa', 'shirt', 'blusa', 'blouse', 'overshirt', 'sobrecamisa', 'chemise', 'chemisier', 'camicia', 'camicie', 'camicetta', 'camicette', 'hemd', 'hemden', 'bluse', 'blusen']],
+  ['sweater', ['jersey', 'jerseis', 'sweater', 'jumper', 'cardigan', 'rebeca', 'pullover', 'maglione', 'maglioni', 'pulli', 'strickjacke', 'camisola']],
+  ['hoodie', ['sudadera', 'hoodie', 'sweatshirt', 'felpa', 'felpe', 'kapuzenpullover']],
+  ['jacket', ['chaqueta', 'cazadora', 'americana', 'blazer', 'jacket', 'bomber', 'chaleco', 'gilet', 'vest', 'veste', 'blouson', 'giacca', 'giacche', 'giubbotto', 'giubbotti', 'giubbino', 'jacke', 'jacken', 'sakko', 'weste', 'casaco', 'blusao', 'colete']],
+  ['coat', ['abrigo', 'coat', 'parka', 'gabardina', 'trench', 'plumifero', 'puffer', 'anorak', 'manteau', 'manteaux', 'doudoune', 'caban', 'cappotto', 'cappotti', 'piumino', 'piumini', 'impermeabile', 'mantel', 'maentel', 'daunenjacke', 'trenchcoat', 'sobretudo', 'gabardine']],
   ['jeans', ['jean']],
-  ['trousers', ['pantalon', 'trouser', 'pant', 'chino', 'jogger', 'legging']],
-  ['shorts', ['short', 'bermuda']],
-  ['skirt', ['falda', 'skirt']],
-  ['dress', ['vestido', 'dress', 'mono', 'jumpsuit']],
-  ['sneakers', ['zapatilla', 'deportiva', 'sneaker', 'trainer']],
-  ['boots', ['bota', 'botin', 'boot']],
-  ['dress_shoes', ['zapato', 'mocasin', 'loafer', 'derby', 'blucher']],
-  ['sandals', ['sandalia', 'sandal', 'chancla', 'flipflop', 'alpargata', 'espadrille']],
-  ['cap', ['gorra', 'cap', 'gorro', 'beanie', 'sombrero', 'hat']],
-  ['bag', ['bolso', 'bag', 'mochila', 'backpack', 'tote', 'bandolera', 'rinonera']],
-  ['accessory', ['cinturon', 'belt', 'bufanda', 'scarf', 'scarves', 'gafas', 'sunglasses', 'corbata', 'calcetin', 'sock', 'guante', 'glove']],
+  ['trousers', ['pantalon', 'trouser', 'pant', 'chino', 'jogger', 'legging', 'jogging', 'pantalone', 'pantaloni', 'hose', 'hosen', 'calca']],
+  ['shorts', ['short', 'bermuda', 'pantaloncini', 'calcao', 'calcoes']],
+  ['skirt', ['falda', 'skirt', 'jupe', 'gonna', 'gonne', 'saia']],
+  ['dress', ['vestido', 'dress', 'mono', 'jumpsuit', 'robe', 'combinaison', 'vestito', 'vestiti', 'abito', 'abiti', 'kleid', 'kleider', 'overall', 'macacao']],
+  ['sneakers', ['zapatilla', 'deportiva', 'sneaker', 'trainer', 'basket', 'turnschuh', 'turnschuhe', 'laufschuh', 'laufschuhe', 'sportschuh', 'sportschuhe', 'ginnastica', 'sapatilha', 'tenis']],
+  ['boots', ['bota', 'botin', 'boot', 'botte', 'bottine', 'stivale', 'stivali', 'stivaletto', 'stivaletti', 'stiefel', 'stiefelette', 'botim', 'botins']],
+  ['dress_shoes', ['zapato', 'mocasin', 'loafer', 'derby', 'blucher', 'mocassin', 'richelieu', 'mocassino', 'mocassini', 'stringata', 'stringate', 'halbschuh', 'halbschuhe', 'slipper', 'sapato', 'mocassim']],
+  ['sandals', ['sandalia', 'sandal', 'chancla', 'flipflop', 'alpargata', 'espadrille', 'sandale', 'tong', 'sandalo', 'sandali', 'ciabatta', 'ciabatte', 'infradito', 'espadrillas', 'zehentrenner', 'pantolette', 'chinelo']],
+  ['cap', ['gorra', 'cap', 'gorro', 'beanie', 'sombrero', 'hat', 'casquette', 'bonnet', 'chapeau', 'chapeaux', 'cappello', 'cappelli', 'cappellino', 'berretto', 'berretti', 'mutze', 'muetze', 'kappe', 'hut']],
+  ['bag', ['bolso', 'bolsa', 'bag', 'mochila', 'backpack', 'tote', 'bandolera', 'rinonera', 'sac', 'sacoche', 'pochette', 'borsa', 'borse', 'zaino', 'zaini', 'marsupio', 'tracolla', 'tasche', 'taschen', 'rucksack', 'beutel', 'mala', 'pochete']],
+  ['accessory', ['cinturon', 'belt', 'bufanda', 'scarf', 'scarves', 'gafas', 'sunglasses', 'corbata', 'calcetin', 'sock', 'guante', 'glove', 'ceinture', 'echarpe', 'foulard', 'lunettes', 'cravate', 'chaussette', 'gant', 'sciarpa', 'sciarpe', 'occhiali', 'cravatta', 'calzino', 'calzini', 'guanto', 'guanti', 'gurtel', 'guertel', 'schal', 'sonnenbrille', 'krawatte', 'socke', 'socken', 'handschuh', 'handschuhe', 'cinto', 'cachecol', 'oculos', 'gravata', 'meia', 'luva', 'pantyhose', 'tights', 'collant', 'collants', 'strumpfhose', 'strumpfhosen', 'medias']],
 ]);
 const WEAK_CATEGORY = lexicon<CategoryId>([
-  ['dress_shoes', ['oxford', 'shoe']],
+  ['dress_shoes', ['oxford', 'shoe', 'chaussure', 'scarpa', 'scarpe', 'schuh', 'schuhe']],
   ['jeans', ['vaquero', 'denim']],
+  ['sweater', ['pull', 'maglia', 'malha']],
+  ['hoodie', ['sweat']],
+  ['skirt', ['rock', 'rocke', 'roecke']],
+  ['cap', ['bone']],
+  ['accessory', ['cintura']],
 ]);
+
+/** Every word that only names this kind of garment, in any language: camiseta, tee, maglietta… */
+export function categoryNouns(category: CategoryId): Set<string> {
+  return new Set([...CATEGORY_WORDS, ...WEAK_CATEGORY].filter(([, c]) => c === category).map(([w]) => w));
+}
+
+/**
+ * German writes a garment as one word whose last part names it: Lederjacke, Jogginghose, Minirock.
+ * Whole words above win, so "Strickjacke" stays a cardigan and "Handschuh" a glove.
+ */
+const COMPOUND_HEADS: Array<[string, CategoryId]> = [
+  ['jacke', 'jacket'],
+  ['jacken', 'jacket'],
+  ['weste', 'jacket'],
+  ['mantel', 'coat'],
+  ['coat', 'coat'],
+  ['hose', 'trousers'],
+  ['hosen', 'trousers'],
+  ['kleid', 'dress'],
+  ['kleider', 'dress'],
+  ['rock', 'skirt'],
+  ['hemd', 'shirt'],
+  ['bluse', 'shirt'],
+  ['pullover', 'sweater'],
+  ['pulli', 'sweater'],
+  ['sneaker', 'sneakers'],
+  ['sneakers', 'sneakers'],
+  ['stiefel', 'boots'],
+  ['stiefelette', 'boots'],
+  ['schuh', 'dress_shoes'],
+  ['schuhe', 'dress_shoes'],
+  ['sandale', 'sandals'],
+  ['sandalen', 'sandals'],
+  ['mutze', 'cap'],
+  ['muetze', 'cap'],
+  ['tasche', 'bag'],
+  ['taschen', 'bag'],
+  ['socken', 'accessory'],
+];
+
+function categoryOf(word: string): CategoryId | undefined {
+  const whole = CATEGORY_WORDS.get(word);
+  if (whole) return whole;
+  return COMPOUND_HEADS.find(([head]) => word.length >= head.length + 3 && word.endsWith(head))?.[1];
+}
 
 const PATTERN_WORDS = lexicon<Pattern>([
-  ['denim', ['denim', 'vaquero', 'vaquera', 'jean']],
-  ['striped', ['raya', 'rayada', 'rayado', 'stripe', 'striped', 'marinera', 'breton']],
-  ['checked', ['cuadro', 'check', 'checked', 'plaid', 'tartan', 'gingham', 'vichy', 'pata']],
-  ['knit', ['punto', 'knit', 'knitted', 'canale', 'rib', 'ribbed', 'trenzado', 'cable']],
-  ['printed', ['estampado', 'estampada', 'print', 'printed', 'floral', 'flor', 'flower', 'grafico', 'graphic']],
+  ['denim', ['denim', 'vaquero', 'vaquera', 'jean', 'ganga']],
+  ['striped', ['raya', 'rayada', 'rayado', 'stripe', 'striped', 'marinera', 'breton', 'raye', 'rayee', 'rayure', 'mariniere', 'riga', 'righe', 'rigato', 'rigata', 'gestreift', 'gestreifte', 'gestreiftes', 'streifen', 'ringel', 'riscas', 'riscado', 'riscada', 'listrado', 'listrada']],
+  ['checked', ['cuadro', 'check', 'checked', 'plaid', 'tartan', 'gingham', 'vichy', 'pata', 'carreaux', 'ecossais', 'quadri', 'quadretti', 'scozzese', 'kariert', 'karierte', 'kariertes', 'karo', 'xadrez', 'quadrado']],
+  ['knit', ['punto', 'knit', 'knitted', 'canale', 'rib', 'ribbed', 'trenzado', 'cable', 'maille', 'tricot', 'cotele', 'torsade', 'maglia', 'maglieria', 'trecce', 'costine', 'strick', 'gestrickt', 'grobstrick', 'malha', 'canelado']],
+  ['printed', ['estampado', 'estampada', 'print', 'printed', 'floral', 'flor', 'flower', 'grafico', 'graphic', 'imprime', 'imprimee', 'fleuri', 'fleurie', 'fleurs', 'stampa', 'stampato', 'stampata', 'fiori', 'floreale', 'bedruckt', 'bedrucktes', 'blumen', 'gemustert', 'flores']],
 ]);
 
+/** German puts the pattern in front: Jeansjacke, Strickpullover, Streifenshirt. */
+const PATTERN_PREFIXES: Array<[string, Pattern]> = [
+  ['jeans', 'denim'],
+  ['denim', 'denim'],
+  ['strick', 'knit'],
+  ['streifen', 'striped'],
+  ['ringel', 'striped'],
+  ['karo', 'checked'],
+  ['blumen', 'printed'],
+];
+
+function patternOf(word: string): Pattern | undefined {
+  const whole = PATTERN_WORDS.get(word);
+  if (whole) return whole;
+  return PATTERN_PREFIXES.find(([prefix]) => word.length >= prefix.length + 3 && word.startsWith(prefix))?.[1];
+}
+
 const COLOR_WORDS = lexicon<ColorFamily>([
-  ['black', ['negro', 'negra', 'black']],
-  ['white', ['blanco', 'blanca', 'white']],
-  ['grey', ['gris', 'grey', 'gray', 'antracita', 'charcoal', 'marengo']],
-  ['navy', ['marino', 'navy']],
-  ['blue', ['azul', 'blue', 'celeste', 'cobalto']],
-  ['beige', ['beige', 'camel', 'arena', 'sand', 'tostado', 'stone', 'piedra']],
-  ['cream', ['crudo', 'cruda', 'ecru', 'cream', 'crema', 'hueso', 'ivory', 'marfil']],
-  ['brown', ['marron', 'brown', 'chocolate', 'tabaco', 'cuero', 'tan']],
-  ['olive', ['caqui', 'khaki', 'kaki', 'olive', 'oliva']],
-  ['green', ['verde', 'green', 'botella']],
-  ['red', ['rojo', 'roja', 'red']],
-  ['burgundy', ['burdeos', 'burgundy', 'granate', 'wine', 'vino']],
-  ['pink', ['rosa', 'pink']],
-  ['purple', ['morado', 'morada', 'lila', 'purple', 'violeta', 'malva', 'lilac']],
-  ['yellow', ['amarillo', 'amarilla', 'yellow', 'mostaza', 'mustard']],
-  ['orange', ['naranja', 'orange', 'teja', 'coral']],
+  ['black', ['negro', 'negra', 'black', 'noir', 'noire', 'nero', 'nera', 'neri', 'nere', ...inflected('schwarz'), 'preto', 'preta']],
+  ['white', ['blanco', 'blanca', 'white', 'blanc', 'blanche', 'bianco', 'bianca', 'bianchi', 'bianche', ...inflected('weiss'), 'branco', 'branca']],
+  ['grey', ['gris', 'grey', 'gray', 'antracita', 'charcoal', 'marengo', 'anthracite', 'grigio', 'grigia', 'grigi', 'grigie', 'antracite', ...inflected('grau', 'hellgrau', 'dunkelgrau'), 'anthrazit', 'cinzento', 'cinzenta', 'cinza']],
+  ['navy', ['marino', 'navy', 'marine', ...inflected('marineblau', 'dunkelblau'), 'marinho']],
+  ['blue', ['azul', 'blue', 'celeste', 'cobalto', 'bleu', 'bleue', 'ciel', 'blu', 'azzurro', 'azzurra', ...inflected('blau', 'hellblau')]],
+  ['beige', ['beige', 'camel', 'arena', 'sand', 'tostado', 'stone', 'piedra', 'sable', 'cammello', 'sabbia', 'bege', 'areia']],
+  ['cream', ['crudo', 'cruda', 'ecru', 'cream', 'crema', 'hueso', 'ivory', 'marfil', 'creme', 'ivoire', 'panna', 'avorio', 'elfenbein', 'cru', 'marfim']],
+  ['brown', ['marron', 'brown', 'chocolate', 'tabaco', 'cuero', 'tan', 'brun', 'chocolat', 'cognac', 'tabac', 'marrone', 'marroni', 'cioccolato', 'cuoio', ...inflected('braun'), 'castanho', 'castanha']],
+  ['olive', ['caqui', 'khaki', 'kaki', 'olive', 'oliva', 'cachi', 'oliv', 'azeitona', 'militar', 'militare', 'militaire']],
+  ['green', ['verde', 'green', 'botella', 'vert', 'verte', 'verdi', 'bottiglia', ...inflected('grun', 'dunkelgrun', 'gruen', 'dunkelgruen', 'hellgruen')]],
+  ['red', ['rojo', 'roja', 'red', 'rouge', 'rosso', 'rossa', 'rossi', 'rosse', ...inflected('rot'), 'vermelho', 'vermelha']],
+  ['burgundy', ['burdeos', 'burgundy', 'granate', 'wine', 'vino', 'bordeaux', 'bordo', ...inflected('weinrot'), 'vinho']],
+  ['pink', ['rosa', 'pink', 'rose']],
+  ['purple', ['morado', 'morada', 'lila', 'purple', 'violeta', 'malva', 'lilac', 'violet', 'violette', 'mauve', 'lilas', 'viola', 'lilla', 'violett', 'roxo', 'roxa']],
+  ['yellow', ['amarillo', 'amarilla', 'yellow', 'mostaza', 'mustard', 'jaune', 'moutarde', 'giallo', 'gialla', 'senape', ...inflected('gelb'), 'senf', 'amarelo', 'amarela', 'mostarda']],
+  ['orange', ['naranja', 'orange', 'teja', 'coral', 'arancione', 'arancio', 'laranja']],
 ]);
 
 /** Path words that are never part of a garment's name. */
-const NOISE = new Set(['es', 'en', 'eu', 'us', 'uk', 'gb', 'fr', 'de', 'it', 'pt', 'html', 'htm', 'php', 'aspx', 'product', 'products', 'producto', 'productos', 'item', 'items', 'p', 'dp', 'gp', 'ref', 'www', 'shop', 'tienda', 'store', 'man', 'men', 'mens', 'woman', 'women', 'womens', 'hombre', 'mujer', 'kids', 'nino', 'nina', 'ninos', 'ropa', 'clothing', 'moda', 'detail', 'detalle', 'buy', 'comprar', 'new', 'nuevo', 'online']);
+const NOISE = new Set([
+  ...['es', 'en', 'eu', 'us', 'uk', 'gb', 'fr', 'de', 'it', 'pt', 'html', 'htm', 'php', 'aspx', 'p', 'dp', 'gp', 'ref', 'www', 'online'],
+  ...['product', 'products', 'producto', 'productos', 'produit', 'produits', 'prodotto', 'prodotti', 'produkt', 'produkte', 'produto', 'produtos', 'item', 'items', 'artikel'],
+  ...['shop', 'tienda', 'store', 'boutique', 'negozio', 'loja'],
+  ...['man', 'men', 'mens', 'woman', 'women', 'womens', 'hombre', 'mujer', 'homme', 'femme', 'uomo', 'donna', 'herren', 'damen', 'homem', 'mulher'],
+  ...['kids', 'nino', 'nina', 'ninos', 'enfant', 'enfants', 'bambino', 'bambina', 'bambini', 'kinder', 'crianca'],
+  ...['ropa', 'clothing', 'moda', 'mode', 'vetement', 'vetements', 'abbigliamento', 'kleidung', 'bekleidung', 'roupa'],
+  ...['detail', 'detalle', 'buy', 'comprar', 'acheter', 'acquista', 'kaufen', 'new', 'nuevo', 'nouveau', 'nuovo', 'neu', 'novo'],
+]);
+
+/** The words for a plain jacket, which knitted means a cardigan (unlike a knitted blazer). */
+const KNITS_INTO_CARDIGAN = new Set(['chaqueta', 'chaquetas', 'jacket', 'jackets', 'veste', 'vestes', 'giacca', 'giacche', 'jacke', 'jacken', 'casaco', 'casacos']);
+
+/** "azul marino", "navy blue", "verde oliva": the shade wins over the plain colour beside it. */
+const SHADE: Partial<Record<ColorFamily, ColorFamily>> = { blue: 'navy', green: 'olive' };
+
+function colourFamilies(tokens: string[]): ColorFamily[] {
+  const found = tokens.map((w) => COLOR_WORDS.get(w));
+  const kept = found.filter((f, i): f is ColorFamily => {
+    if (f === undefined) return false;
+    const shade = SHADE[f];
+    return !shade || (found[i - 1] !== shade && found[i + 1] !== shade);
+  });
+  return [...new Set(kept)];
+}
 
 export interface LinkGuess {
   url: string;
@@ -230,6 +336,7 @@ export interface LinkGuess {
 
 const words = (text: string) =>
   plain(text)
+    .replace(/tee[\s_-]shirt/g, 'tshirt')
     .replace(/t[\s_-]?shirt/g, 'tshirt')
     .replace(/sweat[\s_-]shirt/g, 'sweatshirt')
     .replace(/flip[\s_-]flop/g, 'flipflop')
@@ -248,7 +355,7 @@ function sharedTitle(text: string, store: string): string | null {
     .split(/[:|\n]|\s[-–—]\s/)
     .map((part) => part.split(/\s+/).filter((token) => token && !isShop(token)).join(' '))
     .filter((part) => words(part).length >= 1 && words(part).length <= 8)
-    .find((part) => words(part).some((w) => CATEGORY_WORDS.has(w) || WEAK_CATEGORY.has(w)));
+    .find((part) => words(part).some((w) => categoryOf(w) !== undefined || WEAK_CATEGORY.has(w)));
   if (!title) return null;
   return title === title.toUpperCase() ? title.toLowerCase() : title;
 }
@@ -273,13 +380,16 @@ export function guessFromLink(text: string, locale: Locale): LinkGuess | null {
   const title = sharedTitle(text, store);
   const all = [...(title ? words(title) : []), ...segments.flat()];
 
-  const strong = all.map((w) => CATEGORY_WORDS.get(w)).find((c) => c !== undefined);
+  const noun = all.find((w) => categoryOf(w) !== undefined);
+  const strong = noun === undefined ? undefined : categoryOf(noun);
   const weak = all.map((w) => WEAK_CATEGORY.get(w)).find((c) => c !== undefined);
-  const pattern = all.map((w) => PATTERN_WORDS.get(w)).find((p) => p !== undefined) ?? 'solid';
+  const pattern = all.map(patternOf).find((p) => p !== undefined) ?? 'solid';
   let category: CategoryId = strong ?? weak ?? 'tshirt';
   if (category === 'trousers' && pattern === 'denim') category = 'jeans';
+  // A knitted jacket is a cardigan: chaqueta de punto, veste en maille, casaco de malha.
+  if (category === 'jacket' && pattern === 'knit' && noun && KNITS_INTO_CARDIGAN.has(noun)) category = 'sweater';
 
-  const families = [...new Set(all.map((w) => COLOR_WORDS.get(w)).filter((c): c is ColorFamily => c !== undefined))].slice(0, 2);
+  const families = colourFamilies(all).slice(0, 2);
   if (!families.length) families.push(pattern === 'denim' || category === 'jeans' ? 'denim' : 'grey');
   const colors = families.map((f) => COLOR_FAMILIES.find((d) => d.id === f)!.hex);
 
@@ -288,8 +398,7 @@ export function guessFromLink(text: string, locale: Locale): LinkGuess | null {
     .map((ws) => ws.filter((w) => !/\d/.test(w) && !NOISE.has(w)))
     .reduce<string[]>((best, ws) => (ws.length > best.length ? ws : best), [])
     .slice(0, 5);
-  const dictionary = locale === 'en' ? en : es;
-  const name = (title ?? (named.length >= 2 ? named.join(' ') : dictionary.category[category])).slice(0, 80);
+  const name = (title ?? (named.length >= 2 ? named.join(' ') : MESSAGES[locale].category[category])).slice(0, 80);
 
   return {
     url,

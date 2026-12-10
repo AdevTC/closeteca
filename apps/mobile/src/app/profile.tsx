@@ -1,4 +1,4 @@
-import { ARCHETYPES, colorDistribution, computeStyleDNA, familyDef, FEATURES, formatSize, indexWears, mostWorn, utilisation, wardrobeValue, wearStreak, wrappedYear } from '@closeteca/core';
+import { ARCHETYPES, colorDistribution, computeStyleDNA, familyDef, FEATURES, formatSize, indexWears, LOCALE_NAMES, LOCALES, mostWorn, utilisation, wardrobeValue, wearStreak, wrappedYear } from '@closeteca/core';
 import Constants from 'expo-constants';
 import { router } from 'expo-router';
 import { ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
@@ -9,6 +9,7 @@ import { GarmentTile } from '@/components/garment-tile';
 import { ModerationEntry } from '@/components/moderation/entry';
 import { NotificationsSection } from '@/components/notifications-section';
 import { Avatar, Card } from '@/components/ui/bits';
+import { Chip } from '@/components/ui/chip';
 import { Button } from '@/components/ui/button';
 import { Icon } from '@/components/ui/icon';
 import { ModalHeader, Section } from '@/components/ui/screen';
@@ -19,7 +20,7 @@ import { confirmDestructive, toast } from '@/lib/feedback';
 import { formatMoney, localToday } from '@/lib/format';
 import { useI18n } from '@/lib/i18n';
 import { openLegal } from '@/lib/legal';
-import { useCloset, type LanguagePreference, type ThemePreference } from '@/lib/store';
+import { useCloset, type ThemePreference } from '@/lib/store';
 import { useTheme } from '@/lib/theme';
 
 export default function ProfileScreen() {
@@ -193,15 +194,12 @@ export default function ProfileScreen() {
             <Txt variant="label" color="textMuted">
               {t('profile.language')}
             </Txt>
-            <Segmented<LanguagePreference>
-              value={settings.language}
-              onChange={setLanguage}
-              options={[
-                { value: 'es', label: 'Español' },
-                { value: 'en', label: 'English' },
-                { value: 'system', label: t('profile.languageSystem') },
-              ]}
-            />
+            <View style={styles.languages} accessibilityRole="radiogroup" accessibilityLabel={t('profile.language')}>
+              <Chip label={t('profile.languageSystem')} selected={settings.language === 'system'} onPress={() => setLanguage('system')} />
+              {LOCALES.map((l) => (
+                <Chip key={l} label={LOCALE_NAMES[l]} selected={settings.language === l} onPress={() => setLanguage(l)} />
+              ))}
+            </View>
           </View>
         </Section>
 
@@ -240,6 +238,7 @@ export default function ProfileScreen() {
 
 const styles = StyleSheet.create({
   legal: { flexDirection: 'row', justifyContent: 'center', flexWrap: 'wrap', gap: 20 },
+  languages: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   link: { textDecorationLine: 'underline' },
   head: { flexDirection: 'row', alignItems: 'center', gap: 16 },
   dna: { padding: 20, gap: 10 },

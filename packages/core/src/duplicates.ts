@@ -1,6 +1,6 @@
 import { hexToRgb } from './colors';
-import { en } from './i18n/en';
-import { es } from './i18n/es';
+import { MESSAGES } from './i18n/messages';
+import { categoryNouns } from './links';
 import { rgbToLab, signatureSimilarity } from './signature';
 import type { CategoryId, Garment } from './types';
 
@@ -44,10 +44,18 @@ function colorSimilarity(a: Comparable, b: Comparable): number {
   return sim;
 }
 
-const STOPWORDS = new Set(['de', 'del', 'la', 'el', 'los', 'las', 'con', 'y', 'en', 'a', 'al', 'un', 'una', 'the', 'with', 'and', 'of', 'in']);
+/** Little words that say nothing about which garment it is, in every language the app speaks. */
+const STOPWORDS = new Set([
+  ...['de', 'del', 'la', 'el', 'los', 'las', 'con', 'y', 'en', 'a', 'al', 'un', 'una'],
+  ...['the', 'with', 'and', 'of', 'in'],
+  ...['le', 'les', 'du', 'des', 'et', 'avec', 'une', 'au', 'aux'],
+  ...['il', 'lo', 'gli', 'di', 'da', 'con', 'e', 'in', 'uno', 'della', 'dello'],
+  ...['der', 'die', 'das', 'den', 'dem', 'und', 'mit', 'aus', 'ein', 'eine'],
+  ...['o', 'os', 'as', 'do', 'da', 'dos', 'das', 'com', 'e', 'em', 'um', 'uma'],
+]);
 
 function plain(text: string): string {
-  return text.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase();
+  return text.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase().replace(/ß/g, 'ss');
 }
 
 function words(name: string): Set<string> {
@@ -55,11 +63,11 @@ function words(name: string): Set<string> {
 }
 
 /**
- * Shared words in the two names. The category's own name ("Camiseta", "T-shirt") is left out:
- * every T-shirt has it, so it says nothing about being the same one.
+ * Shared words in the two names. Any word that just names the category, in any language ("Camiseta",
+ * "T-shirt", "Maglietta"), is left out: every T-shirt has it, so it says nothing about which one.
  */
 function nameSimilarity(a: string, b: string, category: CategoryId): number {
-  const generic = new Set([...words(es.category[category]), ...words(en.category[category])]);
+  const generic = new Set([...categoryNouns(category), ...Object.values(MESSAGES).flatMap((m) => [...words(m.category[category])])]);
   const x = new Set([...words(a)].filter((w) => !generic.has(w)));
   const y = new Set([...words(b)].filter((w) => !generic.has(w)));
   if (!x.size || !y.size) return 0;

@@ -28,7 +28,8 @@ cuentas, publicar).
 ## Reglas
 
 1. Lógica de negocio en `@closeteca/core`, nunca dentro de componentes.
-2. Todo texto visible pasa por i18n (`packages/core/src/i18n/{es,en}.ts`), en ambos idiomas.
+2. Todo texto visible pasa por i18n (`packages/core/src/i18n/{es,en,fr,it,de,pt}.ts`), en los seis
+   idiomas; `i18n.test.ts` avisa si falta una clave o un `{{valor}}`.
 3. Colores, radios y tipografía solo desde los tokens del tema (`useTheme()`); nada de hex sueltos.
 4. Todo debe funcionar en modo demo (sin claves) y en oscuro y claro.
 5. Instala dependencias de la app con `npx expo install` dentro de `apps/mobile`.

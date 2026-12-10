@@ -1,4 +1,4 @@
-import { addDays, computeStyleDNA, generateOutfits, indexWears, mergeWeekPlan, planWeek, type Garment, type Occasion, type ScoredOutfit } from '@closeteca/core';
+import { addDays, computeStyleDNA, generateOutfits, indexWears, mergeWeekPlan, midSentence, planWeek, type Garment, type Occasion, type ScoredOutfit } from '@closeteca/core';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
@@ -153,7 +153,7 @@ export default function OutfitsScreen() {
         {stylist?.outfit ? (
           <Animated.View entering={FadeIn} style={{ gap: 10 }}>
             <Txt variant="label" color="textMuted">
-              {t('outfits.occasionLabel')} {t(`occasion.${stylist.occasion}`).toLowerCase()}
+              {t('outfits.occasionLabel')} {midSentence(t(`occasion.${stylist.occasion}`), locale)}
             </Txt>
             <OutfitFlatlay garments={pick(stylist.outfit.garmentIds)} width={contentWidth - 36} />
             {stylist.note ? <Txt>{stylist.note}</Txt> : null}

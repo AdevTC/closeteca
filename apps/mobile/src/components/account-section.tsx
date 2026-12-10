@@ -1,4 +1,4 @@
-import { normalizeOutbox, pendingCount, profileUrl, type Visibility } from '@closeteca/core';
+import { LOCALE_TAGS, normalizeOutbox, pendingCount, profileUrl, type Visibility } from '@closeteca/core';
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
@@ -50,7 +50,7 @@ export function AccountSection() {
     );
   }
 
-  const time = lastSyncedAt ? new Date(lastSyncedAt).toLocaleTimeString(locale === 'es' ? 'es-ES' : 'en-GB', { hour: '2-digit', minute: '2-digit' }) : null;
+  const time = lastSyncedAt ? new Date(lastSyncedAt).toLocaleTimeString(LOCALE_TAGS[locale], { hour: '2-digit', minute: '2-digit' }) : null;
   const line =
     status === 'syncing'
       ? { icon: 'sync' as const, text: t('account.syncing'), color: colors.textMuted }

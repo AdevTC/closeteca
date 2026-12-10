@@ -166,7 +166,7 @@ export const es = {
     snow: 'nieve',
     storm: 'tormenta',
     headline: '{{temp}}° y {{condition}}',
-    range: 'Mín. {{min}}°, máx. {{max}}°',
+    range: 'Mín. {{min}}°, máx. {{max}}°',
     rainChance: '{{value}} % de lluvia',
     adviceHot: 'Tejidos ligeros y colores claros.',
     adviceMild: 'Una capa fina por si refresca.',

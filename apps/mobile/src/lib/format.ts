@@ -1,4 +1,4 @@
-import type { ISODate, Locale } from '@closeteca/core';
+import { LOCALE_TAGS, type ISODate, type Locale } from '@closeteca/core';
 
 /** A varying seed for "show me another" style shuffles. */
 export const timeSeed = (mod: number) => Date.now() % mod;
@@ -11,7 +11,7 @@ export function localToday(now = new Date()): ISODate {
   return `${y}-${m}-${d}`;
 }
 
-const intlLocale = (locale: Locale) => (locale === 'es' ? 'es-ES' : 'en-GB');
+const intlLocale = (locale: Locale) => LOCALE_TAGS[locale];
 
 export function formatMoney(value: number | undefined, locale: Locale, currency = 'EUR'): string {
   if (value === undefined) return '';

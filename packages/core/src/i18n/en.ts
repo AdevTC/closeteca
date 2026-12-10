@@ -167,7 +167,7 @@ export const en: Messages = {
     snow: 'snowy',
     storm: 'stormy',
     headline: '{{temp}}° and {{condition}}',
-    range: 'Low {{min}}°, high {{max}}°',
+    range: 'Low {{min}}°, high {{max}}°',
     rainChance: '{{value}}% chance of rain',
     adviceHot: 'Light fabrics and light colors.',
     adviceMild: 'A thin layer in case it cools down.',

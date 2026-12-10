@@ -19,6 +19,7 @@ describe('legal', () => {
   it('links to the pages in the reader’s language', () => {
     expect(legalUrl('privacy', 'es')).toBe('https://closeteca.com/es/privacy');
     expect(legalUrl('delete-account', 'en')).toBe('https://closeteca.com/en/delete-account');
+    expect(legalUrl('terms', 'fr')).toBe('https://closeteca.com/en/terms');
   });
 
   it('asks to accept until the current version is on the profile', () => {

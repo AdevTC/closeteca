@@ -35,7 +35,7 @@ closeteca/
 | Imágenes | `expo-image` | Caché en disco, transiciones, blurhash |
 | Iconos | `expo-symbols` | SF Symbols en iOS, Material Symbols en Android y web |
 | Estado | Zustand 5 + persistencia en AsyncStorage | Simple, rápido, persistente, funciona en web |
-| i18n | i18next + `expo-localization` | ES/EN con detección del dispositivo y cambio en caliente |
+| i18n | i18next + `expo-localization` | ES, EN, FR, IT, DE y PT con detección del dispositivo y cambio en caliente |
 | Cámara | `expo-camera` + `expo-image-picker` + `expo-image-manipulator` | Foto, galería, recortes |
 | Recorte en el móvil | ML Kit Subject Segmentation (Android, módulo local `subject-cutout`) | Vista previa del escaneo sin fondo |
 | Tiempo | Open-Meteo (sin clave) + `expo-location` | Outfits según temperatura y lluvia |
@@ -68,8 +68,10 @@ NDK 27.1; Gradle los descarga solo la primera vez. `node scripts/android.mjs`:
 - `dev`: build de depuración con Metro y recarga en caliente (`npx expo run:android`). Reenvía el
   puerto 54321 para que el emulador llegue al Supabase local de `.env.local`.
 
-`apps/mobile/android` se genera con `npx expo prebuild` y no se sube a git; después de cambiar
-`app.json` o un plugin, regenéralo con `npx expo prebuild --platform android --clean`. Los textos de
+`apps/mobile/android` se genera con `npx expo prebuild` y no se sube a git; `apk` lo regenera cuando
+cambia aquello de lo que sale (`app.json`, `package.json`, `locales/`, `plugins/` o los iconos), y no
+en cada build, porque Gradle lo recompilaría casi todo. Si quitas un plugin o un permiso, bórralo
+antes con `npx expo prebuild --platform android --clean`. Los textos de
 `apps/mobile/locales/*.json` (nombre y permisos) van dentro de `"ios"`: lo que queda fuera también se
 copia a los recursos de Android, y el lint de la build de release lo rechaza. En Windows, el
 C++ de Reanimated y Gesture Handler genera rutas de más de 260 caracteres: hacen falta las rutas
@@ -446,9 +448,38 @@ la app.
   cuenta de Apple Developer y el App Group. `garmentSvg` y `lookForDay` ya están en el core para
   reutilizarlos.
 
+## Idiomas
+
+La app habla español, inglés, francés, italiano, alemán y portugués de Portugal, en el registro
+de tú en todos.
+
+- **Textos.** Un diccionario por idioma en `packages/core/src/i18n/`; el español es el original y
+  los demás tienen su tipo (`Messages`). `i18n.test.ts` comprueba que todos tienen las mismas
+  claves, los mismos `{{valores}}` y etiquetas, y que el francés lleva espacio fino antes de
+  `? ! : ;` y dentro de « ».
+- **Qué idioma.** El primero de los idiomas del móvil que hablamos (`pickLocale`); si no hablamos
+  ninguno, inglés. En Perfil se elige «Sistema» o uno de los seis. Android 13+ también lo deja
+  elegir en los ajustes de la app (`supportedLocales` de `expo-localization`).
+- **Plurales y fechas.** i18next recibe la etiqueta completa (`LOCALE_TAGS`): con `pt-PT` «0
+  peças» es plural, como en Portugal (en Brasil sería singular). Fechas, precios y horas usan la
+  misma etiqueta.
+- **Textos del sistema** (permisos de iOS, nombre del widget de Android): `apps/mobile/locales/`.
+- **Servidor.** `_shared/locale.ts` copia la lista de idiomas para las Edge Functions (el test de
+  paridad avisa). Claude escribe nombres y tejidos en el idioma de quien escanea o importa; las
+  notificaciones van en el idioma de cada móvil; `profiles` y `push_tokens` guardan uno de los
+  seis (`supported_locale()` convierte cualquier otro en inglés). El correo del código elige
+  asunto y texto por el idioma con el que se creó la cuenta.
+- **Enlaces de tienda.** `guessFromLink` entiende las palabras de los seis idiomas, también las
+  compuestas del alemán («Lederjacke» es una chaqueta y «Jeansjacke», además, vaquera).
+- **Añadir un idioma:** su diccionario y su entrada en `MESSAGES`, `LOCALES`, `LOCALE_NAMES` y
+  `LOCALE_TAGS`; su `locales/<xx>.json` y su código en `app.json`; `_shared/locale.ts` y
+  `ACTIVITY_COPY`; una migración que lo admita en `supported_locale()` y en los dos `check`; la
+  plantilla del correo; y sus palabras en `links.ts`.
+
 ## Legal
 
-- **Páginas** en la landing, en los dos idiomas: `/privacy`, `/terms` y `/delete-account` (la URL
+- **Páginas** en la landing, en español e inglés (desde la app, los demás idiomas abren las
+  inglesas): `/privacy`, `/terms` y `/delete-account` (la URL
   que pide Google Play). El texto vive en `apps/web/src/app/[lang]/legal-content.ts` y describe lo
   que hace el código: si cambias qué datos se guardan o a quién se envían, cámbialo también allí.
   Los datos del titular salen de variables del servidor (`LEGAL_*`); sin ellas, corchetes y un

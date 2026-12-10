@@ -147,11 +147,12 @@ export function useReminderEngine(): void {
         s.wearLogs !== prev.wearLogs ||
         s.todaySeed !== prev.todaySeed ||
         s.settings.reminders !== prev.settings.reminders ||
-        s.settings.reminderTimes !== prev.settings.reminderTimes ||
-        s.settings.language !== prev.settings.language
+        s.settings.reminderTimes !== prev.settings.reminderTimes
       )
         soon();
     });
+    // The language may change without the setting (the phone's, with "System").
+    i18n.on('languageChanged', soon);
     // Coming back (a new day, a changed setting) and leaving (the latest state) both re-plan.
     // Leaving can't wait: the phone may pause the app right after.
     const appState = AppState.addEventListener('change', (state) => {
@@ -162,6 +163,7 @@ export function useReminderEngine(): void {
     return () => {
       clearTimeout(timer);
       unsubscribe();
+      i18n.off('languageChanged', soon);
       appState.remove();
       permission();
     };

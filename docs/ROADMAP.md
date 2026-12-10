@@ -103,4 +103,6 @@ Oculta en la v1 (`FEATURES.marketplace` en `@closeteca/core`): se enciende cuand
   armario: con cuánto combina, si ya tienes algo igual, si llena un hueco y el coste por uso estimado
 - [ ] Armarios familiares (plan familia)
 - [ ] Importación desde correos de confirmación de pedidos
-- [ ] Más idiomas (FR, IT, DE, PT)
+- [x] Más idiomas en la app: francés, italiano, alemán y portugués (de Portugal), también en el
+  escaneo, las notificaciones, el correo del código y los enlaces de tienda
+- [ ] La landing en francés, italiano, alemán y portugués

@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
 
 import { isPublicAddress, parsePrice, readProduct } from '../../../supabase/functions/_shared/product.ts';
+import { COLOR_FAMILIES } from './colors';
 import { guessFromLink, productUrl, readsOnDevice, shopLabel, staysInShop, storeName } from './links';
+import type { Locale } from './types';
 
 describe('productUrl', () => {
   it('finds the link in what a shop app shares', () => {
@@ -105,6 +107,56 @@ describe('guessFromLink', () => {
 
   it('falls back to the category name when nothing says more', () => {
     expect(guessFromLink('https://www.hm.com/es_es/productpage.1234567001.html', 'es')).toMatchObject({ name: 'Camiseta', category: 'tshirt', colors: ['#8E9096'] });
+  });
+
+  it('reads slugs in French, Italian, German and Portuguese', () => {
+    const family = (text: string, locale: Locale) => guessFromLink(text, locale)!.colors.map((hex) => COLOR_FAMILIES.find((f) => f.hex === hex)?.id);
+    expect(guessFromLink('https://www.sezane.com/fr/product/collection/robe-fleurie-rose', 'fr')).toMatchObject({ category: 'dress', pattern: 'printed', name: 'Robe fleurie rose' });
+    expect(guessFromLink('https://www.zalando.fr/levis-501-jean-droit-bleu-le221n0.html', 'fr')).toMatchObject({ category: 'jeans', pattern: 'denim' });
+    expect(guessFromLink('https://www.example.it/stivaletti-in-pelle-marroni', 'it')).toMatchObject({ category: 'boots' });
+    expect(guessFromLink('https://www.example.it/scarpe-da-ginnastica-bianche', 'it')?.category).toBe('sneakers');
+    expect(family('https://www.ovs.it/it/uomo/pantaloni-chino-blu-navy-123.html', 'it')).toEqual(['navy']);
+    expect(guessFromLink('https://www.example.pt/calcoes-de-banho-azul-marinho', 'pt')?.category).toBe('shorts');
+    expect(guessFromLink('https://www.zara.com/pt/pt/calcas-de-ganga-straight-p123.html', 'pt')).toMatchObject({ category: 'jeans', pattern: 'denim' });
+    expect(family('https://www.example.pt/camisola-gola-alta-preta', 'pt')).toEqual(['black']);
+  });
+
+  it('reads German compounds by their last part, and the pattern by their first', () => {
+    expect(guessFromLink('https://www.aboutyou.de/p/only/lederjacke-schwarz-123', 'de')).toMatchObject({ category: 'jacket', pattern: 'solid' });
+    expect(guessFromLink('https://www.zalando.de/levis-jeansjacke-blau-le222.html', 'de')).toMatchObject({ category: 'jacket', pattern: 'denim' });
+    expect(guessFromLink('https://www.example.de/damen-jeanshose-blau', 'de')?.category).toBe('jeans');
+    expect(guessFromLink('https://www.example.de/minirock-kariert-rot', 'de')).toMatchObject({ category: 'skirt', pattern: 'checked' });
+    // Whole words win over their last part: a Strickjacke is a cardigan, a Daunenjacke a coat.
+    expect(guessFromLink('https://www.example.de/strickjacke-beige', 'de')?.category).toBe('sweater');
+    expect(guessFromLink('https://www.example.de/daunenjacke-marineblau', 'de')?.category).toBe('coat');
+    expect(guessFromLink('https://www.example.de/handschuhe-leder', 'de')?.category).toBe('accessory');
+    expect(guessFromLink('https://www.example.de/herren-strickpullover-dunkelgruen-123', 'de')).toMatchObject({ category: 'sweater', pattern: 'knit', colors: [COLOR_FAMILIES.find((f) => f.id === 'green')!.hex] });
+    expect(guessFromLink('https://www.example.de/weiße-sneaker', 'de')).toMatchObject({ category: 'sneakers', colors: [COLOR_FAMILIES.find((f) => f.id === 'white')!.hex] });
+  });
+
+  it('calls a knitted jacket a cardigan, but not a knitted blazer', () => {
+    expect(guessFromLink('https://www.zara.com/es/es/chaqueta-de-punto-p1.html', 'es')?.category).toBe('sweater');
+    expect(guessFromLink('https://www.example.pt/casaco-de-malha-cinzento', 'pt')?.category).toBe('sweater');
+    expect(guessFromLink('https://www.zara.com/es/es/americana-de-punto-p1.html', 'es')?.category).toBe('jacket');
+  });
+
+  it('takes "azul marino" and "verde oliva" as one colour', () => {
+    const family = (text: string) => guessFromLink(text, 'es')!.colors.map((hex) => COLOR_FAMILIES.find((f) => f.hex === hex)?.id);
+    expect(family('https://www.zara.com/es/es/camisa-azul-marino-p1.html')).toEqual(['navy']);
+    expect(family('https://www.zara.com/es/es/pantalon-verde-oliva-p1.html')).toEqual(['olive']);
+    expect(family('https://www.asos.com/x/shorts-navy-blue/prd/1')).toEqual(['navy']);
+    expect(family('https://www.zara.com/es/es/camisa-rayas-azul-blanco-p1.html')).toEqual(['blue', 'white']);
+  });
+
+  it('keeps words that mean something else elsewhere from naming the garment', () => {
+    expect(guessFromLink('https://www.asos.com/x/pull-on-shorts-navy/prd/1', 'en')?.category).toBe('shorts');
+    expect(guessFromLink('https://www.example.com/rock-band-t-shirt-black', 'en')?.category).toBe('tshirt');
+    expect(guessFromLink('https://www.example.es/vaquero-cintura-alta', 'es')?.category).toBe('jeans');
+  });
+
+  it('falls back to the category name in the reader’s language', () => {
+    expect(guessFromLink('https://www.hm.com/de_de/productpage.1234567001.html', 'de')?.name).toBe('T-Shirt');
+    expect(guessFromLink('https://www.hm.com/pt_pt/productpage.1234567001.html', 'pt')?.name).toBe('T-shirt');
   });
 
   it('is null without a link', () => expect(guessFromLink('chaqueta negra', 'es')).toBeNull());

@@ -1,4 +1,4 @@
-import { computeStyleDNA, profileUrl, shopLink } from '@closeteca/core';
+import { computeStyleDNA, midSentence, profileUrl, shopLink } from '@closeteca/core';
 import { router, useLocalSearchParams } from 'expo-router';
 import * as WebBrowser from 'expo-web-browser';
 import { useState } from 'react';
@@ -25,7 +25,7 @@ export default function FriendScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const mode = useSocialMode();
   const { page, loading, failed, reload } = usePerson(id, mode);
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
@@ -80,7 +80,7 @@ export default function FriendScreen() {
               {person.isPrivate ? <Icon name="lock" size={14} color={colors.textMuted} /> : null}
               <Txt variant="label" color="textMuted">
                 @{person.handle}
-                {dna ? `, ${t(`style.${dna.primary}`).toLowerCase()}` : ''}
+                {dna ? `, ${midSentence(t(`style.${dna.primary}`), locale)}` : ''}
               </Txt>
             </View>
             {page.counts ? (

@@ -6,6 +6,7 @@
 
 import { ACTIVITY_COPY, DEFAULT_PUSH_PREFS, activityPath, fill, isActivityKind, pushCategory } from '../_shared/activity.ts';
 import { adminClient, fail, json } from '../_shared/http.ts';
+import { requestLocale } from '../_shared/locale.ts';
 
 // EXPO_PUSH_URL only exists to point local tests at a stand-in.
 const EXPO_PUSH_URL = Deno.env.get('EXPO_PUSH_URL') ?? 'https://exp.host/--/api/v2/push/send';
@@ -97,7 +98,7 @@ Deno.serve(async (req) => {
     const url = activityPath(kind, { actorId: item.actor_id, wearLogId: item.wear_log_id ?? undefined, questionId: item.question_id ?? undefined });
     const messages: PushMessage[] = tokens.data.map((t) => ({
       to: t.token,
-      title: fill(ACTIVITY_COPY[t.locale === 'en' ? 'en' : 'es'][kind], values),
+      title: fill(ACTIVITY_COPY[requestLocale(t.locale)][kind], values),
       ...(item.preview ? { body: item.preview } : {}),
       data: { url, activityId: item.id },
       sound: 'default',

@@ -6,6 +6,7 @@ import {
   computeStyleDNA,
   familyDef,
   garmentRoom,
+  midSentence,
   newId,
   type CategoryId,
   type ColorFamily,
@@ -49,7 +50,7 @@ export default function ShouldIBuyScreen() {
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
   const describe = (k: CategoryId, f: ColorFamily) => {
-    const name = t('purchase.name', { kind: t(`category.${k}`).toLocaleLowerCase(locale), colour: t(`color.${f}`).toLocaleLowerCase(locale) });
+    const name = t('purchase.name', { kind: midSentence(t(`category.${k}`), locale), colour: midSentence(t(`color.${f}`), locale) });
     return name.charAt(0).toLocaleUpperCase(locale) + name.slice(1);
   };
   const { from } = useLocalSearchParams<{ from?: string }>();

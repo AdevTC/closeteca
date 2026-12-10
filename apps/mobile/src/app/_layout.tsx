@@ -4,6 +4,7 @@ import { BigShoulders_700Bold, BigShoulders_800ExtraBold, useFonts } from '@expo
 import { InstrumentSans_400Regular, InstrumentSans_500Medium, InstrumentSans_600SemiBold, InstrumentSans_700Bold } from '@expo-google-fonts/instrument-sans';
 import { isPlaceholderHandle, needsTermsAcceptance } from '@closeteca/core';
 import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from 'expo-router';
+import { useLocales } from 'expo-localization';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, useState } from 'react';
@@ -11,7 +12,7 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 import { ToastHost } from '@/components/ui/bits';
 import { startAuthListener, useAuth } from '@/lib/auth';
-import { i18n, resolveLocale } from '@/lib/i18n';
+import { i18n, i18nLanguage, phoneLocale } from '@/lib/i18n';
 import { useLiveSync } from '@/lib/live';
 import { useNotificationRouting } from '@/lib/notifications';
 import { ShopPageReader } from '@/lib/page-reader';
@@ -56,10 +57,12 @@ function useAccess() {
 
 function useLanguageSync() {
   const pref = useCloset((s) => s.settings.language);
+  // Re-read when the phone's language changes, or the app's own one in Android's settings.
+  const phone = phoneLocale(useLocales());
   useEffect(() => {
-    const next = resolveLocale(pref);
+    const next = i18nLanguage(pref === 'system' ? phone : pref);
     if (i18n.language !== next) void i18n.changeLanguage(next);
-  }, [pref]);
+  }, [pref, phone]);
 }
 
 export default function RootLayout() {

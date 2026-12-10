@@ -2,6 +2,8 @@
 // packages/core/src/activity.ts and the `activity.text_*` strings of its i18n;
 // packages/core/src/backend-parity.test.ts fails if they drift apart.
 
+import type { Locale } from './locale.ts';
+
 export const ACTIVITY_KINDS = ['follow_request', 'follow_accepted', 'new_follower', 'comment', 'like', 'question', 'answer'] as const;
 export type ActivityKind = (typeof ACTIVITY_KINDS)[number];
 
@@ -43,7 +45,7 @@ export function activityPath(kind: ActivityKind, t: { actorId: string; wearLogId
   }
 }
 
-export const ACTIVITY_COPY: Record<'es' | 'en', Record<ActivityKind, string>> = {
+export const ACTIVITY_COPY: Record<Locale, Record<ActivityKind, string>> = {
   es: {
     follow_request: '{{name}} quiere seguirte',
     follow_accepted: '{{name}} ha aceptado tu solicitud',
@@ -61,6 +63,42 @@ export const ACTIVITY_COPY: Record<'es' | 'en', Record<ActivityKind, string>> = 
     like: '{{name}} likes your outfit',
     question: '{{name}} wants to know where “{{subject}}” is from',
     answer: '{{name}} told you where “{{subject}}” is from',
+  },
+  fr: {
+    follow_request: '{{name}} veut te suivre',
+    follow_accepted: '{{name}} a accepté ta demande',
+    new_follower: '{{name}} a commencé à te suivre',
+    comment: '{{name}} a commenté ta tenue',
+    like: '{{name}} aime ta tenue',
+    question: '{{name}} veut savoir d’où vient « {{subject}} »',
+    answer: '{{name}} t’a dit d’où vient « {{subject}} »',
+  },
+  it: {
+    follow_request: '{{name}} vuole seguirti',
+    follow_accepted: '{{name}} ha accettato la tua richiesta',
+    new_follower: '{{name}} ha iniziato a seguirti',
+    comment: '{{name}} ha commentato il tuo outfit',
+    like: 'A {{name}} piace il tuo outfit',
+    question: '{{name}} vuole sapere da dove viene «{{subject}}»',
+    answer: '{{name}} ti ha detto da dove viene «{{subject}}»',
+  },
+  de: {
+    follow_request: '{{name}} möchte dir folgen',
+    follow_accepted: '{{name}} hat deine Anfrage angenommen',
+    new_follower: '{{name}} folgt dir jetzt',
+    comment: '{{name}} hat dein Outfit kommentiert',
+    like: '{{name}} gefällt dein Outfit',
+    question: '{{name}} möchte wissen, woher „{{subject}}“ ist',
+    answer: '{{name}} hat dir gesagt, woher „{{subject}}“ ist',
+  },
+  pt: {
+    follow_request: '{{name}} quer seguir-te',
+    follow_accepted: '{{name}} aceitou o teu pedido',
+    new_follower: '{{name}} começou a seguir-te',
+    comment: '{{name}} comentou o teu look',
+    like: '{{name}} gosta do teu look',
+    question: '{{name}} quer saber de onde é «{{subject}}»',
+    answer: '{{name}} disse-te de onde é «{{subject}}»',
   },
 };
 
