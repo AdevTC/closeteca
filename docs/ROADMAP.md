@@ -44,7 +44,8 @@ Cada fase termina con algo que se puede usar y enseñar. Las casillas marcadas y
   los días de lluvia, nieve, frío o calor, "hoy llueve: aquí tu outfit" (7:30), que es el mismo que
   luego enseña Hoy. Funcionan sin cuenta y sin conexión
 - [x] Elegir la hora de los recordatorios (el del outfit, también la víspera por la tarde)
-- [ ] Widgets de iOS/Android con el outfit del día
+- [x] Widget de Android con el outfit del día y el tiempo (se redibuja solo cada media hora; Perfil → Widget)
+- [ ] Lo mismo en iOS con `expo-widgets` (necesita Apple Developer y un App Group)
 
 ## Fase 2 — Social
 

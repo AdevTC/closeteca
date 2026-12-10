@@ -86,6 +86,44 @@
             ]
           }
         }
+      ],
+      [
+        "react-native-android-widget",
+        {
+          "fonts": [
+            "../../node_modules/@expo-google-fonts/big-shoulders/800ExtraBold/BigShoulders_800ExtraBold.ttf",
+            "../../node_modules/@expo-google-fonts/instrument-sans/400Regular/InstrumentSans_400Regular.ttf",
+            "../../node_modules/@expo-google-fonts/instrument-sans/500Medium/InstrumentSans_500Medium.ttf",
+            "../../node_modules/@expo-google-fonts/instrument-sans/600SemiBold/InstrumentSans_600SemiBold.ttf"
+          ],
+          "widgets": [
+            {
+              "name": "Outfit",
+              "label": "@string/widget_outfit_label",
+              "description": "Lo que te toca ponerte hoy, con el tiempo. Tócalo para abrir Closeteca.",
+              "minWidth": "180dp",
+              "minHeight": "110dp",
+              "targetCellWidth": 4,
+              "targetCellHeight": 2,
+              "resizeMode": "horizontal|vertical",
+              "updatePeriodMillis": 1800000,
+              "previewImage": "./assets/widget/outfit-preview.png"
+            }
+          ]
+        }
+      ],
+      [
+        "./plugins/with-android-strings",
+        {
+          "widget_outfit_label": "Outfit de hoy"
+        }
+      ],
+      [
+        "./plugins/with-android-drawables",
+        {
+          "drawable-xxhdpi/outfit_preview.png": "./assets/widget/outfit-preview.png",
+          "drawable-b+en-xxhdpi/outfit_preview.png": "./assets/widget/outfit-preview-en.png"
+        }
       ]
     ],
     "experiments": {

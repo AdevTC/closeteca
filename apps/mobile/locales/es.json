@@ -4,5 +4,9 @@
     "NSCameraUsageDescription": "Closeteca usa la cámara para fotografiar tu ropa. La foto se procesa y se borra; solo guardamos los recortes de las prendas.",
     "NSPhotoLibraryUsageDescription": "Closeteca lee las fotos que elijas para añadir tu ropa al armario.",
     "NSLocationWhenInUseUsageDescription": "Closeteca usa tu ubicación aproximada para proponerte outfits según el tiempo de hoy."
+  },
+  "android": {
+    "widget_outfit_label": "Outfit de hoy",
+    "widget_outfit_description": "Lo que te toca ponerte hoy, con el tiempo. Tócalo para abrir Closeteca."
   }
 }

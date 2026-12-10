@@ -20,6 +20,7 @@ import { useCloset } from '@/lib/store';
 import { isDemoMode } from '@/lib/supabase';
 import { useSyncEngine } from '@/lib/sync';
 import { AppThemeProvider, useTheme } from '@/lib/theme';
+import { useOutfitWidget } from '@/widget/use-outfit-widget';
 
 void SplashScreen.preventAutoHideAsync();
 
@@ -98,6 +99,7 @@ function Navigation() {
   useLiveSync(useCloset((s) => (access.signedIn ? (s.account?.userId ?? null) : null)));
   useNotificationRouting();
   useReminderEngine();
+  useOutfitWidget();
   const base = theme.name === 'dark' ? DarkTheme : DefaultTheme;
   const navTheme = {
     ...base,

@@ -12,6 +12,7 @@ import { Button } from '@/components/ui/button';
 import { ModalHeader, Section } from '@/components/ui/screen';
 import { Segmented } from '@/components/ui/segmented';
 import { Txt } from '@/components/ui/text';
+import { WidgetSection } from '@/components/widget-section';
 import { confirmDestructive, toast } from '@/lib/feedback';
 import { formatMoney, localToday } from '@/lib/format';
 import { useI18n } from '@/lib/i18n';
@@ -145,6 +146,7 @@ export default function ProfileScreen() {
         <ModerationEntry />
         <PrivacySection />
         <NotificationsSection />
+        <WidgetSection />
 
         <Section title={t('profile.settings')}>
           <View style={{ gap: 8 }}>

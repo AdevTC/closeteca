@@ -182,6 +182,14 @@ export const es = {
     formality: 'Encaja con la ocasión',
     style: 'Muy de tu estilo',
   },
+  widget: {
+    title: 'Widget',
+    body: 'Tu outfit de hoy y el tiempo en la pantalla de inicio, al día aunque no abras la app.',
+    add: 'Añadir a la pantalla de inicio',
+    addByHand: 'Mantén pulsada la pantalla de inicio, toca Widgets y busca Closeteca.',
+    range: '{{min}}–{{max}}°',
+    label: '{{day}}. {{title}}: {{pieces}}',
+  },
   today: {
     greetingMorning: 'Buenos días, {{name}}',
     greetingAfternoon: 'Buenas tardes, {{name}}',
