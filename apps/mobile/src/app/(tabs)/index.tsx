@@ -18,12 +18,14 @@ import { localToday, longToday } from '@/lib/format';
 import { useI18n } from '@/lib/i18n';
 import { STATUS_ICONS } from '@/lib/icons';
 import { useSampleMode, useCloset } from '@/lib/store';
+import { useStoreShots } from '@/lib/store-shots';
 import { useTheme } from '@/lib/theme';
 import { useForecast } from '@/lib/use-forecast';
 
 export default function TodayScreen() {
   const { t, locale } = useI18n();
   const sample = useSampleMode();
+  const storeShots = useStoreShots((s) => s.on);
   const { colors, status: tones } = useTheme();
   const { width } = useWindowDimensions();
   const garments = useCloset((s) => s.garments);
@@ -76,7 +78,7 @@ export default function TodayScreen() {
         </Pressable>
       </View>
 
-      {sample ? (
+      {sample && !storeShots ? (
         <View style={{ marginTop: -12 }}>
           <Chip label={t('common.demoBadge')} icon="bolt" tone={colors.brass} />
         </View>

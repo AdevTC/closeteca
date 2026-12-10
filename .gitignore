@@ -6,3 +6,6 @@ node_modules/
 coverage/
 supabase/.temp/
 supabase/.branches/
+
+# Store screenshots: made by scripts/store-screenshots.mjs
+apps/mobile/store/screenshots/
