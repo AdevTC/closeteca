@@ -1,8 +1,8 @@
 import { statusColors, type CategoryId, type GarmentStatus, type Pattern } from '@closeteca/core';
-import Link from 'next/link';
 import { notFound } from 'next/navigation';
 
 import { Garment } from '@/components/garment';
+import { LanguageMenu } from '@/components/language-menu';
 import { QrTag } from '@/components/qr-tag';
 import { SiteFooter } from '@/components/site-footer';
 import { StoreButtons } from '@/components/store-buttons';
@@ -27,7 +27,6 @@ export default async function Home({ params }: PageProps<'/[lang]'>) {
   const { lang } = await params;
   if (!hasLocale(lang)) notFound();
   const t = getDictionary(lang);
-  const other = lang === 'es' ? 'en' : 'es';
 
   return (
     <>
@@ -36,9 +35,7 @@ export default async function Home({ params }: PageProps<'/[lang]'>) {
         <nav className="masthead__nav">
           <a href="#features">{t.nav.features}</a>
           <a href="#pricing">{t.nav.pricing}</a>
-          <Link href={`/${other}`} hrefLang={other} lang={other}>
-            {t.nav.otherLanguage}
-          </Link>
+          <LanguageMenu lang={lang} />
           <a href="#download" className="masthead__download only-mobile">
             {t.nav.download}
           </a>

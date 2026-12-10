@@ -471,17 +471,23 @@ de tú en todos.
   asunto y texto por el idioma con el que se creó la cuenta.
 - **Enlaces de tienda.** `guessFromLink` entiende las palabras de los seis idiomas, también las
   compuestas del alemán («Lederjacke» es una chaqueta y «Jeansjacke», además, vaquera).
+- **La landing** (`apps/web`) habla los mismos seis, en `/es`, `/en`, `/fr`, `/it`, `/de` y `/pt`
+  (`dictionaries/`, uno por idioma). `proxy.ts` manda la raíz al idioma del navegador: español si
+  no dice ninguno, inglés si solo pide idiomas que no hablamos. Se cambia en el menú de la cabecera
+  o en el pie, sin salir de la página.
 - **Añadir un idioma:** su diccionario y su entrada en `MESSAGES`, `LOCALES`, `LOCALE_NAMES` y
   `LOCALE_TAGS`; su `locales/<xx>.json` y su código en `app.json`; `_shared/locale.ts` y
   `ACTIVITY_COPY`; una migración que lo admita en `supported_locale()` y en los dos `check`; la
-  plantilla del correo; y sus palabras en `links.ts`.
+  plantilla del correo; sus palabras en `links.ts`; y su diccionario de la landing.
 
 ## Legal
 
-- **Páginas** en la landing, en español e inglés (desde la app, los demás idiomas abren las
-  inglesas): `/privacy`, `/terms` y `/delete-account` (la URL
+- **Páginas** en la landing: `/privacy`, `/terms` y `/delete-account` (la URL
   que pide Google Play). El texto vive en `apps/web/src/app/[lang]/legal-content.ts` y describe lo
   que hace el código: si cambias qué datos se guardan o a quién se envían, cámbialo también allí.
+  Está en español e inglés; en francés, italiano, alemán y portugués la página sale en su idioma con
+  el texto inglés y un aviso, hasta que un abogado revise cada traducción. La app abre la del idioma
+  de cada uno.
   Los datos del titular salen de variables del servidor (`LEGAL_*`); sin ellas, corchetes y un
   aviso de borrador. El aviso desaparece con `LEGAL_REVIEWED=true`, tras revisarlo un abogado.
 - **Aceptación** (App Store, guía 1.2): `TERMS_VERSION` en `@closeteca/core` es la fecha del último

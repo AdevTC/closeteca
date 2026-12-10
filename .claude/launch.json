@@ -2,6 +2,7 @@
   "version": "0.0.1",
   "configurations": [
     { "name": "mobile-web", "runtimeExecutable": "node", "runtimeArgs": ["C:/Users/adria/Claude Code/Vaultrobe/scripts/dev.mjs", "mobile"], "port": 8081 },
-    { "name": "landing", "runtimeExecutable": "node", "runtimeArgs": ["C:/Users/adria/Claude Code/Vaultrobe/scripts/dev.mjs", "landing"], "port": 3000 }
+    { "name": "landing", "runtimeExecutable": "node", "runtimeArgs": ["C:/Users/adria/Claude Code/Vaultrobe/scripts/dev.mjs", "landing"], "port": 3000 },
+    { "name": "landing-demo", "runtimeExecutable": "node", "runtimeArgs": ["C:/Users/adria/Claude Code/Vaultrobe/scripts/dev.mjs", "landing-demo"], "port": 3000 }
   ]
 }

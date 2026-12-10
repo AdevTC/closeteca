@@ -5,7 +5,7 @@ import { notFound } from 'next/navigation';
 import { SITE_URL } from '@/lib/site';
 
 import '../globals.css';
-import { getDictionary, hasLocale, LOCALES } from './dictionaries';
+import { getDictionary, hasLocale, LOCALES, ogLocale } from './dictionaries';
 
 const display = Big_Shoulders({ subsets: ['latin'], variable: '--font-display', axes: ['opsz'], adjustFontFallback: false, fallback: ['Arial Narrow', 'sans-serif'] });
 const body = Instrument_Sans({ subsets: ['latin'], variable: '--font-body' });
@@ -22,8 +22,8 @@ export async function generateMetadata({ params }: LayoutProps<'/[lang]'>): Prom
     metadataBase: new URL(SITE_URL),
     title: dict.meta.title,
     description: dict.meta.description,
-    alternates: { canonical: `/${lang}`, languages: { es: '/es', en: '/en' } },
-    openGraph: { title: dict.meta.title, description: dict.meta.description, siteName: 'Closeteca', locale: lang === 'es' ? 'es_ES' : 'en_GB', type: 'website' },
+    alternates: { canonical: `/${lang}`, languages: Object.fromEntries(LOCALES.map((l) => [l, `/${l}`])) },
+    openGraph: { title: dict.meta.title, description: dict.meta.description, siteName: 'Closeteca', locale: ogLocale(lang), alternateLocale: LOCALES.filter((l) => l !== lang).map(ogLocale), type: 'website' },
   };
 }
 

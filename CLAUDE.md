@@ -29,7 +29,8 @@ cuentas, publicar).
 
 1. Lógica de negocio en `@closeteca/core`, nunca dentro de componentes.
 2. Todo texto visible pasa por i18n (`packages/core/src/i18n/{es,en,fr,it,de,pt}.ts`), en los seis
-   idiomas; `i18n.test.ts` avisa si falta una clave o un `{{valor}}`.
+   idiomas; `i18n.test.ts` avisa si falta una clave o un `{{valor}}`. La landing tiene los suyos en
+   `apps/web/src/app/[lang]/dictionaries/`, tipados contra el español.
 3. Colores, radios y tipografía solo desde los tokens del tema (`useTheme()`); nada de hex sueltos.
 4. Todo debe funcionar en modo demo (sin claves) y en oscuro y claro.
 5. Instala dependencias de la app con `npx expo install` dentro de `apps/mobile`.
@@ -49,7 +50,7 @@ npm run web               # landing en http://localhost:3000
 npm run typecheck         # TypeScript en todos los paquetes
 npm test                  # tests del dominio (incluye paridad del vocabulario con las Edge Functions)
 node scripts/dev.mjs mobile   # Expo web en :8081 desde cualquier carpeta (lo usa la vista previa)
-node scripts/dev.mjs landing  # landing en :3000
+node scripts/dev.mjs landing  # landing en :3000 (landing-demo: sin Supabase, con perfiles de ejemplo)
 node scripts/android.mjs emulator|apk|install|dev [--local]  # emulador, APK (ver ARCHITECTURE)
 npx supabase start        # Supabase local en Docker (API :54321, correos de prueba en Mailpit :54324)
 npx supabase test db      # pruebas de RLS y sincronización (supabase/tests/database)
