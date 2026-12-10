@@ -232,14 +232,14 @@ export function generateOutfits(garments: Garment[], ctx: OutfitContext, count =
 
   candidates.sort((a, b) => b.score - a.score);
 
-  // Diversity: avoid suggesting two looks built on the same main piece.
+  // Diversity: avoid suggesting two looks built on the same main piece. A forced piece is in all of
+  // them, so then it's whatever goes with it that has to change: its top, else its bottom.
+  const forcedIds = new Set(forced.map((g) => g.id));
   const result: ScoredOutfit[] = [];
   const usedMain = new Set<string>();
   for (const c of candidates) {
-    const main = c.garmentIds.find((id) => {
-      const g = byId.get(id);
-      return g && ['top', 'onepiece'].includes(slotOf(g.category));
-    });
+    const free = c.garmentIds.map((id) => byId.get(id)).filter((g): g is Garment => !!g && !forcedIds.has(g.id));
+    const main = (free.find((g) => ['top', 'onepiece'].includes(slotOf(g.category))) ?? free.find((g) => slotOf(g.category) === 'bottom'))?.id;
     if (main && usedMain.has(main) && candidates.length > count * 3) continue;
     if (main) usedMain.add(main);
     result.push(c);

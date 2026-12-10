@@ -45,7 +45,7 @@ describe('checkPurchase', () => {
     expect(check.similar).toEqual([]);
     expect(check.matchShare).toBeGreaterThanOrEqual(0.5);
     expect(check.verdict).toBe('go');
-    expect(check.outfits.length).toBeGreaterThan(0);
+    expect(check.outfits).toHaveLength(3);
     for (const ids of check.outfits) expect(ids).toContain('candidate');
     expect(check.matches.map((m) => m.slot)).toEqual(['bottom', 'shoes', 'outer']);
   });

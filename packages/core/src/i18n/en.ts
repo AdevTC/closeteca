@@ -541,6 +541,7 @@ export const en: Messages = {
       shoes: 'Shoes',
       accessory: 'Accessories',
     },
+    similarTitle: 'Like it in your closet',
     similar_one: 'You already have {{count}} like it',
     similar_other: 'You already have {{count}} like it',
     noSimilar: 'Nothing like it in your closet.',

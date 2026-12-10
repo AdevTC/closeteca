@@ -124,6 +124,15 @@ describe('outfits', () => {
     expect(outfits.every((o) => o.garmentIds.includes(jacket.id))).toBe(true);
   });
 
+  it('still gives several different looks around a forced top', () => {
+    const tee = byName('Camiseta blanca básica');
+    const outfits = generateOutfits(closet, { date: TODAY, weather, seed: 1, include: [tee.id] }, 3);
+    expect(outfits).toHaveLength(3);
+    expect(outfits.every((o) => o.garmentIds.includes(tee.id))).toBe(true);
+    const bottoms = outfits.map((o) => o.garmentIds.find((id) => slotOf(closet.find((g) => g.id === id)!.category) === 'bottom'));
+    expect(new Set(bottoms).size).toBe(3);
+  });
+
   it('returns nothing when there are no clean bottoms', () => {
     const dirty: Garment[] = closet.map((g) => (['jeans', 'trousers', 'shorts'].includes(g.category) ? { ...g, status: 'basket' } : g));
     expect(generateOutfits(dirty, { date: TODAY, weather, seed: 1 })).toEqual([]);

@@ -311,7 +311,7 @@ export default function ScanReviewScreen() {
                 </View>
                 <Button
                   label={t('purchase.open')}
-                  icon="question"
+                  icon="bag"
                   variant="secondary"
                   onPress={() => {
                     offerCandidate(items[0]!);

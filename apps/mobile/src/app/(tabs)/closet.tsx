@@ -48,7 +48,7 @@ export default function ClosetScreen() {
       subtitle={t('common.garments', { count: garments.length })}
       right={
         <View style={{ flexDirection: 'row', gap: 8 }}>
-          <IconButton icon="question" label={t('purchase.open')} onPress={() => router.push('/should-i-buy')} />
+          <IconButton icon="bag" label={t('purchase.open')} onPress={() => router.push('/should-i-buy')} />
           <IconButton icon="filter" label={t('common.filters')} badge={badge || undefined} onPress={() => router.push('/filters')} />
         </View>
       }>

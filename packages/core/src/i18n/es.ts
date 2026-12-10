@@ -540,6 +540,7 @@ export const es = {
       shoes: 'Calzado',
       accessory: 'Complementos',
     },
+    similarTitle: 'Parecidas en tu armario',
     similar_one: 'Ya tienes {{count}} parecida',
     similar_other: 'Ya tienes {{count}} parecidas',
     noSimilar: 'No tienes nada igual en tu armario.',

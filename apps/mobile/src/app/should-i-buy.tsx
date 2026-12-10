@@ -194,7 +194,8 @@ function Verdict({ candidate, fromLink }: { candidate: Garment; fromLink: boolea
         </Section>
       ) : null}
 
-      <Section title={check.similar.length ? t('purchase.similar', { count: check.similar.length }) : t('purchase.noSimilar')}>
+      <Section title={t('purchase.similarTitle')}>
+        <Txt color={check.similar.length ? 'text' : 'textMuted'}>{check.similar.length ? t('purchase.similar', { count: check.similar.length }) : t('purchase.noSimilar')}</Txt>
         {check.similar.length ? (
           <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginHorizontal: -20 }} contentContainerStyle={{ gap: 12, paddingHorizontal: 20 }}>
             {pick(check.similar).map((g) => (
