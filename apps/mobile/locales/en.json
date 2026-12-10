@@ -1,6 +1,8 @@
 {
-  "CFBundleDisplayName": "Closeteca",
-  "NSCameraUsageDescription": "Closeteca uses the camera to photograph your clothes. The photo is processed and deleted; only the cut-out items are kept.",
-  "NSPhotoLibraryUsageDescription": "Closeteca reads the photos you choose to add your clothes to your closet.",
-  "NSLocationWhenInUseUsageDescription": "Closeteca uses your approximate location to suggest outfits for today's weather."
+  "ios": {
+    "CFBundleDisplayName": "Closeteca",
+    "NSCameraUsageDescription": "Closeteca uses the camera to photograph your clothes. The photo is processed and deleted; only the cut-out items are kept.",
+    "NSPhotoLibraryUsageDescription": "Closeteca reads the photos you choose to add your clothes to your closet.",
+    "NSLocationWhenInUseUsageDescription": "Closeteca uses your approximate location to suggest outfits for today's weather."
+  }
 }

@@ -46,6 +46,34 @@ principio a fin no se ve en la app, porque Apple rechaza funciones a medias o "p
 vendes?" y las fichas de anuncio) y la suscripción Pro (`subscriptions`: la tarjeta de Pro del
 perfil). El código se queda; para enseñarlo, cambia el valor a `true`.
 
+### Probar en Android
+
+Sin Android Studio: el SDK vive en `~/Android/Sdk` (`cmdline-tools`, `platform-tools`, `emulator`,
+`cmake;3.31.6` y la imagen `system-images;android-36;google_apis_playstore;x86_64`) y el JDK 17 en
+`~/Android/jdk-17*`, fuera de AppData. React Native 0.88 compila con el SDK 37, build-tools 37 y el
+NDK 27.1; Gradle los descarga solo la primera vez. `node scripts/android.mjs`:
+
+- `emulator`: arranca el dispositivo virtual `closeteca` (un Pixel 8) y lo crea si no existe.
+- `apk`: APK de release contra Supabase en la nube. Expo lee `.env.local` antes que
+  `.env.production`, así que el script exporta antes los valores de producción. Va firmada con la
+  clave de depuración: sirve para probar en un móvil, no para la Play Store (eso lo hará EAS).
+- `install`: instala esa APK en el emulador o en el móvil conectado por USB.
+- `dev`: build de depuración con Metro y recarga en caliente (`npx expo run:android`). Reenvía el
+  puerto 54321 para que el emulador llegue al Supabase local de `.env.local`.
+
+`apps/mobile/android` se genera con `npx expo prebuild` y no se sube a git; después de cambiar
+`app.json` o un plugin, regenéralo con `npx expo prebuild --platform android --clean`. Los textos de
+`apps/mobile/locales/*.json` (nombre y permisos) van dentro de `"ios"`: lo que queda fuera también se
+copia a los recursos de Android, y el lint de la build de release lo rechaza. En Windows, el
+C++ de Reanimated y Gesture Handler genera rutas de más de 260 caracteres: hacen falta las rutas
+largas de Windows activadas (una vez, como administrador) y CMake 3.31, cuyo Ninja las entiende; el
+script pasa `android.cmakeVersion` a Gradle y avisa si faltan las rutas largas. También en Windows,
+`sdkmanager` y `avdmanager` son `.bat` y `cmd` corta los nombres de paquete por los `;`: usa
+`--package_file` o comillas dentro de `cmd /c`. Para manejar el emulador sin ratón: `adb exec-out
+screencap -p` (captura), `adb shell uiautomator dump` (textos y posiciones) y `adb shell input tap`.
+Las notificaciones push aún no funcionan en estas builds: necesitan el proyecto de EAS y las
+credenciales de Firebase (LAUNCH, paso 7).
+
 ## Pipeline de escaneo (Edge Function `scan-garments`)
 
 ```
