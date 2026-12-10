@@ -94,7 +94,8 @@ Oculta en la v1 (`FEATURES.marketplace` en `@closeteca/core`): se enciende cuand
 - [ ] Prueba virtual de outfits sobre tu foto (Pro+)
 - [x] Maleta de viaje: outfits para cada día con el tiempo del destino (previsión o, a más de 16 días,
   el del año pasado), lista de equipaje que se marca y días bloqueados en el planificador
-- [ ] Maleta compartida entre dispositivos (hoy se guarda solo en el móvil)
+- [x] Maleta compartida entre dispositivos: el viaje se sincroniza con la cuenta y lo que marcas en
+  un móvil aparece marcado en los demás
 - [x] Closet Wrapped anual: tu año en tarjetas que se comparten como imagen (prenda del año, mejor
   compra, color, racha, outfit de cabecera, estilo, cuánto usaste el armario y lo que no te pusiste)
 - [x] Diario de outfits: calendario de lo que te pusiste cada día; los días pasados se apuntan, se

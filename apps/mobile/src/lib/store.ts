@@ -9,7 +9,7 @@ import {
   isWearable,
   mark,
   markFileRemoval,
-  markProfile,
+  markPart,
   newId,
   outboxFor,
   transition,
@@ -299,10 +299,10 @@ export const useCloset = create<ClosetState>()(
           }),
 
         updateProfile: (patch) =>
-          set((s) => ({ profile: { ...s.profile, ...patch }, outbox: s.account ? markProfile(s.outbox, 'profile') : s.outbox })),
+          set((s) => ({ profile: { ...s.profile, ...patch }, outbox: s.account ? markPart(s.outbox, 'profile') : s.outbox })),
 
         setSizePassport: (entries) =>
-          set((s) => ({ profile: { ...s.profile, sizePassport: entries }, outbox: s.account ? markProfile(s.outbox, 'sizePassport') : s.outbox })),
+          set((s) => ({ profile: { ...s.profile, sizePassport: entries }, outbox: s.account ? markPart(s.outbox, 'sizePassport') : s.outbox })),
 
         setTheme: (theme) => set((s) => ({ settings: { ...s.settings, theme } })),
         setLanguage: (language) => set((s) => ({ settings: { ...s.settings, language } })),
@@ -317,12 +317,12 @@ export const useCloset = create<ClosetState>()(
           })),
         askWhere: (garmentId) => set((s) => ({ askedAbout: [...new Set([...s.askedAbout, garmentId])] })),
         makeOffer: (offer) => set((s) => ({ offers: [...s.offers.filter((o) => o.listingId !== offer.listingId), offer] })),
-        setTrip: (trip) => set({ trip }),
+        setTrip: (trip) => set((s) => ({ trip, outbox: s.account ? markPart(s.outbox, 'trip') : s.outbox })),
         togglePacked: (garmentId) =>
           set((s) => {
             if (!s.trip) return s;
             const packed = s.trip.packed.includes(garmentId) ? s.trip.packed.filter((id) => id !== garmentId) : [...s.trip.packed, garmentId];
-            return { trip: { ...s.trip, packed } };
+            return { trip: { ...s.trip, packed }, outbox: s.account ? markPart(s.outbox, 'trip') : s.outbox };
           }),
         resetDemo: () => set({ ...demoState() }),
         localizeDemo: (locale) => {
