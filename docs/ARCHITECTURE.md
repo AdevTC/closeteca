@@ -100,6 +100,13 @@ foto (móvil, lado largo ≤ 2048 px) ──► Storage (bucket privado "scans",
    4. La foto original se borra siempre (bloque finally) y se devuelven las prendas
 ```
 
+**Familia de cada color.** La IA da colores hex y la app les pone familia (`nearestFamily` en
+`@closeteca/core/colors`): sin apenas tono (croma en OKLab por debajo de 0,035, o de 0,012 si es muy
+claro) es negro, gris o blanco según la luminosidad; si no, la familia del tono de referencia más
+cercano en OKLab (varios por familia), pesando más el tono y la saturación que la luz. Así un verde
+botella es verde y no marino, y un gris marengo no es oliva. En una prenda vaquera solo el color
+principal es «vaquero».
+
 **Vista previa en el móvil.** Mientras la función trabaja, la pantalla de escaneo enseña la foto.
 En Android, en menos de un segundo la cambia por la ropa ya recortada sobre el fondo de prenda. Ese
 recorte se hace en el propio móvil:
