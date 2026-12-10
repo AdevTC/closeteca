@@ -113,6 +113,18 @@ export default function ProfileScreen() {
           </Card>
         ) : null}
 
+        {garments.length > 0 ? (
+          <Card onPress={() => router.push('/diary')}>
+            <View style={styles.between}>
+              <Txt variant="heading" style={{ flex: 1 }}>
+                {t('diary.title')}
+              </Txt>
+              <Icon name="chevron" size={18} color={colors.textMuted} />
+            </View>
+            <Txt color="textMuted">{t('diary.entryBody')}</Txt>
+          </Card>
+        ) : null}
+
         <Section title={t('profile.palette')}>
           <View style={[styles.paletteBar, { borderRadius: radii.small }]}>
             {palette.map((p) => (

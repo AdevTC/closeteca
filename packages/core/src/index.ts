@@ -31,3 +31,4 @@ export { en } from './i18n/en';
 export * from './today';
 export * from './trip';
 export * from './wrapped';
+export * from './diary';

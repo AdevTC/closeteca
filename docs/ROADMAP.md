@@ -97,6 +97,8 @@ Oculta en la v1 (`FEATURES.marketplace` en `@closeteca/core`): se enciende cuand
 - [ ] Maleta compartida entre dispositivos (hoy se guarda solo en el móvil)
 - [x] Closet Wrapped anual: tu año en tarjetas que se comparten como imagen (prenda del año, mejor
   compra, color, racha, outfit de cabecera, estilo, cuánto usaste el armario y lo que no te pusiste)
+- [x] Diario de outfits: calendario de lo que te pusiste cada día; los días pasados se apuntan, se
+  cambian o se borran (también «Llevé lo planificado»)
 - [ ] Armarios familiares (plan familia)
 - [ ] Importación desde correos de confirmación de pedidos
 - [ ] Más idiomas (FR, IT, DE, PT)

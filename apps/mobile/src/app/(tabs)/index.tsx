@@ -183,6 +183,7 @@ export default function TodayScreen() {
           </Txt>
         ) : null}
         <Button label={t('today.planWeek')} icon="calendar" variant="ghost" onPress={() => router.push('/outfits')} />
+        {garments.length > 0 ? <Button label={t('diary.open')} icon="clock" variant="ghost" onPress={() => router.push('/diary')} /> : null}
       </View>
     </Screen>
   );
