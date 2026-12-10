@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { isPublicAddress, parsePrice, readProduct } from '../../../supabase/functions/_shared/product.ts';
-import { guessFromLink, productUrl, shopLabel, storeName } from './links';
+import { guessFromLink, productUrl, readsOnDevice, shopLabel, staysInShop, storeName } from './links';
 
 describe('productUrl', () => {
   it('finds the link in what a shop app shares', () => {
@@ -36,6 +36,42 @@ describe('storeName', () => {
   it('falls back to the site name, then the domain', () => {
     expect(storeName('https://www.thenorthface.es/x', 'The North Face')).toBe('The North Face');
     expect(storeName('https://www.thenorthface.es/x')).toBe('Thenorthface');
+  });
+});
+
+describe('readsOnDevice', () => {
+  it('reads on the phone the shops that turn our server away', () => {
+    expect(readsOnDevice('https://www.zara.com/es/es/camiseta-p04087450.html')).toBe(true);
+    expect(readsOnDevice('ZARA - CAMISETA https://www.zara.com/share/-p04087450.html')).toBe(true);
+    expect(readsOnDevice('https://www2.hm.com/es_es/productpage.1382069001.html')).toBe(true);
+    expect(readsOnDevice('https://shop.mango.com/es/es/p/x/37067808')).toBe(true);
+    expect(readsOnDevice('https://www.amazon.co.uk/dp/B0')).toBe(true);
+  });
+
+  it('leaves the rest to the server', () => {
+    expect(readsOnDevice('https://www.zalando.es/camiseta.html')).toBe(false);
+    expect(readsOnDevice('https://www.nike.com/es/t/x')).toBe(false);
+    expect(readsOnDevice('una camiseta negra')).toBe(false);
+    expect(readsOnDevice('http://192.168.1.10/zara')).toBe(false);
+  });
+});
+
+describe('staysInShop', () => {
+  const start = 'https://www.zara.com/es/es/camiseta-p04087450.html';
+
+  it("follows the shop's own pages and redirects", () => {
+    expect(staysInShop(start, 'https://www.zara.com/es/es/camiseta-p04087450.html?v1=545425958')).toBe(true);
+    expect(staysInShop('https://hm.com/es_es/productpage.1.html', 'https://www2.hm.com/es_es/productpage.1.html')).toBe(true);
+  });
+
+  it('refuses other sites, app links and local addresses', () => {
+    expect(staysInShop(start, 'https://evil.example.org/zara.com')).toBe(false);
+    expect(staysInShop(start, 'https://www.zara.com.evil.io/')).toBe(false);
+    expect(staysInShop(start, 'intent://scan/#Intent;scheme=zxing;end')).toBe(false);
+    expect(staysInShop(start, 'market://details?id=com.inditex.zara')).toBe(false);
+    expect(staysInShop(start, 'http://192.168.1.1/')).toBe(false);
+    expect(staysInShop(start, 'about:blank')).toBe(false);
+    expect(staysInShop(start, 'see https://www.zara.com/es/')).toBe(false);
   });
 });
 
@@ -110,6 +146,38 @@ describe('readProduct', () => {
       currency: 'EUR',
       siteName: 'MANGO',
       brand: null,
+    });
+  });
+
+  it('reads what the phone copies from a page: the title, meta tags and JSON-LD, nothing else', () => {
+    // As the hidden browser on the phone writes it (lib/page-reader.tsx): Zara, after its JSON-LD.
+    const zara = [
+      '<title>CAMISETA TANK RIB BÁSICA - Blanco | ZARA España</title>',
+      '<meta property="og:title" content="CAMISETA TANK RIB BÁSICA">',
+      '<meta property="og:site_name" content="ZARA">',
+      '<script type="application/ld+json">{"@type":"ProductGroup","name":"CAMISETA TANK RIB BÁSICA","brand":{"@type":"Brand","name":"ZARA"},"material":"algodón/elastano","description":"Cuello redondo <\\/script> amplio","image":["https://static.zara.net/p.jpg?w=560"],"hasVariant":[{"@type":"Product","offers":{"price":12.95,"priceCurrency":"EUR"}}]}</script>',
+    ].join('\n');
+    expect(readProduct(zara, 'https://www.zara.com/es/es/camiseta-tank-rib-basica-p04087450.html')).toMatchObject({
+      title: 'CAMISETA TANK RIB BÁSICA',
+      brand: 'ZARA',
+      material: 'algodón/elastano',
+      description: 'Cuello redondo amplio',
+      images: ['https://static.zara.net/p.jpg?w=560'],
+      siteName: 'ZARA',
+    });
+    // Mango publishes no JSON-LD: Open Graph and itemprop price tags.
+    const mango = [
+      '<title>Jeans rectos strass | MANGO España (Península y Baleares)</title>',
+      '<meta property="og:title" content="Jeans rectos strass | MANGO España (Península y Baleares)">',
+      '<meta property="og:image" content="https://media.mango.com/is/image/punto/37067808-TS-002?wid=1024">',
+      '<meta itemprop="priceCurrency" content="EUR">',
+      '<meta itemprop="price" content="59.99">',
+    ].join('\n');
+    expect(readProduct(mango, 'https://shop.mango.com/es/es/p/mujer/vaqueros/balloon/jeans-rectos-strass/37067808/TS/00')).toMatchObject({
+      title: 'Jeans rectos strass | MANGO España (Península y Baleares)',
+      images: ['https://media.mango.com/is/image/punto/37067808-TS-002?wid=1024'],
+      price: 59.99,
+      currency: 'EUR',
     });
   });
 

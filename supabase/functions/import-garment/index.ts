@@ -1,9 +1,12 @@
-// POST { url, locale } → { garment: LinkedGarment }
+// POST { url, locale, page? } → { garment: LinkedGarment }
 //
 // A garment from a shop's product page, for clothes bought online:
 //   1. The page is fetched from here, and only from the public internet: each redirect is checked,
 //      addresses that resolve somewhere private are refused, and size and time are capped. It's
 //      read for what shops publish for link previews: name, brand, price, photos (_shared/product.ts).
+//      Shops that turn away anything but a browser are read on the phone instead, which sends
+//      `page`: the title, meta tags and JSON-LD it copied (apps/mobile/src/lib/page-reader.tsx).
+//      That copy is read the same way and trusted no more than a page fetched from here.
 //   2. Claude (vision + structured outputs) describes the garment from the main photo and the
 //      page's text in the closet's vocabulary, and boxes it in the photo (a model may wear it).
 //   3. The photo becomes a cut-out like a scanned garment (_shared/garments.ts). The page and the
@@ -17,6 +20,8 @@ import { adminClient, callerOf, corsHeaders, fail, json } from '../_shared/http.
 import { isPublicAddress, isPublicUrl, productUrl, readProduct, shopLabel, storeName, type ProductPage } from '../_shared/product.ts';
 
 const MAX_PAGE = 1_500_000;
+/** The phone copies only the page's head data, a few dozen kB; anything far bigger is refused. */
+const MAX_COPIED_PAGE = 500_000;
 const MAX_IMAGE = 8_000_000;
 /** Claude's limit for an image sent inline. */
 const MAX_INLINE_IMAGE = 5_000_000;
@@ -28,6 +33,7 @@ const USER_AGENT = 'Mozilla/5.0 (compatible; ClosetecaBot/1.0; +https://closetec
 const Input = z.object({
   url: z.string().min(4).max(2000),
   locale: z.enum(['es', 'en']).default('es'),
+  page: z.object({ url: z.string().max(2000), html: z.string().max(MAX_COPIED_PAGE) }).optional(),
 });
 
 const LinkOutput = z.object({
@@ -198,6 +204,20 @@ async function describe(product: ProductPage, store: string, picture: Picture | 
   return response.parsed_output;
 }
 
+/** The product page as read from here; null when the shop won't let us. */
+async function fetchProduct(url: string, language: string): Promise<ProductPage | null> {
+  const page = await fetchPublic(url, 'text/html,application/xhtml+xml', language, /html/, MAX_PAGE, true).catch(() => null);
+  if (!page) return null;
+  const charset = page.type.match(/charset=([\w-]+)/)?.[1];
+  let html: string;
+  try {
+    html = new TextDecoder(charset ?? 'utf-8').decode(page.bytes);
+  } catch {
+    html = new TextDecoder().decode(page.bytes);
+  }
+  return readProduct(html, page.url);
+}
+
 /** "ZARA" on zara.com reads "Zara", like the shop's name; other brands as the page writes them. */
 function brandName(brand: string | null, store: string, url: string): string | null {
   if (!brand) return null;
@@ -224,17 +244,9 @@ Deno.serve(async (req) => {
   try {
     if (!(await withinQuota(admin, user.id, 'import'))) return fail('quota_exceeded', 402);
 
-    const page = await fetchPublic(url, 'text/html,application/xhtml+xml', language, /html/, MAX_PAGE, true).catch(() => null);
-    if (!page) return fail('unreadable', 422);
-    const charset = page.type.match(/charset=([\w-]+)/)?.[1];
-    let html: string;
-    try {
-      html = new TextDecoder(charset ?? 'utf-8').decode(page.bytes);
-    } catch {
-      html = new TextDecoder().decode(page.bytes);
-    }
-    const product = readProduct(html, page.url);
-    if (!product.title && !product.images.length) return fail('unreadable', 422);
+    const copied = input.data.page;
+    const product = copied ? readProduct(copied.html, productUrl(copied.url) ?? url) : await fetchProduct(url, language);
+    if (!product || (!product.title && !product.images.length)) return fail('unreadable', 422);
 
     const shop = storeName(url, product.siteName);
     const picture = await loadPicture(product.images, language);

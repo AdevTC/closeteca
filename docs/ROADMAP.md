@@ -37,7 +37,7 @@ Cada fase termina con algo que se puede usar y enseñar. Las casillas marcadas y
 - [x] Detección de duplicados al escanear: firma de color y textura de cada recorte, más color,
   estampado, nombre y marca; lo que seguro ya tienes queda sin marcar y lo dudoso pregunta
 - [x] Importar prenda desde un enlace de tienda (lee la página si la tienda lo permite; si no, la deduce del enlace y de lo que comparte la tienda)
-- [ ] Importar de las tiendas que bloquean lectores (Zara, H&M, Mango…) leyendo la página en el móvil
+- [x] Importar de las tiendas que bloquean lectores (Zara, H&M, Mango…) leyendo la página en el móvil
 - [x] Compartir a Closeteca desde la app de una tienda en Android (menú Compartir → hoja de importar)
 - [ ] Lo mismo en iOS: extensión de compartir de `expo-sharing` (necesita Apple Developer y un App Group)
 - [x] Recordatorios en el móvil: "tienes 8 prendas en el cesto" (19:00, como mucho cada 3 días) y,

@@ -57,7 +57,13 @@ NDK 27.1; Gradle los descarga solo la primera vez. `node scripts/android.mjs`:
 - `apk`: APK de release contra Supabase en la nube. Expo lee `.env.local` antes que
   `.env.production`, así que el script exporta antes los valores de producción. Va firmada con la
   clave de depuración: sirve para probar en un móvil, no para la Play Store (eso lo hará EAS).
-- `install`: instala esa APK en el emulador o en el móvil conectado por USB.
+  Con `--local` apunta al Supabase local de `.env.local`: para probar en el emulador una función
+  sin desplegarla. Sirve `npx supabase functions serve --env-file supabase/functions/.env`, porque
+  el runtime de `supabase start` no carga los secretos. Las dos APK salen en la misma ruta y el
+  script borra siempre el bundle de JS anterior, porque Gradle no ve el cambio de variables de
+  entorno. Aun así, vuelve a generar la de la nube antes de instalarla en un móvil.
+- `install`: instala esa APK en el emulador o en el móvil conectado por USB. Con `--local`, además
+  reenvía el puerto 54321 al emulador.
 - `dev`: build de depuración con Metro y recarga en caliente (`npx expo run:android`). Reenvía el
   puerto 54321 para que el emulador llegue al Supabase local de `.env.local`.
 
@@ -157,13 +163,36 @@ texto pegado ──► productUrl (core y _shared/product.ts): el primer enlace,
    5. La prenda vuelve con la compra: precio, moneda, tienda y enlace
 ```
 
-**Tiendas que no dejan leer la página.** Zara, H&M, Mango, Arket, COS, Levi's y Pull&Bear responden
-403 o 429 a cualquier lector que no sea un navegador. Nos identificamos tal cual (`ClosetecaBot/1.0`)
-y no nos hacemos pasar por un navegador. En ese caso la función responde `unreadable` y la app
-rellena la prenda con `guessFromLink` (core): las palabras del enlace y del texto que comparte la
-app de la tienda ("ZARA - CHAQUETA BOMBER NEGRA https://…"), con un aviso para que la revises. El
-modo demo hace lo mismo. Pendiente: leer la página desde el propio móvil, que es un navegador de
-verdad.
+**Tiendas que no dejan leer la página.** Muchas tiendas responden 403, 429, una comprobación de
+bots o nada a cualquier lector que no sea un navegador. Medido en diciembre de 2026: todo Inditex,
+H&M, Arket, COS, Mango, Levi's, Uniqlo, adidas, El Corte Inglés, Decathlon, ASOS, Amazon y otras;
+la lista está en `readsOnDevice` (core). Nos identificamos tal cual (`ClosetecaBot/1.0`) y no nos
+hacemos pasar por un navegador. Las fotos sí nos las dan: sus CDN (static.zara.net, image.hm.com,
+media.mango.com) responden a la función sin problema.
+
+Con esas tiendas la página la lee el móvil (`src/lib/page-reader.tsx`). Un WebView oculto, montado
+una vez en el layout raíz, abre el enlace como si lo tocaras, con su user agent de WebView de
+siempre. Espera a que aparezcan los datos de producto: el JSON-LD, o el Open Graph unos segundos
+más por si el JSON-LD llega después. Entonces copia solo el `<title>`, las etiquetas `<meta>` y los
+`<script type="application/ld+json">`, unos 12 kB en Zara, y la app se los manda a la función como
+`page`. La función los lee con el mismo `readProduct` y sigue igual: la foto de la CDN, Claude y el
+recorte. Si en 20 s no hay datos, la función lo intenta por su cuenta; si tampoco puede, responde
+`unreadable`. Si la propia página responde con un error HTTP, el móvil espera solo 5 s, lo que
+tarda en recargar una comprobación de bots. Probado en el emulador: Zara y Mango, bien. H&M
+también le responde al WebView con un «Access Denied» de Akamai; está por ver si en un móvil de
+verdad pasa lo mismo o es que detecta el emulador. No disfrazamos el WebView de Chrome para
+saltárnoslo: si una tienda lo bloquea, la prenda sale del enlace.
+
+El WebView solo abre tiendas de esa lista y no sale de la tienda (`staysInShop`: nada de otros
+sitios, enlaces de app ni direcciones locales). Además, va en incógnito y sin caché ni cookies de
+terceros, no abre ventanas ni ficheros y no hay geolocalización. Lo de la lista importa: en Android,
+react-native-webview guarda en Descargas cualquier fichero que la página ofrezca, sin preguntar.
+Por eso nunca abre una página que no conocemos.
+
+Si ni el móvil ni la función pueden leer la página, la app rellena la prenda con `guessFromLink`
+(core): las palabras del enlace y del texto que comparte la app de la tienda ("ZARA - CHAQUETA
+BOMBER NEGRA https://…"), con un aviso para que la revises. El modo demo y los invitados hacen
+siempre esto.
 
 ## Estilista IA (Edge Function `suggest-outfits`)
 
