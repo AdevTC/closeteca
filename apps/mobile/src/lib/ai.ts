@@ -74,7 +74,8 @@ function fromDetected(d: DetectedGarment): Garment {
     name: d.name,
     category: d.category,
     brand: d.brand ?? undefined,
-    colors: d.colors.slice(0, 2).map((hex) => ({ hex, family: d.pattern === 'denim' ? 'denim' : nearestFamily(hex) })),
+    // Denim is the cloth's colour: only the main one; a second (stitching, a print) is its own.
+    colors: d.colors.slice(0, 2).map((hex, i) => ({ hex, family: d.pattern === 'denim' && i === 0 ? 'denim' : nearestFamily(hex) })),
     pattern: d.pattern,
     material: d.material ?? undefined,
     seasons: d.seasons.length ? d.seasons : def.defaultSeasons,

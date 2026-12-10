@@ -84,20 +84,69 @@ export function luminance(hex: string): number {
   return 0.2126 * r + 0.7152 * g + 0.0722 * b;
 }
 
-/** Closest named family for an arbitrary hex (used when the AI returns a raw color). */
+/** OKLab (Björn Ottosson, 2020): lightness 0..1 and two colour axes, perceptually even. */
+export function hexToOklab(hex: string): [number, number, number] {
+  const [r, g, b] = hexToRgb(hex).map((v) => {
+    const c = v / 255;
+    return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+  }) as [number, number, number];
+  const l = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b);
+  const m = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b);
+  const s = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b);
+  return [
+    0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s,
+    1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s,
+    0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s,
+  ];
+}
+
+/**
+ * More shades of each family besides its swatch, so a dark bottle green or a pure navy lands where
+ * a person would put it.
+ */
+const SHADES: Partial<Record<ColorFamily, string[]>> = {
+  grey: ['#D3D3D3', '#36454F', '#5A5A5A'],
+  navy: ['#000080', '#191970', '#2C3E50'],
+  denim: ['#4682B4', '#5B7DB1'],
+  beige: ['#D2B48C', '#F5DEB3', '#C8AD7F'],
+  cream: ['#FFFDD0', '#F3E5AB'],
+  brown: ['#8B4513', '#5C4033', '#3B2A20'],
+  olive: ['#556B2F', '#808000'],
+  blue: ['#87CEEB', '#1E90FF', '#4169E1', '#ADD8E6'],
+  green: ['#1B4D3E', '#228B22', '#90EE90', '#0B3D2E'],
+  red: ['#FF0000', '#B22222'],
+  burgundy: ['#800020', '#4A0E1A'],
+  pink: ['#FFC0CB', '#FF69B4', '#F4C2C2'],
+  purple: ['#4B0082', '#800080', '#C8A2C8', '#2E1A47'],
+  yellow: ['#FFD700', '#FFF176'],
+  orange: ['#FF8C00', '#E2725B', '#CC5500'],
+};
+
+const TINTED = COLOR_FAMILIES.filter((f) => !['multi', 'black', 'white'].includes(f.id)).flatMap((f) =>
+  [f.hex, ...(SHADES[f.id] ?? [])].map((hex) => ({ id: f.id, lab: hexToOklab(hex) })),
+);
+
+/**
+ * Closest named family for an arbitrary hex (used when the AI returns a raw color). Colours with
+ * barely any hue are black, grey or white by lightness alone; the rest go to the nearest shade, in
+ * OKLab, where a change of hue or of saturation counts for more than one of lightness: a dark green
+ * is still green, not navy.
+ */
 export function nearestFamily(hex: string): ColorFamily {
-  const [r, g, b] = hexToRgb(hex);
+  const [L, a, b] = hexToOklab(hex);
+  const C = Math.hypot(a, b);
+  // Very pale colours read as tinted with less: a whisper of warmth is cream, not grey.
+  if (C < (L > 0.85 ? 0.012 : 0.035)) return L < 0.33 ? 'black' : L > 0.94 ? 'white' : 'grey';
   let best: ColorFamily = 'grey';
   let bestDist = Infinity;
-  for (const f of COLOR_FAMILIES) {
-    if (f.id === 'multi') continue;
-    const [fr, fg, fb] = hexToRgb(f.hex);
-    // Weighted euclidean ("redmean") distance: cheap and perceptually decent.
-    const rm = (r + fr) / 2;
-    const d = Math.sqrt((2 + rm / 256) * (r - fr) ** 2 + 4 * (g - fg) ** 2 + (2 + (255 - rm) / 256) * (b - fb) ** 2);
+  for (const shade of TINTED) {
+    const [L2, a2, b2] = shade.lab;
+    const dC = C - Math.hypot(a2, b2);
+    const dH2 = Math.max(0, (a - a2) ** 2 + (b - b2) ** 2 - dC * dC);
+    const d = (L - L2) ** 2 + (1.5 * dC) ** 2 + 4 * dH2;
     if (d < bestDist) {
       bestDist = d;
-      best = f.id;
+      best = shade.id;
     }
   }
   return best;

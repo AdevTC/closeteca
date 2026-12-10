@@ -172,6 +172,34 @@ describe('colors', () => {
     expect(nearestFamily('#101010')).toBe('black');
     expect(nearestFamily('#C0302F')).toBe('red');
   });
+
+  it('puts dark, pale and greyish colours where a person would', () => {
+    const cases: Record<string, string> = {
+      // Dark greens used to read as navy, greys as olive, light blue as beige, camel as orange.
+      '#24553F': 'green',
+      '#013220': 'green',
+      '#55585F': 'grey',
+      '#A9C1DE': 'blue',
+      '#B08A5B': 'beige',
+      // Pure and midnight navy stay navy; indigo is purple.
+      '#000080': 'navy',
+      '#0A1F44': 'navy',
+      '#4B0082': 'purple',
+      // Without hue, lightness decides; a faint warmth on a pale colour is cream.
+      '#2B2B2B': 'black',
+      '#BEBEBE': 'grey',
+      '#F8F8FF': 'white',
+      '#EDE6D6': 'cream',
+      '#A0522D': 'brown',
+      '#6F8FAF': 'denim',
+      '#0047AB': 'blue',
+      '#C71585': 'pink',
+      '#FFA500': 'orange',
+      '#4A5D23': 'olive',
+      '#5E1916': 'burgundy',
+    };
+    for (const [hex, family] of Object.entries(cases)) expect([hex, nearestFamily(hex)]).toEqual([hex, family]);
+  });
 });
 
 describe('stats, filters and style', () => {
