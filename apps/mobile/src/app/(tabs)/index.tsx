@@ -1,4 +1,4 @@
-import { computeStyleDNA, fixedForDay, forgotten, indexWears, laundrySummary, outfitForDay, wearStreak, type Garment } from '@closeteca/core';
+import { closetWrapped, computeStyleDNA, fixedForDay, forgotten, indexWears, laundrySummary, outfitForDay, wearStreak, wrappedYear, type Garment } from '@closeteca/core';
 import { router } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
@@ -53,6 +53,8 @@ export default function TodayScreen() {
   const laundry = laundrySummary(garments);
   const stale = useMemo(() => forgotten(garments, index, today, 45).slice(0, 8), [garments, index, today]);
   const streak = wearStreak(logs, today);
+  // The year in clothes, announced in December and January.
+  const wrapped = useMemo(() => (['12', '01'].includes(today.slice(5, 7)) ? closetWrapped(garments, logs, wrappedYear(today), today) : null), [garments, logs, today]);
 
   const contentWidth = Math.min(width, 560) - 40;
   const hour = new Date().getHours();
@@ -139,6 +141,18 @@ export default function TodayScreen() {
           )}
         </Card>
       )}
+
+      {wrapped ? (
+        <Card tone="accent" onPress={() => router.push('/wrapped')}>
+          <View style={styles.cardHead}>
+            <Txt variant="heading" style={{ flex: 1 }}>
+              {t('wrapped.homeTitle', { year: wrapped.year })}
+            </Txt>
+            <Icon name="chevron" size={18} color={colors.textMuted} />
+          </View>
+          <Txt color="textMuted">{t('wrapped.entryBody')}</Txt>
+        </Card>
+      ) : null}
 
       {stale.length > 0 ? (
         <Section title={t('today.forgottenTitle')}>
