@@ -370,6 +370,15 @@ perfil, y solo lo ven las cuentas de `moderators`.
   hasta el día siguiente.
 - **Estilista IA (Edge Function `suggest-outfits`)**: recibe el inventario compacto, el tiempo, la
   ocasión y el historial; Claude elige entre las prendas reales (ids validados) y explica el porqué.
+- **Maleta de viaje** (`@closeteca/core/trip`, pantalla `trip.tsx`): el destino se busca en el
+  geocodificador de Open-Meteo; su tiempo sale de la previsión hasta 16 días vista y, más allá (o
+  si la previsión devuelve un día vacío, lo que suele pasar con el último), del que hizo esos días el
+  año pasado (API de archivo; la lluvia en mm pasa a probabilidad). `packTrip`
+  usa el mismo motor día a día con la ropa limpia de salida (todo salvo lo prestado o en el
+  arreglo) y limita la maleta: pantalones (uno cada tres días), dos calzados, dos capas y siete
+  partes de arriba; si no bastan, propone poner una lavadora y, solo como último recurso, mete más.
+  El viaje se guarda en el móvil (`trip` en el store, sin sincronizar). "Añadir a mi planificador"
+  mete sus días en `planned_outfits` con `locked`, y volver a planificar la semana los respeta.
 
 ### Widget de Android: el outfit de hoy
 
@@ -416,7 +425,8 @@ la app.
   cambio importante. Al crear la cuenta hay que marcar la casilla; `accept_terms()` guarda la
   versión y la hora del servidor en `profiles` (un trigger impide escribirlas de otra forma). Si
   subes `TERMS_VERSION`, todos verán "Hemos actualizado las condiciones" hasta aceptarlas.
-- **Ubicación**: a Open-Meteo solo le llega la posición redondeada a un decimal (unos 10 km).
+- **Ubicación**: a Open-Meteo solo le llega la posición redondeada a un decimal (unos 10 km) y, si
+  preparas una maleta, el nombre del destino que buscas.
 
 ## Modelo de datos (resumen)
 

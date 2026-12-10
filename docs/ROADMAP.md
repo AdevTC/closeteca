@@ -92,7 +92,9 @@ Oculta en la v1 (`FEATURES.marketplace` en `@closeteca/core`): se enciende cuand
 ## Fase 5 — Más allá
 
 - [ ] Prueba virtual de outfits sobre tu foto (Pro+)
-- [ ] Maleta de viaje: outfits para X días con el tiempo del destino
+- [x] Maleta de viaje: outfits para cada día con el tiempo del destino (previsión o, a más de 16 días,
+  el del año pasado), lista de equipaje que se marca y días bloqueados en el planificador
+- [ ] Maleta compartida entre dispositivos (hoy se guarda solo en el móvil)
 - [ ] Closet Wrapped anual
 - [ ] Armarios familiares (plan familia)
 - [ ] Importación desde correos de confirmación de pedidos
