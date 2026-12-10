@@ -126,6 +126,7 @@ function Navigation() {
           <Stack.Screen name="laundry" />
           <Stack.Screen name="trip" />
           <Stack.Screen name="wrapped" />
+          <Stack.Screen name="diary" />
           <Stack.Screen name="profile" />
           <Stack.Screen name="friend/[id]" />
           <Stack.Screen name="search" />

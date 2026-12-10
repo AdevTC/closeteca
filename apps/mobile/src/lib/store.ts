@@ -13,6 +13,7 @@ import {
   outboxFor,
   transition,
   transitionMany,
+  withDayWorn,
   type Garment,
   type LaundryAction,
   type Outbox,
@@ -91,6 +92,11 @@ interface ClosetState {
   applyAction: (id: string, action: LaundryAction, opts?: { lentTo?: string }) => void;
   applyBulk: (ids: string[], action: LaundryAction) => number;
   logWear: (garmentIds: string[], date?: string) => void;
+  /**
+   * Sets what was worn on a day from the diary; an empty list clears it. Today goes through
+   * logWear (the clothes go to "worn"); an earlier day only fixes the record, the laundry stays.
+   */
+  setDayWear: (date: string, garmentIds: string[]) => void;
   saveOutfit: (garmentIds: string[], source: Outfit['source']) => string;
   removeOutfit: (id: string) => void;
   setPlan: (plan: PlannedDay[]) => void;
@@ -258,6 +264,14 @@ export const useCloset = create<ClosetState>()(
             outbox = track({ ...s, outbox }, 'garments', changedIds(s.garments, garments));
             return { wearLogs: [...s.wearLogs.filter((l) => l.date !== date), log], garments, outbox };
           }),
+
+        setDayWear: (date, garmentIds) => {
+          if (garmentIds.length > 0 && date === localToday()) {
+            get().logWear(garmentIds, date);
+            return;
+          }
+          set((s) => ({ wearLogs: withDayWorn(s.wearLogs, date, garmentIds, newId()), outbox: track(s, 'wear_logs', [date]) }));
+        },
 
         saveOutfit: (garmentIds, source) => {
           const key = garmentIds.slice().sort().join();

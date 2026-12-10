@@ -387,6 +387,13 @@ perfil, y solo lo ven las cuentas de `moderators`.
   se comparte como imagen (`react-native-view-shot` + `expo-sharing`, `lib/share-image.native.ts`);
   en la web, que no tiene esa captura, se comparte el enlace. Se anuncia en Hoy en diciembre y
   enero, y está siempre en el perfil.
+- **Diario** (`@closeteca/core/diary`, pantalla `diary.tsx`): un calendario por meses (de lunes a
+  domingo) con la prenda principal de cada día (`coverGarment`: vestido, si no la parte de arriba,
+  si no la capa…). Llega hasta un año atrás, o más si hay registros más antiguos. Un día pasado se
+  apunta, se cambia o se borra con `setDayWear`, que solo corrige `wear_logs` (un día vaciado se
+  sincroniza como borrado) y no toca la colada; hoy pasa por `logWear`, que sí mueve las prendas a
+  «puesta». Si el día estaba planificado, «Llevé lo planificado» lo apunta de un toque, y un outfit
+  repetido dice cuándo te lo pusiste antes (`sameOutfitDays`).
 
 ### Widget de Android: el outfit de hoy
 
