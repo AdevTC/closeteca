@@ -129,6 +129,15 @@ acercarse al límite de CPU de las Edge Functions; si pasa, mover el paso 3 a un
 Para la ropa comprada por internet: pegas el enlace del producto, o todo lo que comparte la app de
 la tienda, y sale una prenda igual que en un escaneo.
 
+**Compartir a Closeteca (Android).** El plugin de `expo-sharing` (app.json, `android.enabled`,
+`text/plain`) pone Closeteca en el menú Compartir de cualquier app. Android abre la app en
+`closeteca://expo-sharing`; `src/app/+native-intent.tsx` lo manda a la hoja `/import-link`, que
+lee el texto compartido (`src/lib/incoming-share.ts`, `getSharedPayloads`) y lo borra al usarlo. Si
+la app estaba cerrada empieza en Hoy y la hoja se abre encima; si no has entrado todavía, el texto
+espera a que entres. No usamos `useIncomingShare`: además resuelve el enlace, es decir, descarga la
+página desde el móvil sin necesidad. En iOS falta la extensión de compartir, que necesita la cuenta
+de Apple Developer y un App Group (LAUNCH, paso 10).
+
 ```
 texto pegado ──► productUrl (core y _shared/product.ts): el primer enlace, sin rastreo (utm_*, fbclid…)
                     │
