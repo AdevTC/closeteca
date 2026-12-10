@@ -93,6 +93,10 @@ describe('duplicate verdict', () => {
     expect(verdict(rescan, base)).toBe('possible');
     expect(verdict({ ...base, name: 'Camiseta marino de algodón' }, { ...base, name: 'Camiseta azul marino lisa' })).toBe('possible');
     expect(verdict({ ...base, name: 'Camiseta lisa' }, { ...base, name: 'Camiseta oversize' })).toBeUndefined();
+    // The category's name says nothing, in any language: these share only that word.
+    expect(verdict({ ...base, name: 'Maglietta basica' }, { ...base, name: 'Maglietta oversize' })).toBeUndefined();
+    expect(verdict({ ...base, name: 'T-Shirt aus Leinen' }, { ...base, name: 'T-Shirt mit Print' })).toBeUndefined();
+    expect(verdict({ ...base, name: 'T-Shirt Marine weiß' }, { ...base, name: 'T-Shirt marine weiss' })).toBe('possible');
   });
 
   it('lets the brand decide', () => {

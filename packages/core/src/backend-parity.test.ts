@@ -2,11 +2,13 @@ import { describe, expect, it } from 'vitest';
 
 import * as pushActivity from '../../../supabase/functions/_shared/activity.ts';
 import * as sharedProduct from '../../../supabase/functions/_shared/product.ts';
+import * as sharedLocale from '../../../supabase/functions/_shared/locale.ts';
 import * as sharedSignature from '../../../supabase/functions/_shared/signature.ts';
 import * as vocab from '../../../supabase/functions/_shared/vocab.ts';
 import { ACTIVITY_KINDS, activityPath, DEFAULT_PUSH_PREFS, pushCategory } from './activity';
-import { en } from './i18n/en';
 import { es } from './i18n/es';
+import { LOCALE_TAGS, LOCALES } from './i18n/locales';
+import { MESSAGES } from './i18n/messages';
 import { WEARABLE } from './laundry';
 import { productUrl, storeName } from './links';
 import { rng } from './outfits';
@@ -38,11 +40,31 @@ describe('push activity parity', () => {
       }
     }
   });
-  it('copy matches the app in both languages', () => {
-    for (const kind of ACTIVITY_KINDS) {
-      expect(pushActivity.ACTIVITY_COPY.es[kind]).toBe(es.activity[`text_${kind}`]);
-      expect(pushActivity.ACTIVITY_COPY.en[kind]).toBe(en.activity[`text_${kind}`]);
+  it('copy matches the app in every language', () => {
+    expect(Object.keys(pushActivity.ACTIVITY_COPY).sort()).toEqual([...LOCALES].sort());
+    for (const locale of LOCALES) {
+      for (const kind of ACTIVITY_KINDS) expect(pushActivity.ACTIVITY_COPY[locale][kind], `${locale} ${kind}`).toBe(MESSAGES[locale].activity[`text_${kind}`]);
     }
+  });
+});
+
+describe('locale parity', () => {
+  it('speaks the same languages as the app', () => {
+    expect([...sharedLocale.LOCALES]).toEqual([...LOCALES]);
+    expect(sharedLocale.LOCALE_TAGS).toEqual(LOCALE_TAGS);
+  });
+
+  it('reads what any version of the app sends', () => {
+    expect(sharedLocale.requestLocale(undefined)).toBe('es');
+    expect(sharedLocale.requestLocale('pt')).toBe('pt');
+    expect(sharedLocale.requestLocale('de-AT')).toBe('de');
+    expect(sharedLocale.requestLocale('nl')).toBe('en');
+    expect(sharedLocale.requestLocale(42)).toBe('en');
+  });
+
+  it('asks shops for the reader’s language first', () => {
+    expect(sharedLocale.acceptLanguage('fr')).toBe('fr-FR,fr;q=0.9,en;q=0.6');
+    expect(sharedLocale.acceptLanguage('en')).toBe('en-GB,en;q=0.9');
   });
 });
 

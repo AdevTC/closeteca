@@ -1,7 +1,7 @@
 -- Activity and push: what creates an item, who sees it, devices and the call to send-push.
 -- `npx supabase test db`.
 begin;
-select plan(32);
+select plan(34);
 
 insert into auth.users (id, email) values
   ('00000000-0000-4000-8000-0000000000a1', 'ana@example.test'),
@@ -108,11 +108,13 @@ select lives_ok($$ select public.register_push_token('ExponentPushToken[carla-ph
 select pg_temp.act_as('00000000-0000-4000-8000-0000000000a1');
 select lives_ok($$ select public.register_push_token('ExponentPushToken[carla-phone]', 'android', 'es') $$, 'the same device signed in as someone else');
 select is((select user_id from public.push_tokens), '00000000-0000-4000-8000-0000000000a1'::uuid, 'moves to that account');
+select lives_ok($$ select public.register_push_token('ExponentPushToken[carla-phone]', 'android', 'pt') $$, 'a phone in Portuguese registers in Portuguese');
 select pg_temp.act_as('00000000-0000-4000-8000-0000000000c3');
 select is((select count(*)::int from public.push_tokens), 0, 'people only see their own devices');
 select lives_ok($$ select public.unregister_push_token('ExponentPushToken[carla-phone]') $$, 'unregistering someone else''s device');
 select pg_temp.as_admin();
 select is((select count(*)::int from public.push_tokens), 1, 'does nothing');
+select is((select locale from public.push_tokens), 'pt', 'and keeps its language');
 
 -- Without the Vault secrets nothing is queued; with them, each new item is one call to send-push.
 select pg_temp.as_admin();

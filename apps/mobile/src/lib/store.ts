@@ -16,6 +16,7 @@ import {
   withDayWorn,
   type Garment,
   type LaundryAction,
+  type Locale,
   type Outbox,
   type Outfit,
   type DayPin,
@@ -36,7 +37,7 @@ import { localToday } from './format';
 import { isDemoMode } from './supabase';
 
 export type ThemePreference = 'dark' | 'light' | 'system';
-export type LanguagePreference = 'es' | 'en' | 'system';
+export type LanguagePreference = Locale | 'system';
 
 export interface SentOffer {
   listingId: string;

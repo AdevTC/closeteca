@@ -1,6 +1,6 @@
 -- Row level security and sync behaviour. Run with `npx supabase test db` (local stack).
 begin;
-select plan(24);
+select plan(28);
 
 -- Two people. Ana follows Bruno (a public account); Bruno doesn't follow Ana.
 insert into auth.users (id, email, raw_user_meta_data) values
@@ -9,6 +9,10 @@ insert into auth.users (id, email, raw_user_meta_data) values
 
 select is((select handle from public.profiles where id = '00000000-0000-4000-8000-00000000000a'), 'u00000000000', 'new accounts get a placeholder handle');
 select is((select locale from public.profiles where id = '00000000-0000-4000-8000-00000000000a'), 'en', 'and the locale they signed up with');
+select is((select locale from public.profiles where id = '00000000-0000-4000-8000-00000000000b'), 'es', 'a sign-up that names no language starts in Spanish');
+select is(public.supported_locale('pt-PT'), 'pt', 'every language the app speaks is kept');
+select is(public.supported_locale('nl'), 'en', 'any other gets English');
+select throws_ok($$ update public.profiles set locale = 'nl' where id = '00000000-0000-4000-8000-00000000000a' $$, '23514', null, 'a profile only stores a language the app speaks');
 
 create function pg_temp.act_as(uid uuid) returns void language sql as $$
   select set_config('request.jwt.claims', json_build_object('sub', uid, 'role', 'authenticated')::text, true);

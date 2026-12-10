@@ -20,8 +20,6 @@ import {
   syntheticForecast,
   transition,
   wearStreak,
-  en,
-  es,
   type Garment,
 } from './index';
 
@@ -240,13 +238,5 @@ describe('weather', () => {
     const url = forecastUrl({ latitude: 40.41678, longitude: -3.70379 });
     expect(url).toContain('latitude=40.4&longitude=-3.7&');
     expect(url).not.toContain('40.41');
-  });
-});
-
-describe('i18n', () => {
-  it('has the same keys in Spanish and English', () => {
-    const keys = (o: object, prefix = ''): string[] =>
-      Object.entries(o).flatMap(([k, v]) => (typeof v === 'string' ? [`${prefix}${k}`] : keys(v as object, `${prefix}${k}.`)));
-    expect(keys(en).sort()).toEqual(keys(es).sort());
   });
 });

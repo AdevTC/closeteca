@@ -13,11 +13,7 @@
       "supportsTablet": true,
       "icon": "./assets/expo.icon",
       "infoPlist": {
-        "CFBundleAllowMixedLocalizations": true,
-        "CFBundleLocalizations": [
-          "es",
-          "en"
-        ]
+        "CFBundleAllowMixedLocalizations": true
       },
       "usesAppleSignIn": true
     },
@@ -37,7 +33,11 @@
     },
     "locales": {
       "es": "./locales/es.json",
-      "en": "./locales/en.json"
+      "en": "./locales/en.json",
+      "fr": "./locales/fr.json",
+      "it": "./locales/it.json",
+      "de": "./locales/de.json",
+      "pt": "./locales/pt.json"
     },
     "plugins": [
       "expo-router",
@@ -67,7 +67,29 @@
           "locationWhenInUsePermission": "Closeteca uses your approximate location to suggest outfits for today's weather."
         }
       ],
-      "expo-localization",
+      [
+        "expo-localization",
+        {
+          "supportedLocales": {
+            "ios": [
+              "es",
+              "en",
+              "fr",
+              "it",
+              "de",
+              "pt"
+            ],
+            "android": [
+              "es",
+              "en",
+              "fr",
+              "it",
+              "de",
+              "pt"
+            ]
+          }
+        }
+      ],
       "expo-apple-authentication",
       [
         "expo-notifications",

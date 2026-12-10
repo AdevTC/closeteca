@@ -4,7 +4,7 @@ import { ImageManipulator, SaveFormat } from 'expo-image-manipulator';
 import type { WidgetInfo, WidgetRepresentation } from 'react-native-android-widget';
 
 import { localToday, weekdayAndDay } from '@/lib/format';
-import { i18n, resolveLocale } from '@/lib/i18n';
+import { i18n, i18nLanguage, resolveLocale } from '@/lib/i18n';
 import { useCloset } from '@/lib/store';
 import { loadForecast } from '@/lib/use-forecast';
 
@@ -83,7 +83,7 @@ export async function outfitWidget(info: Pick<WidgetInfo, 'width' | 'height'> & 
   await closetLoaded();
   const s = useCloset.getState();
   const locale = resolveLocale(s.settings.language);
-  const t = i18n.getFixedT(locale);
+  const t = i18n.getFixedT(i18nLanguage(locale));
   const now = new Date();
   const today = localToday(now);
 

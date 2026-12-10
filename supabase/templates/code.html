@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="{{ if eq .Data.locale "en" }}en{{ else }}es{{ end }}">
+<html lang="{{ if eq .Data.locale "en" "fr" "it" "de" "pt" }}{{ .Data.locale }}{{ else }}es{{ end }}">
   <body style="margin:0;padding:0;background:#0E1230;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif;color:#EDEAF5;">
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#0E1230;padding:40px 16px;">
       <tr>
@@ -10,7 +10,7 @@
             </tr>
             <tr>
               <td style="font-size:17px;line-height:1.5;color:#C9C6DA;padding-bottom:24px;">
-                {{ if eq .Data.locale "en" }}Here is your code to sign in. It works for 15 minutes.{{ else }}Este es tu código para entrar. Vale durante 15 minutos.{{ end }}
+                {{ if eq .Data.locale "en" }}Here is your code to sign in. It works for 15 minutes.{{ else if eq .Data.locale "fr" }}Voici ton code pour te connecter. Il est valable 15&nbsp;minutes.{{ else if eq .Data.locale "it" }}Ecco il tuo codice per accedere. Vale per 15 minuti.{{ else if eq .Data.locale "de" }}Hier ist dein Code zum Anmelden. Er gilt 15&nbsp;Minuten.{{ else if eq .Data.locale "pt" }}Este é o teu código para entrares. É válido durante 15 minutos.{{ else }}Este es tu código para entrar. Vale durante 15 minutos.{{ end }}
               </td>
             </tr>
             <tr>
@@ -26,7 +26,7 @@
             </tr>
             <tr>
               <td style="font-size:14px;line-height:1.5;color:#8E8BA6;border-top:1px solid #262B55;padding-top:20px;">
-                {{ if eq .Data.locale "en" }}If you did not ask for it, ignore this email: nobody can get in without the code.{{ else }}Si no lo has pedido tú, ignora este correo: nadie puede entrar sin el código.{{ end }}
+                {{ if eq .Data.locale "en" }}If you did not ask for it, ignore this email: nobody can get in without the code.{{ else if eq .Data.locale "fr" }}Si tu ne l’as pas demandé, ignore cet e-mail&nbsp;: personne ne peut entrer sans le code.{{ else if eq .Data.locale "it" }}Se non l’hai chiesto tu, ignora questa email: nessuno può entrare senza il codice.{{ else if eq .Data.locale "de" }}Wenn du ihn nicht angefordert hast, ignoriere diese E-Mail: Ohne den Code kann sich niemand anmelden.{{ else if eq .Data.locale "pt" }}Se não foste tu a pedi-lo, ignora este email: ninguém pode entrar sem o código.{{ else }}Si no lo has pedido tú, ignora este correo: nadie puede entrar sin el código.{{ end }}
               </td>
             </tr>
           </table>

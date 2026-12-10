@@ -19,14 +19,14 @@ otp_length = 6
 otp_expiry = 900
 max_frequency = "30s"
 
-# Branded, bilingual emails. On the hosted project, paste these in Auth > Email templates
-# (or run `npx supabase config push`).
+# Branded emails in the app's six languages, picked by the locale the app sends with the sign-up.
+# On the hosted project, run `npx supabase config push` (or paste them in Auth > Email templates).
 [auth.email.template.magic_link]
-subject = "Tu código de Closeteca / Your Closeteca code"
+subject = '{{ if eq .Data.locale "en" }}Your Closeteca code{{ else if eq .Data.locale "fr" }}Ton code Closeteca{{ else if eq .Data.locale "it" }}Il tuo codice Closeteca{{ else if eq .Data.locale "de" }}Dein Closeteca-Code{{ else if eq .Data.locale "pt" }}O teu código Closeteca{{ else }}Tu código de Closeteca{{ end }}'
 content_path = "./supabase/templates/code.html"
 
 [auth.email.template.confirmation]
-subject = "Tu código de Closeteca / Your Closeteca code"
+subject = '{{ if eq .Data.locale "en" }}Your Closeteca code{{ else if eq .Data.locale "fr" }}Ton code Closeteca{{ else if eq .Data.locale "it" }}Il tuo codice Closeteca{{ else if eq .Data.locale "de" }}Dein Closeteca-Code{{ else if eq .Data.locale "pt" }}O teu código Closeteca{{ else }}Tu código de Closeteca{{ end }}'
 content_path = "./supabase/templates/code.html"
 
 # Social sign-in. Needs an Apple Developer account and a Google Cloud OAuth client; then set

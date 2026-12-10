@@ -127,9 +127,8 @@ if (task === 'emulator') {
   await bootEmulator();
 } else if (task === 'apk') {
   requireLongPaths();
-  if (!existsSync(join(mobile, 'android'))) {
-    await run('npx', ['expo', 'prebuild', '--platform', 'android', '--no-install'], mobile);
-  }
+  // Always: android/ is generated, and app.json or a config plugin may have changed since it was.
+  await run('npx', ['expo', 'prebuild', '--platform', 'android', '--no-install'], mobile);
   // Expo reads .env.local before .env.production, so the hosted values are exported first. With
   // --local it's the other way round, and what only .env.production sets (sign-in by link) is blanked.
   const production = envFile(join(mobile, '.env.production'));

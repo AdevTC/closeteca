@@ -6,7 +6,7 @@ export type ISODate = string;
 /** ISO timestamp */
 export type ISODateTime = string;
 
-export type Locale = 'es' | 'en';
+export type Locale = 'es' | 'en' | 'fr' | 'it' | 'de' | 'pt';
 
 /** Where a garment sits on the body. Drives outfit composition. */
 export type Slot = 'top' | 'bottom' | 'onepiece' | 'outer' | 'shoes' | 'accessory';

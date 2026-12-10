@@ -1,0 +1,12 @@
+{
+  "ios": {
+    "CFBundleDisplayName": "Closeteca",
+    "NSCameraUsageDescription": "A Closeteca usa a câmara para fotografar a tua roupa. A foto é processada e eliminada; só guardamos as peças recortadas.",
+    "NSPhotoLibraryUsageDescription": "A Closeteca lê as fotos que escolheres para adicionar a tua roupa ao roupeiro.",
+    "NSLocationWhenInUseUsageDescription": "A Closeteca usa a tua localização aproximada para te sugerir looks de acordo com o tempo de hoje."
+  },
+  "android": {
+    "widget_outfit_label": "O look de hoje",
+    "widget_outfit_description": "O que vestir hoje, com o tempo. Toca para abrir a Closeteca."
+  }
+}

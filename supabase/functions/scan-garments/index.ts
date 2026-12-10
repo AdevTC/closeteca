@@ -12,9 +12,10 @@
 
 import { z } from 'npm:zod@4.6.7';
 
-import { anthropic, betaZodOutputFormat, FALLBACK_BETA, LANGUAGE, MODEL, recordUsage, withinQuota } from '../_shared/claude.ts';
+import { anthropic, betaZodOutputFormat, FALLBACK_BETA, MODEL, recordUsage, withinQuota } from '../_shared/claude.ts';
 import { base64, BoxSchema, clampBox, cutAndStore, GarmentFields, Image, tidy, type Box, type Described, type DetectedGarment } from '../_shared/garments.ts';
 import { adminClient, callerOf, corsHeaders, fail, json } from '../_shared/http.ts';
+import { LANGUAGE, requestLocale, type Locale } from '../_shared/locale.ts';
 
 const MAX_GARMENTS = 12;
 
@@ -22,7 +23,7 @@ const Input = z.object({
   path: z.string().min(3).max(200),
   width: z.number().int().min(64).max(2576),
   height: z.number().int().min(64).max(2576),
-  locale: z.enum(['es', 'en']).default('es'),
+  locale: z.unknown().optional().transform(requestLocale),
 });
 
 const ScanOutput = z.object({ garments: z.array(z.object({ ...GarmentFields, box: BoxSchema })) });
@@ -36,7 +37,7 @@ If someone is wearing clothes in the photo, catalogue the clothes and nothing ab
 Use the closed vocabularies in the schema. When unsure between two categories, pick the one a shop would file it under.`;
 
 /** Claude → clean, bounded detections. Returns 'refused' if the whole fallback chain declined. */
-async function detect(image: Uint8Array, width: number, height: number, locale: 'es' | 'en'): Promise<Detected[] | 'refused'> {
+async function detect(image: Uint8Array, width: number, height: number, locale: Locale): Promise<Detected[] | 'refused'> {
   const response = await anthropic().beta.messages.parse({
     model: MODEL,
     max_tokens: 16000,

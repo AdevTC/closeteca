@@ -20,9 +20,6 @@ export function anthropic(): Anthropic {
   return client;
 }
 
-export type Locale = 'es' | 'en';
-export const LANGUAGE: Record<Locale, string> = { es: 'Spanish (Spain)', en: 'English' };
-
 export type UsageKind = 'scan' | 'stylist' | 'import';
 
 /** Free plan limits. Pro and Pro+ are unlimited (fair use). */

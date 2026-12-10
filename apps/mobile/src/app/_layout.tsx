@@ -11,7 +11,7 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 import { ToastHost } from '@/components/ui/bits';
 import { startAuthListener, useAuth } from '@/lib/auth';
-import { i18n, resolveLocale } from '@/lib/i18n';
+import { i18n, i18nLanguage, resolveLocale } from '@/lib/i18n';
 import { useLiveSync } from '@/lib/live';
 import { useNotificationRouting } from '@/lib/notifications';
 import { ShopPageReader } from '@/lib/page-reader';
@@ -57,7 +57,7 @@ function useAccess() {
 function useLanguageSync() {
   const pref = useCloset((s) => s.settings.language);
   useEffect(() => {
-    const next = resolveLocale(pref);
+    const next = i18nLanguage(resolveLocale(pref));
     if (i18n.language !== next) void i18n.changeLanguage(next);
   }, [pref]);
 }
