@@ -1,5 +1,6 @@
-import { ARCHETYPES, colorDistribution, computeStyleDNA, familyDef, FEATURES, formatSize, indexWears, mostWorn, utilisation, wardrobeValue, wearStreak } from '@closeteca/core';
+import { ARCHETYPES, colorDistribution, computeStyleDNA, familyDef, FEATURES, formatSize, indexWears, mostWorn, utilisation, wardrobeValue, wearStreak, wrappedYear } from '@closeteca/core';
 import Constants from 'expo-constants';
+import { router } from 'expo-router';
 import { ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -9,6 +10,7 @@ import { ModerationEntry } from '@/components/moderation/entry';
 import { NotificationsSection } from '@/components/notifications-section';
 import { Avatar, Card } from '@/components/ui/bits';
 import { Button } from '@/components/ui/button';
+import { Icon } from '@/components/ui/icon';
 import { ModalHeader, Section } from '@/components/ui/screen';
 import { Segmented } from '@/components/ui/segmented';
 import { Txt } from '@/components/ui/text';
@@ -98,6 +100,18 @@ export default function ProfileScreen() {
             ))}
           </View>
         </Section>
+
+        {garments.length > 0 ? (
+          <Card onPress={() => router.push('/wrapped')}>
+            <View style={styles.between}>
+              <Txt variant="heading" style={{ flex: 1 }}>
+                {t('wrapped.title', { year: wrappedYear(today) })}
+              </Txt>
+              <Icon name="chevron" size={18} color={colors.textMuted} />
+            </View>
+            <Txt color="textMuted">{t('wrapped.entryBody')}</Txt>
+          </Card>
+        ) : null}
 
         <Section title={t('profile.palette')}>
           <View style={[styles.paletteBar, { borderRadius: radii.small }]}>

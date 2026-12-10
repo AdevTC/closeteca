@@ -30,3 +30,4 @@ export { es, type Messages } from './i18n/es';
 export { en } from './i18n/en';
 export * from './today';
 export * from './trip';
+export * from './wrapped';

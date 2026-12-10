@@ -22,6 +22,11 @@ export function formatMoney(value: number | undefined, locale: Locale, currency 
   }).format(value);
 }
 
+/** 0.29 → "29 %" in Spanish, "29%" in English. */
+export function formatPercent(share: number, locale: Locale): string {
+  return new Intl.NumberFormat(intlLocale(locale), { style: 'percent', maximumFractionDigits: 0 }).format(share);
+}
+
 export function formatDate(date: ISODate | undefined, locale: Locale, opts: Intl.DateTimeFormatOptions = { day: 'numeric', month: 'short', year: 'numeric' }): string {
   if (!date) return '';
   return new Intl.DateTimeFormat(intlLocale(locale), opts).format(new Date(`${date}T12:00:00`));

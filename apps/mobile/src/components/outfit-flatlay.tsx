@@ -13,6 +13,8 @@ interface Props {
   /** Tapping a piece opens it. Disable for tiny previews. */
   interactive?: boolean;
   stage?: boolean;
+  /** Will be turned into a picture: see GarmentArt. */
+  capturable?: boolean;
 }
 
 interface Placement {
@@ -57,7 +59,7 @@ function place(items: Garment[], w: number, h: number): Map<string, Placement> {
   return out;
 }
 
-export function OutfitFlatlay({ garments, width, interactive = true, stage = true }: Props) {
+export function OutfitFlatlay({ garments, width, interactive = true, stage = true, capturable }: Props) {
   const { colors, radii } = useTheme();
   const height = width * 1.08;
   const placements = place(garments, width, height);
@@ -73,11 +75,11 @@ export function OutfitFlatlay({ garments, width, interactive = true, stage = tru
             style={{ position: 'absolute', left: p.left, top: p.top, zIndex: p.z }}>
             {interactive ? (
               <Pressable accessibilityRole="button" accessibilityLabel={g.name} onPress={() => router.push({ pathname: '/garment/[id]', params: { id: g.id } })}>
-                <GarmentArt garment={g} size={p.size} />
+                <GarmentArt garment={g} size={p.size} capturable={capturable} />
               </Pressable>
             ) : (
               // Previews sit inside other buttons (cards): no nested buttons.
-              <GarmentArt garment={g} size={p.size} />
+              <GarmentArt garment={g} size={p.size} capturable={capturable} />
             )}
           </Animated.View>
         );

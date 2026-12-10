@@ -95,7 +95,8 @@ Oculta en la v1 (`FEATURES.marketplace` en `@closeteca/core`): se enciende cuand
 - [x] Maleta de viaje: outfits para cada día con el tiempo del destino (previsión o, a más de 16 días,
   el del año pasado), lista de equipaje que se marca y días bloqueados en el planificador
 - [ ] Maleta compartida entre dispositivos (hoy se guarda solo en el móvil)
-- [ ] Closet Wrapped anual
+- [x] Closet Wrapped anual: tu año en tarjetas que se comparten como imagen (prenda del año, mejor
+  compra, color, racha, outfit de cabecera, estilo, cuánto usaste el armario y lo que no te pusiste)
 - [ ] Armarios familiares (plan familia)
 - [ ] Importación desde correos de confirmación de pedidos
 - [ ] Más idiomas (FR, IT, DE, PT)

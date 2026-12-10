@@ -379,6 +379,14 @@ perfil, y solo lo ven las cuentas de `moderators`.
   partes de arriba; si no bastan, propone poner una lavadora y, solo como último recurso, mete más.
   El viaje se guarda en el móvil (`trip` en el store, sin sincronizar). "Añadir a mi planificador"
   mete sus días en `planned_outfits` con `locked`, y volver a planificar la semana los respeta.
+- **Tu año en el armario** (`closetWrapped` en `@closeteca/core/wrapped`, pantalla `wrapped.tsx`): el
+  resumen del año sale solo del registro de lo puesto (un registro por día; hacen falta 7 días). En
+  enero cuenta el año anterior; el resto del año, el actual hasta hoy. Las prendas más puestas y el
+  color del año dejan fuera calzado y complementos (van todos los días); la mejor compra pide tres
+  usos; «lo que no te pusiste» solo cuenta lo que llevaba 60 días en el armario. Cada tarjeta es 4:5 y
+  se comparte como imagen (`react-native-view-shot` + `expo-sharing`, `lib/share-image.native.ts`);
+  en la web, que no tiene esa captura, se comparte el enlace. Se anuncia en Hoy en diciembre y
+  enero, y está siempre en el perfil.
 
 ### Widget de Android: el outfit de hoy
 
