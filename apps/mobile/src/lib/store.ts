@@ -3,6 +3,7 @@ import {
   DEMO_PROFILE,
   demoCloset,
   demoWearLogs,
+  localizeDemo,
   emptyOutbox,
   isUuid,
   isWearable,
@@ -34,6 +35,7 @@ import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 
 import { localToday } from './format';
+import { currentLocale } from './i18n';
 import { isDemoMode } from './supabase';
 
 export type ThemePreference = 'dark' | 'light' | 'system';
@@ -116,6 +118,8 @@ interface ClosetState {
   setTrip: (trip: Trip | null) => void;
   togglePacked: (garmentId: string) => void;
   resetDemo: () => void;
+  /** The sample closet in another language (guests and the demo build only). */
+  localizeDemo: (locale: Locale) => void;
 
   startGuest: () => void;
   enterAccount: (account: Account) => void;
@@ -126,7 +130,7 @@ const EMPTY_PROFILE: Profile = { name: '', handle: '', avatarHue: 352, sizePassp
 
 function demoState() {
   const today = localToday();
-  const garments = demoCloset(today);
+  const garments = demoCloset(today, currentLocale());
   return {
     garments,
     wearLogs: demoWearLogs(garments, today),
@@ -321,6 +325,10 @@ export const useCloset = create<ClosetState>()(
             return { trip: { ...s.trip, packed } };
           }),
         resetDemo: () => set({ ...demoState() }),
+        localizeDemo: (locale) => {
+          const garments = localizeDemo(get().garments, locale);
+          if (garments !== get().garments) set({ garments });
+        },
 
         startGuest: () => set({ ...demoState(), guest: true }),
 

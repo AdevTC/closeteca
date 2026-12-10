@@ -12,6 +12,7 @@ export * from './filters';
 export * from './weather';
 export * from './theme';
 export * from './demo';
+export { demoOriginal, demoText } from './demo-text';
 export * from './ids';
 export * from './handles';
 export * from './social';

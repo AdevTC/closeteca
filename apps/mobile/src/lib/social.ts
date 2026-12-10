@@ -20,6 +20,7 @@ import {
   QUESTION_MAX,
   type DemoFriend,
   type DemoListing,
+  type Locale,
   type FeedComment,
   type FeedPost,
   type FollowEdgeRow,
@@ -39,6 +40,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { create } from 'zustand';
 
 import { localToday } from './format';
+import { currentLocale, useI18n } from './i18n';
 import { accountId, useSampleMode, useCloset } from './store';
 import { supabase } from './supabase';
 import { check, chunks, isNetworkError } from './sync';
@@ -47,13 +49,17 @@ import { check, chunks, isNetworkError } from './sync';
 // Demo: the sample friends, for the demo build and for guests
 // ---------------------------------------------------------------------------------------------
 
-let memo: { day: string; friends: DemoFriend[]; listings: DemoListing[] } | null = null;
+let memo: { day: string; locale: Locale; friends: DemoFriend[]; listings: DemoListing[] } | null = null;
 
-export function socialData() {
+/**
+ * The sample friends of today, their closets named in the app's language. Screens pass the locale
+ * from `useI18n`, so a change of language redraws them.
+ */
+export function socialData(locale: Locale = currentLocale()) {
   const day = localToday();
-  if (!memo || memo.day !== day) {
-    const friends = demoFriends(day);
-    memo = { day, friends, listings: demoListings(friends) };
+  if (!memo || memo.day !== day || memo.locale !== locale) {
+    const friends = demoFriends(day, locale);
+    memo = { day, locale, friends, listings: demoListings(friends) };
   }
   return memo;
 }
@@ -609,6 +615,7 @@ export interface SocialView {
 
 /** What the social tab shows, in either mode. */
 export function useSocialView(mode: SocialMode): SocialView {
+  const { locale } = useI18n();
   const live = useSocial();
   const following = useCloset((s) => s.following);
   const account = useCloset((s) => s.account?.userId ?? null);
@@ -617,7 +624,7 @@ export function useSocialView(mode: SocialMode): SocialView {
     if (live.userId !== account) return { status: 'loading', graph: EMPTY_GRAPH, feed: [], mine: [], questions: [], stories: [] };
     return { status: live.status, graph: live.graph, feed: live.feed, mine: live.mine, questions: live.questions, stories: live.graph.following };
   }
-  const friends = socialData().friends;
+  const friends = socialData(locale).friends;
   const people = demoPeople(friends, following);
   return {
     status: 'ready',

@@ -3,7 +3,7 @@ import { addDays, demoFriends, type DemoFriend } from './demo';
 import { ARCHETYPES } from './style';
 import { rowToGarment, type GarmentRow } from './sync';
 import { CATEGORIES, slotOf } from './taxonomy';
-import type { CategoryId, Garment, GarmentColor, ISODate, Pattern, Profile, StyleArchetype, Visibility } from './types';
+import type { CategoryId, Garment, GarmentColor, ISODate, Locale, Pattern, Profile, StyleArchetype, Visibility } from './types';
 
 // ---------------------------------------------------------------------------------------------
 // People and follows
@@ -540,8 +540,8 @@ export function parsePublicProfile(value: unknown): PublicProfile | null {
 }
 
 /** The sample people, for the web page without a backend (demo mode). */
-export function demoPublicProfile(handle: string, today: ISODate): PublicProfile | null {
-  const friend = demoFriends(today).find((f) => f.handle === handle.toLowerCase());
+export function demoPublicProfile(handle: string, today: ISODate, locale: Locale = 'es'): PublicProfile | null {
+  const friend = demoFriends(today, locale).find((f) => f.handle === handle.toLowerCase());
   if (!friend) return null;
   return {
     handle: friend.handle,

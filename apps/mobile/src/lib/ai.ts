@@ -23,6 +23,7 @@ import {
 import { ImageManipulator, SaveFormat } from 'expo-image-manipulator';
 
 import { localToday } from './format';
+import { currentLocale } from './i18n';
 import { readShopPage } from './page-reader';
 import { accountId, useCloset } from './store';
 import { supabase } from './supabase';
@@ -100,7 +101,7 @@ export async function scanPhoto(uri: string, seed: number, locale: Locale): Prom
   const owner = accountId();
   if (!supabase || !owner) {
     await wait(3200);
-    return { garments: demoScanResult(seed, localToday(), useCloset.getState().garments), demo: true };
+    return { garments: demoScanResult(seed, localToday(), useCloset.getState().garments, currentLocale()), demo: true };
   }
   const prepared = await prepare(uri);
   const body = await (await fetch(prepared.uri)).arrayBuffer();
