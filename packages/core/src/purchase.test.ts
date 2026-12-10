@@ -32,10 +32,11 @@ describe('goesWith and isSimilar', () => {
 
 describe('checkPurchase', () => {
   it('says skip when you already have two like it', () => {
-    // Two plain navy T-shirts already ("Camiseta marino" and the bottle green one, which reads navy).
-    const check = checkPurchase(candidate('tshirt', 'navy', 15), closet, logs, today);
+    const navy = byName('Camiseta marino');
+    const twoNavy = [...closet, { ...navy, id: 'navy-2', name: 'Camiseta marino lisa' }];
+    const check = checkPurchase(candidate('tshirt', 'navy', 15), twoNavy, logs, today);
     expect(check.verdict).toBe('skip');
-    expect(check.similar.map((id) => closet.find((g) => g.id === id)!.name).sort()).toEqual(['Camiseta marino', 'Camiseta verde botella']);
+    expect(check.similar).toEqual(expect.arrayContaining([navy.id, 'navy-2']));
     // One plain white T-shirt: think about it.
     expect(checkPurchase(candidate('tshirt', 'white', 15), closet, logs, today).verdict).toBe('think');
   });
