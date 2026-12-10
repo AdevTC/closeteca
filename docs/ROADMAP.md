@@ -99,6 +99,8 @@ Oculta en la v1 (`FEATURES.marketplace` en `@closeteca/core`): se enciende cuand
   compra, color, racha, outfit de cabecera, estilo, cuánto usaste el armario y lo que no te pusiste)
 - [x] Diario de outfits: calendario de lo que te pusiste cada día; los días pasados se apuntan, se
   cambian o se borran (también «Llevé lo planificado»)
+- [x] «¿Me lo compro?»: una prenda que aún no tienes (descrita o de un enlace de tienda) frente a tu
+  armario: con cuánto combina, si ya tienes algo igual, si llena un hueco y el coste por uso estimado
 - [ ] Armarios familiares (plan familia)
 - [ ] Importación desde correos de confirmación de pedidos
 - [ ] Más idiomas (FR, IT, DE, PT)

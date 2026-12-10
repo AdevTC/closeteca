@@ -31,6 +31,7 @@ export const ICONS = {
   link: { ios: 'link', md: 'link' },
   tag: { ios: 'tag', md: 'sell' },
   store: { ios: 'storefront', md: 'storefront' },
+  bag: { ios: 'bag', md: 'shopping_bag' },
   camera: { ios: 'camera', md: 'photo_camera' },
   gallery: { ios: 'photo.on.rectangle', md: 'photo_library' },
   flip: { ios: 'arrow.triangle.2.circlepath.camera', md: 'flip_camera_ios' },

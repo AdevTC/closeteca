@@ -26,6 +26,7 @@ import { Txt } from '@/components/ui/text';
 import { ImportError, importLink, scanPhoto, type ImportErrorCode } from '@/lib/ai';
 import { haptic, toast } from '@/lib/feedback';
 import { useI18n } from '@/lib/i18n';
+import { offerCandidate } from '@/lib/purchase-candidate';
 import { useCloset } from '@/lib/store';
 import { cutOutSubjects, type SubjectCutout } from '@/lib/subject-cutout';
 import { useTheme } from '@/lib/theme';
@@ -300,6 +301,25 @@ export default function ScanReviewScreen() {
                 </Animated.View>
               );
             })}
+            {link && items[0] ? (
+              <Card>
+                <View style={{ gap: 4 }}>
+                  <Txt variant="bodyStrong">{t('purchase.fromLinkTitle')}</Txt>
+                  <Txt variant="label" color="textMuted">
+                    {t('purchase.fromLinkBody')}
+                  </Txt>
+                </View>
+                <Button
+                  label={t('purchase.open')}
+                  icon="bag"
+                  variant="secondary"
+                  onPress={() => {
+                    offerCandidate(items[0]!);
+                    router.push({ pathname: '/should-i-buy', params: { from: 'link' } });
+                  }}
+                />
+              </Card>
+            ) : null}
           </>
         ) : null}
       </ScrollView>

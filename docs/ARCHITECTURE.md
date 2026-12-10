@@ -394,6 +394,16 @@ perfil, y solo lo ven las cuentas de `moderators`.
   sincroniza como borrado) y no toca la colada; hoy pasa por `logWear`, que sí mueve las prendas a
   «puesta». Si el día estaba planificado, «Llevé lo planificado» lo apunta de un toque, y un outfit
   repetido dice cuándo te lo pusiste antes (`sameOutfitDays`).
+- **¿Me lo compro?** (`checkPurchase` en `@closeteca/core/purchase`, pantalla `should-i-buy.tsx`):
+  la prenda se describe (tipo, color y precio) o llega de la revisión de un enlace de tienda
+  (`lib/purchase-candidate.ts` la pasa en memoria; si la pantalla se recarga, vuelve el formulario).
+  Cuenta con cuántas prendas de cada hueco combina (`goesWith`: armonía de color, formalidad a dos
+  puntos como mucho y una temporada en común), busca las iguales (`isSimilar`: tipo, color y
+  estampado; el vaquero cuenta como liso), mira si llena un hueco (`closetGaps`) y saca tres looks
+  con ella con el generador, todo como si estuviera limpio y en su temporada. Los usos al año salen
+  de los últimos 90 días (mínimo 14 apuntados): los usos de su categoría por día, repartidos entre
+  esas prendas y la nueva. Veredicto: dos parecidas o más, «ya tienes algo así»; llena un hueco o
+  combina con la mitad sin parecerse a nada, «buena compra»; si no, «piénsatelo».
 
 ### Widget de Android: el outfit de hoy
 
