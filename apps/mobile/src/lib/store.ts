@@ -25,6 +25,7 @@ import {
   type ReminderTimes,
   type SizePassportEntry,
   type SyncTable,
+  type Trip,
   type WearLog,
 } from '@closeteca/core';
 import { create } from 'zustand';
@@ -73,6 +74,8 @@ interface ClosetState {
   following: string[];
   askedAbout: string[];
   offers: SentOffer[];
+  /** The trip being packed for; kept on this device only. */
+  trip: Trip | null;
 
   /** null in demo mode, as a guest, or signed out. */
   account: Account | null;
@@ -103,6 +106,8 @@ interface ClosetState {
   toggleFollow: (friendId: string) => void;
   askWhere: (garmentId: string) => void;
   makeOffer: (offer: SentOffer) => void;
+  setTrip: (trip: Trip | null) => void;
+  togglePacked: (garmentId: string) => void;
   resetDemo: () => void;
 
   startGuest: () => void;
@@ -128,6 +133,7 @@ function demoState() {
     following: ['f_lucia', 'f_marcos', 'f_nora'],
     askedAbout: [] as string[],
     offers: [] as SentOffer[],
+    trip: null as Trip | null,
   };
 }
 
@@ -146,6 +152,7 @@ function blankState() {
     following: [] as string[],
     askedAbout: [] as string[],
     offers: [] as SentOffer[],
+    trip: null as Trip | null,
     account: null,
     guest: false,
     outbox: emptyOutbox(),
@@ -291,6 +298,13 @@ export const useCloset = create<ClosetState>()(
           })),
         askWhere: (garmentId) => set((s) => ({ askedAbout: [...new Set([...s.askedAbout, garmentId])] })),
         makeOffer: (offer) => set((s) => ({ offers: [...s.offers.filter((o) => o.listingId !== offer.listingId), offer] })),
+        setTrip: (trip) => set({ trip }),
+        togglePacked: (garmentId) =>
+          set((s) => {
+            if (!s.trip) return s;
+            const packed = s.trip.packed.includes(garmentId) ? s.trip.packed.filter((id) => id !== garmentId) : [...s.trip.packed, garmentId];
+            return { trip: { ...s.trip, packed } };
+          }),
         resetDemo: () => set({ ...demoState() }),
 
         startGuest: () => set({ ...demoState(), guest: true }),
