@@ -99,13 +99,16 @@ organización (Closeteca), con plan Free y región Fráncfort.
 
 ## 4. Anthropic (Claude) — desbloquea: escaneo y estilista con IA de verdad
 
-1. [ ] Crea la cuenta en [platform.claude.com](https://platform.claude.com) (la antigua
+1. [x] Crea la cuenta en [platform.claude.com](https://platform.claude.com) (la antigua
    console.anthropic.com).
-2. [ ] En **Billing**, añade saldo (20 $ dan para muchas pruebas) y pon un **límite de gasto
-   mensual**.
-3. [ ] En **API Keys**, crea una clave `closeteca-prod`. Crea el archivo
-   `supabase/functions/.env` copiando `supabase/functions/.env.example` y pégala ahí:
-   `ANTHROPIC_API_KEY=sk-ant-...`
+2. [x] Saldo: el plan Max trae 100 $ al mes de crédito para la API (vinculado el 9 dic 2026). No
+   hay tarjeta guardada ni recarga automática, así que nunca cobra nada: si se acaba el crédito,
+   el escaneo se para hasta el mes siguiente. Un escaneo cuesta unos 0,05 $ (unos 2.000 al mes).
+   Si algún día hace falta más, añade saldo en **Billing** y pon un **límite de gasto mensual**.
+3. [ ] En **API Keys**, crea una clave `closeteca-prod` («En otro lugar», que no caduque). Pégala
+   en `supabase/functions/.env` (ya existe; si no, cópialo de `.env.example`) detrás de
+   `ANTHROPIC_API_KEY=`, sin espacios ni comillas. Si alguna vez se filtra, bórrala en la consola
+   y crea otra.
    - **Yo:** subo los secretos (`npx supabase secrets set --env-file supabase/functions/.env`) y
      pruebo el escaneo real.
 
@@ -124,20 +127,24 @@ organización (Closeteca), con plan Free y región Fráncfort.
    - **Yo:** lo guardo también en el Vault de la base de datos, que es donde lo lee la base de
      datos.
 
-## 7. Expo (los builds de la app) — desbloquea: probarla en tu móvil
+## 7. Probarla en tu móvil — desbloquea: la app de verdad en tu Android
 
-1. [ ] Crea la cuenta en [expo.dev/signup](https://expo.dev/signup).
-2. [ ] En tu terminal, dentro de `apps/mobile`: `npx eas-cli@latest login` y dime "hecho".
-   - **Yo:** creo el proyecto de EAS, preparo `eas.json` y genero una **app de prueba para
-     Android** (APK).
-3. [ ] Instala el APK en tu Android: abre el enlace que te dé, permite "instalar apps de fuentes
-   desconocidas" y ábrela.
-   - Para iPhone hace falta el paso 10 primero.
-4. [ ] Pruébala y cuéntame qué falla:
+Para Android no hace falta ninguna cuenta: compilo la app en tu PC y pruebo en un emulador
+(ARCHITECTURE → "Probar en Android").
+
+1. [x] **Yo:** te envío la app de prueba (un APK) conectada al servidor de verdad.
+2. [ ] Instálala en tu Android: abre el archivo, permite "instalar apps de fuentes desconocidas" y
+   ábrela. Si Play Protect avisa de que no conoce la app, pulsa "Instalar de todos modos".
+3. [ ] Pruébala y cuéntame qué falla:
    - Cámara y escaneo.
    - Recordatorios.
-   - Notificaciones.
-   - Entrar con email.
+   - Entrar con email: de momento el código solo te llega a ti (paso 8).
+4. [ ] Más adelante, para las notificaciones push, el iPhone y las tiendas: crea la cuenta en
+   [expo.dev/signup](https://expo.dev/signup) y, en tu terminal dentro de `apps/mobile`,
+   `npx eas-cli@latest login`.
+   - **Yo:** creo el proyecto de EAS, preparo `eas.json` y las credenciales de Firebase para el
+     push en Android.
+   - Para iPhone hace falta el paso 10 primero.
 
 ## 8. Correo propio para los códigos de acceso — desbloquea: que cualquiera pueda entrar
 
