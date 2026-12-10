@@ -46,7 +46,12 @@ export default function ClosetScreen() {
     <Screen
       title={t('closet.title')}
       subtitle={t('common.garments', { count: garments.length })}
-      right={<IconButton icon="filter" label={t('common.filters')} badge={badge || undefined} onPress={() => router.push('/filters')} />}>
+      right={
+        <View style={{ flexDirection: 'row', gap: 8 }}>
+          <IconButton icon="question" label={t('purchase.open')} onPress={() => router.push('/should-i-buy')} />
+          <IconButton icon="filter" label={t('common.filters')} badge={badge || undefined} onPress={() => router.push('/filters')} />
+        </View>
+      }>
       <View style={{ gap: 14, marginTop: -8 }}>
         <Field icon="search" placeholder={t('closet.searchPlaceholder')} value={filter.query ?? ''} onChangeText={(query) => setFilter({ query: query || undefined })} returnKeyType="search" clearButtonMode="while-editing" />
         <Segmented<ClosetSegment>
