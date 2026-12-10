@@ -105,12 +105,13 @@ organización (Closeteca), con plan Free y región Fráncfort.
    hay tarjeta guardada ni recarga automática, así que nunca cobra nada: si se acaba el crédito,
    el escaneo se para hasta el mes siguiente. Un escaneo cuesta unos 0,05 $ (unos 2.000 al mes).
    Si algún día hace falta más, añade saldo en **Billing** y pon un **límite de gasto mensual**.
-3. [ ] En **API Keys**, crea una clave `closeteca-prod` («En otro lugar», que no caduque). Pégala
+3. [x] En **API Keys**, crea una clave `closeteca-prod` («En otro lugar», que no caduque). Pégala
    en `supabase/functions/.env` (ya existe; si no, cópialo de `.env.example`) detrás de
    `ANTHROPIC_API_KEY=`, sin espacios ni comillas. Si alguna vez se filtra, bórrala en la consola
    y crea otra.
-   - **Yo:** subo los secretos (`npx supabase secrets set --env-file supabase/functions/.env`) y
-     pruebo el escaneo real.
+   - **Yo:** subo los secretos (`npx supabase secrets set --env-file supabase/functions/.env`, solo
+     con las líneas que tienen valor). Hecho el 10 dic 2026; la clave responde. El escaneo real lo
+     pruebas tú desde la app (paso 7).
 
 ## 5. fal.ai — desbloquea: recortes transparentes y detección de duplicados por foto
 
