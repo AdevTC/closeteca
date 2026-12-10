@@ -1,4 +1,4 @@
-import { demoPublicHandles, demoPublicProfile, isHandleLike, isoDate, parsePublicProfile, type PublicProfile } from '@closeteca/core';
+import { demoPublicHandles, demoPublicProfile, isHandleLike, isoDate, parsePublicProfile, type Locale, type PublicProfile } from '@closeteca/core';
 import { cacheLife } from 'next/cache';
 
 /** Server-only: the same project the app uses. Without it the page shows the sample people (demo mode). */
@@ -19,13 +19,16 @@ const cleanHandle = (raw: string): string | null => {
   }
 };
 
-/** What closeteca.com/u/<handle> shows. Cached for a few minutes; errors are thrown, never cached. */
-export async function getPublicProfile(raw: string): Promise<PublicProfile | null> {
+/**
+ * What closeteca.com/u/<handle> shows. Cached for a few minutes; errors are thrown, never cached.
+ * `lang` only names the sample people's pieces: real ones are named by their owners.
+ */
+export async function getPublicProfile(raw: string, lang: Locale): Promise<PublicProfile | null> {
   'use cache';
   cacheLife('minutes');
   const handle = cleanHandle(raw);
   if (!handle) return null;
-  if (!hasBackend) return demoPublicProfile(handle, isoDate(new Date()));
+  if (!hasBackend) return demoPublicProfile(handle, isoDate(new Date()), lang);
   const headers: Record<string, string> = { apikey: SUPABASE_KEY!, 'Content-Type': 'application/json' };
   // Legacy anon keys are JWTs and go in Authorization too; publishable keys must not.
   if (SUPABASE_KEY!.startsWith('eyJ')) headers.Authorization = `Bearer ${SUPABASE_KEY}`;

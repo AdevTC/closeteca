@@ -106,3 +106,4 @@ Oculta en la v1 (`FEATURES.marketplace` en `@closeteca/core`): se enciende cuand
 - [x] Más idiomas en la app: francés, italiano, alemán y portugués (de Portugal), también en el
   escaneo, las notificaciones, el correo del código y los enlaces de tienda
 - [x] La landing en francés, italiano, alemán y portugués
+- [x] El armario de ejemplo (tus prendas, los amigos y el escaneo de demo) en el idioma de la app

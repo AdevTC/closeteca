@@ -1,4 +1,5 @@
 import { hexToRgb, nearestFamily, rgbToHex } from './colors';
+import { demoOriginal, demoText } from './demo-text';
 import { rng } from './outfits';
 import { category } from './taxonomy';
 import type {
@@ -7,6 +8,7 @@ import type {
   Garment,
   GarmentStatus,
   ISODate,
+  Locale,
   Pattern,
   Profile,
   SizeSpec,
@@ -105,23 +107,24 @@ const MY_CLOSET: Seed[] = [
   { name: 'Gorra negra', cat: 'cap', hex: '#1E1E21', brand: 'New Era', price: 32, age: 12, size: { system: 'one', value: 'Única' }, styles: ['streetwear', 'sporty'] },
 ];
 
-export function seedToGarment(seed: Seed, today: ISODate, index: number): Garment {
+/** A sample piece, named in `locale` (the seeds are written in Spanish). */
+export function seedToGarment(seed: Seed, today: ISODate, index: number, locale: Locale = 'es'): Garment {
   const def = category(seed.cat);
   const purchaseDate = addDays(today, -Math.round(seed.age * 30.4));
   const colors = [{ hex: seed.hex, family: seed.pattern === 'denim' ? ('denim' as const) : nearestFamily(seed.hex) }];
   if (seed.hex2) colors.push({ hex: seed.hex2, family: nearestFamily(seed.hex2) });
   return {
     id: `demo_${index.toString().padStart(2, '0')}`,
-    name: seed.name,
+    name: demoText(seed.name, locale),
     category: seed.cat,
     brand: seed.brand,
     colors,
     pattern: seed.pattern ?? 'solid',
-    material: seed.material,
+    material: seed.material && demoText(seed.material, locale),
     seasons: def.defaultSeasons,
     formality: seed.formality ?? def.defaultFormality,
     styles: seed.styles,
-    size: seed.size,
+    size: seed.size.system === 'one' ? { ...seed.size, value: demoText(seed.size.value, locale) } : seed.size,
     fit: 'true',
     purchase: { price: seed.price, currency: 'EUR', date: purchaseDate, store: seed.brand, url: seed.url },
     status: seed.status ?? 'available',
@@ -134,8 +137,30 @@ export function seedToGarment(seed: Seed, today: ISODate, index: number): Garmen
   };
 }
 
-export function demoCloset(today: ISODate): Garment[] {
-  return MY_CLOSET.map((s, i) => seedToGarment(s, today, i));
+export function demoCloset(today: ISODate, locale: Locale = 'es'): Garment[] {
+  return MY_CLOSET.map((s, i) => seedToGarment(s, today, i, locale));
+}
+
+/**
+ * The example closet in another language: renames the names, fabrics and sizes that are still as the
+ * sample wrote them, in any language, and leaves alone whatever the user typed. Same array if nothing
+ * changes.
+ */
+export function localizeDemo(garments: Garment[], locale: Locale): Garment[] {
+  const say = (text: string) => {
+    const original = demoOriginal(text);
+    return original === undefined ? text : demoText(original, locale);
+  };
+  let changed = false;
+  const out = garments.map((g) => {
+    const name = say(g.name);
+    const material = g.material && say(g.material);
+    const size = g.size?.system === 'one' ? { ...g.size, value: say(g.size.value) } : g.size;
+    if (name === g.name && material === g.material && size?.value === g.size?.value) return g;
+    changed = true;
+    return { ...g, name, material, size };
+  });
+  return changed ? out : garments;
 }
 
 /** ~5 weeks of plausible outfits so stats, streaks and "forgotten" look alive. */
@@ -144,8 +169,10 @@ export function demoWearLogs(garments: Garment[], today: ISODate): WearLog[] {
   const by = (pred: (g: Garment) => boolean) => garments.filter(pred);
   const tops = by((g) => ['tshirt', 'polo', 'shirt'].includes(g.category) && g.status !== 'lent');
   // A few tops are "forgotten": never picked in the log.
-  const favouredTops = tops.filter((g) => !['Polo granate', 'Camiseta oversize logo', 'Camiseta técnica running'].includes(g.name));
-  const bottoms = by((g) => ['jeans', 'trousers'].includes(g.category) && g.name !== 'Pantalón de traje gris');
+  // By their Spanish names, whatever language the closet is in.
+  const named = (g: Garment) => demoOriginal(g.name) ?? g.name;
+  const favouredTops = tops.filter((g) => !['Polo granate', 'Camiseta oversize logo', 'Camiseta técnica running'].includes(named(g)));
+  const bottoms = by((g) => ['jeans', 'trousers'].includes(g.category) && named(g) !== 'Pantalón de traje gris');
   const shoes = by((g) => ['sneakers', 'boots'].includes(g.category));
   const layers = by((g) => ['sweater', 'jacket', 'coat', 'hoodie'].includes(g.category));
 
@@ -242,9 +269,9 @@ const FRIENDS: Array<{ id: string; name: string; handle: string; hue: number; st
   },
 ];
 
-export function demoFriends(today: ISODate): DemoFriend[] {
+export function demoFriends(today: ISODate, locale: Locale = 'es'): DemoFriend[] {
   return FRIENDS.map((f) => {
-    const closet = f.closet.map((s, i) => ({ ...seedToGarment(s, today, i), id: `${f.id}_${i}`, visibility: 'public' as const }));
+    const closet = f.closet.map((s, i) => ({ ...seedToGarment(s, today, i, locale), id: `${f.id}_${i}`, visibility: 'public' as const }));
     const wornToday = f.today.map((i) => closet[i]!.id);
     return { id: f.id, name: f.name, handle: f.handle, avatarHue: f.hue, styleKey: f.style, closet, wornToday };
   });
@@ -273,7 +300,7 @@ const AT_HOME: readonly GarmentStatus[] = ['available', 'worn', 'basket', 'ironi
  * A believable scan. Given the closet, one of the garments found is one you already have, seen
  * again with slightly different colours, as happens when you scan a chair full of clothes.
  */
-export function demoScanResult(seed: number, today: ISODate, closet: readonly Garment[] = []): Garment[] {
+export function demoScanResult(seed: number, today: ISODate, closet: readonly Garment[] = [], locale: Locale = 'es'): Garment[] {
   const pool: Seed[] = [
     { name: 'Camiseta azul cielo', cat: 'tshirt', hex: '#8DB6E0', brand: 'Uniqlo', price: 14.9, age: 0, size: L('M'), styles: ['minimal'] },
     { name: 'Bermudas vaqueras', cat: 'shorts', hex: '#5E7FA9', pattern: 'denim', brand: "Levi's", price: 60, age: 0, size: W('32'), styles: ['streetwear'] },
@@ -288,7 +315,7 @@ export function demoScanResult(seed: number, today: ISODate, closet: readonly Ga
   const count = 3 + Math.floor(random() * 3) - (home.length ? 1 : 0);
   const shuffled = [...pool].sort(() => random() - 0.5).slice(0, count);
   const found: Garment[] = shuffled.map((s, i) => {
-    const g = seedToGarment(s, today, i);
+    const g = seedToGarment(s, today, i, locale);
     return { ...g, id: createId('g'), purchase: { ...g.purchase, date: undefined, price: undefined }, createdAt: new Date().toISOString(), visibility: 'private' as const };
   });
   const known = home[Math.floor(random() * home.length)];

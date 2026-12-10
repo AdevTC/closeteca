@@ -24,7 +24,7 @@ import { useTheme } from '@/lib/theme';
 type Tab = 'friends' | 'market';
 
 export default function SocialScreen() {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const mode = useSocialMode();
   const view = useSocialView(mode);
   const [tab, setTab] = useState<Tab>('friends');
@@ -34,7 +34,7 @@ export default function SocialScreen() {
 
   const badge = mode === 'live' ? questionBoxes(view.questions, accountId() ?? '').badge : 0;
   const requests = view.graph.requests.length;
-  const listings = FEATURES.marketplace && mode === 'demo' ? socialData().listings : [];
+  const listings = FEATURES.marketplace && mode === 'demo' ? socialData(locale).listings : [];
 
   return (
     <Screen
@@ -180,7 +180,7 @@ function Market({ listings }: { listings: ReturnType<typeof socialData>['listing
   const { colors, radii } = useTheme();
   const { width } = useWindowDimensions();
   const half = (Math.min(width, 560) - 40 - 14) / 2;
-  const { friends } = socialData();
+  const { friends } = socialData(locale);
 
   if (listings.length === 0) return <EmptyState icon="store" message={t('social.marketSoon')} />;
 

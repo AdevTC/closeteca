@@ -471,6 +471,10 @@ de tú en todos.
   asunto y texto por el idioma con el que se creó la cuenta.
 - **Enlaces de tienda.** `guessFromLink` entiende las palabras de los seis idiomas, también las
   compuestas del alemán («Lederjacke» es una chaqueta y «Jeansjacke», además, vaquera).
+- **Armario de ejemplo.** Las prendas de muestra (las tuyas, las de los amigos y las del escaneo de
+  demo) están escritas en español; `demo-text.ts` las nombra en los otros cinco idiomas, con su tejido
+  y la talla única. Sin cuenta (demo o invitado), `localizeDemo` las renombra al cambiar de idioma,
+  salvo lo que haya escrito el usuario; con cuenta nunca se tocan.
 - **La landing** (`apps/web`) habla los mismos seis, en `/es`, `/en`, `/fr`, `/it`, `/de` y `/pt`
   (`dictionaries/`, uno por idioma). `proxy.ts` manda la raíz al idioma del navegador: español si
   no dice ninguno, inglés si solo pide idiomas que no hablamos. Se cambia en el menú de la cabecera
@@ -478,7 +482,8 @@ de tú en todos.
 - **Añadir un idioma:** su diccionario y su entrada en `MESSAGES`, `LOCALES`, `LOCALE_NAMES` y
   `LOCALE_TAGS`; su `locales/<xx>.json` y su código en `app.json`; `_shared/locale.ts` y
   `ACTIVITY_COPY`; una migración que lo admita en `supported_locale()` y en los dos `check`; la
-  plantilla del correo; sus palabras en `links.ts`; y su diccionario de la landing.
+  plantilla del correo; sus palabras en `links.ts`; el armario de ejemplo en `demo-text.ts`; y su
+  diccionario de la landing.
 
 ## Legal
 

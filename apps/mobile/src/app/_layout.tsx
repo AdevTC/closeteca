@@ -1,4 +1,5 @@
-import '@/lib/i18n';
+// First, so every module below already has its strings.
+import { i18n, i18nLanguage, phoneLocale, useI18n } from '@/lib/i18n';
 
 import { BigShoulders_700Bold, BigShoulders_800ExtraBold, useFonts } from '@expo-google-fonts/big-shoulders';
 import { InstrumentSans_400Regular, InstrumentSans_500Medium, InstrumentSans_600SemiBold, InstrumentSans_700Bold } from '@expo-google-fonts/instrument-sans';
@@ -12,7 +13,6 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 import { ToastHost } from '@/components/ui/bits';
 import { startAuthListener, useAuth } from '@/lib/auth';
-import { i18n, i18nLanguage, phoneLocale } from '@/lib/i18n';
 import { useLiveSync } from '@/lib/live';
 import { useNotificationRouting } from '@/lib/notifications';
 import { ShopPageReader } from '@/lib/page-reader';
@@ -53,6 +53,17 @@ function useAccess() {
     needsOnboarding,
     inApp: isDemoMode || (signedIn ? !needsOnboarding : auth === 'signedOut' && guest),
   };
+}
+
+/**
+ * Without an account (demo build or guest) the closet is the sample one: it speaks the app's
+ * language, also after a change. Never in an account, where the names are the user's.
+ */
+function useDemoLanguage(sample: boolean) {
+  const { locale } = useI18n();
+  useEffect(() => {
+    if (sample) useCloset.getState().localizeDemo(locale);
+  }, [sample, locale]);
 }
 
 function useLanguageSync() {
@@ -103,6 +114,7 @@ function Navigation() {
   useNotificationRouting();
   useReminderEngine();
   useOutfitWidget();
+  useDemoLanguage(useCloset((s) => isDemoMode || (s.guest && s.account === null)));
   const base = theme.name === 'dark' ? DarkTheme : DefaultTheme;
   const navTheme = {
     ...base,

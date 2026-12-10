@@ -22,7 +22,7 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: PageProps<'/[lang]/u/[handle]'>): Promise<Metadata> {
   const { lang, handle } = await params;
   if (!hasLocale(lang)) return {};
-  const profile = await getPublicProfile(handle);
+  const profile = await getPublicProfile(handle, lang);
   if (!profile) return { robots: { index: false } };
   const t = getDictionary(lang).profile;
   const title = t.metaTitle(profile.name, profile.handle);
@@ -50,7 +50,7 @@ export default function PublicProfilePage({ params }: PageProps<'/[lang]/u/[hand
 async function Profile({ params }: { params: Params }) {
   const { lang, handle } = await params;
   if (!hasLocale(lang)) notFound();
-  const profile = await getPublicProfile(handle);
+  const profile = await getPublicProfile(handle, lang);
   if (!profile) notFound();
   const t = getDictionary(lang);
 

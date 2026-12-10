@@ -3,7 +3,7 @@ import { useFocusEffect } from 'expo-router';
 import { useCallback } from 'react';
 import { create } from 'zustand';
 
-import { i18n } from './i18n';
+import { useI18n } from './i18n';
 import { setAppBadge } from './badge';
 import { socialData, type SocialMode } from './social';
 import { accountId, useCloset } from './store';
@@ -88,10 +88,11 @@ export interface ActivityView {
 export function useActivityView(mode: SocialMode): ActivityView {
   const account = useCloset((s) => s.account?.userId ?? null);
   const live = useActivity();
+  const { t, locale } = useI18n();
   if (mode === 'demo') {
-    const items = demoActivity(socialData().friends, new Date(), {
-      comment: i18n.t('activity.demoComment'),
-      answer: (store) => i18n.t('activity.demoAnswer', { store }),
+    const items = demoActivity(socialData(locale).friends, new Date(), {
+      comment: t('activity.demoComment'),
+      answer: (store) => t('activity.demoAnswer', { store }),
     }).map((i) => (live.demoSeen ? { ...i, read: true } : i));
     return { status: 'ready', items, unread: unreadCount(items) };
   }

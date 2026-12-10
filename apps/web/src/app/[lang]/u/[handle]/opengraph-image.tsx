@@ -28,8 +28,9 @@ const CELL = 284;
 /** The link preview: name and handle on denim, up to four public pieces hanging from a brass rail. */
 export default async function Image({ params }: { params: Promise<{ lang: string; handle: string }> }) {
   const { lang, handle } = await params;
-  const t = getDictionary(hasLocale(lang) ? lang : 'es');
-  const profile = await getPublicProfile(handle);
+  const locale = hasLocale(lang) ? lang : 'es';
+  const t = getDictionary(locale);
+  const profile = await getPublicProfile(handle, locale);
   const pieces = profile && !profile.isPrivate ? showcase(profile.garments, 4) : [];
 
   return new ImageResponse(
