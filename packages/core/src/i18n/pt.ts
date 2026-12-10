@@ -168,7 +168,7 @@ export const pt: Messages = {
     snow: 'neve',
     storm: 'trovoada',
     headline: '{{temp}}° e {{condition}}',
-    range: 'Mín. {{min}}°, máx. {{max}}°',
+    range: 'Mín. {{min}}°, máx. {{max}}°',
     rainChance: '{{value}}% de probabilidade de chuva',
     adviceHot: 'Tecidos leves e cores claras.',
     adviceMild: 'Uma camada fina, caso arrefeça.',

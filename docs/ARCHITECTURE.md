@@ -68,9 +68,10 @@ NDK 27.1; Gradle los descarga solo la primera vez. `node scripts/android.mjs`:
 - `dev`: build de depuración con Metro y recarga en caliente (`npx expo run:android`). Reenvía el
   puerto 54321 para que el emulador llegue al Supabase local de `.env.local`.
 
-`apps/mobile/android` se genera con `npx expo prebuild` y no se sube a git; `apk` lo regenera antes
-de cada build, para que entren los cambios de `app.json` y de los plugins. Si quitas un plugin o un
-permiso, bórralo antes con `npx expo prebuild --platform android --clean`. Los textos de
+`apps/mobile/android` se genera con `npx expo prebuild` y no se sube a git; `apk` lo regenera cuando
+cambia aquello de lo que sale (`app.json`, `package.json`, `locales/`, `plugins/` o los iconos), y no
+en cada build, porque Gradle lo recompilaría casi todo. Si quitas un plugin o un permiso, bórralo
+antes con `npx expo prebuild --platform android --clean`. Los textos de
 `apps/mobile/locales/*.json` (nombre y permisos) van dentro de `"ios"`: lo que queda fuera también se
 copia a los recursos de Android, y el lint de la build de release lo rechaza. En Windows, el
 C++ de Reanimated y Gesture Handler genera rutas de más de 260 caracteres: hacen falta las rutas

@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import { AppState, Platform } from 'react-native';
 import { requestWidgetUpdate } from 'react-native-android-widget';
 
+import { i18n } from '@/lib/i18n';
 import { useCloset } from '@/lib/store';
 
 import { OUTFIT_WIDGET, outfitWidget } from './outfit-data';
@@ -32,11 +33,12 @@ export function useOutfitWidget(): void {
         s.dayPins !== prev.dayPins ||
         s.todaySeed !== prev.todaySeed ||
         s.shuffledOn !== prev.shuffledOn ||
-        s.settings.theme !== prev.settings.theme ||
-        s.settings.language !== prev.settings.language
+        s.settings.theme !== prev.settings.theme
       )
         soon();
     });
+    // The language may change without the setting (the phone's, with "System").
+    i18n.on('languageChanged', soon);
     // Leaving matters too: the phone may pause the app right after.
     const appState = AppState.addEventListener('change', (state) => {
       if (state === 'active' || state === 'background') soon();
@@ -44,6 +46,7 @@ export function useOutfitWidget(): void {
     return () => {
       clearTimeout(timer);
       unsubscribe();
+      i18n.off('languageChanged', soon);
       appState.remove();
     };
   }, []);

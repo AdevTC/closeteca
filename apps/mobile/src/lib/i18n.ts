@@ -14,8 +14,11 @@ declare module 'i18next' {
 
 /** The first of the phone's languages we speak; English if we speak none of them. */
 export function deviceLocale(): Locale {
-  return pickLocale(getLocales().map((l) => l.languageCode));
+  return phoneLocale(getLocales());
 }
+
+/** The same, from a list the caller already has (`useLocales()`, which updates on a change). */
+export const phoneLocale = (locales: { languageCode: string | null }[]): Locale => pickLocale(locales.map((l) => l.languageCode));
 
 export function resolveLocale(pref: LanguagePreference): Locale {
   return pref === 'system' ? deviceLocale() : pref;

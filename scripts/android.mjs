@@ -11,7 +11,8 @@
 // turned on in Windows and a CMake whose Ninja understands them (3.31, not AGP's default 3.22).
 // Setup and details: docs/ARCHITECTURE.md → "Probar en Android".
 import { execFileSync, spawn } from 'node:child_process';
-import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -81,9 +82,25 @@ function envFile(path) {
   return out;
 }
 
+/**
+ * What `expo prebuild` turns into android/: the config, the dependencies (autolinking), the native
+ * strings, the config plugins and the icons. Prebuild rewrites files Gradle watches, so running it
+ * when none of this changed would cost a near-full native rebuild.
+ */
+function prebuildInputs() {
+  const hash = createHash('sha256');
+  const add = (path) => {
+    if (!existsSync(path)) return;
+    if (statSync(path).isDirectory()) for (const entry of readdirSync(path).sort()) add(join(path, entry));
+    else hash.update(path.slice(mobile.length)).update(readFileSync(path));
+  };
+  for (const input of ['app.json', 'package.json', 'locales', 'plugins', 'assets/images']) add(join(mobile, input));
+  return hash.digest('hex');
+}
+
 /** Runs a command through the shell (npx and gradlew.bat need it on Windows), quoting paths with spaces. */
 function run(cmd, args, cwd) {
-  const line = [cmd, ...args].map((a) => (/s/.test(a) ? `"${a}"` : a)).join(' ');
+  const line = [cmd, ...args].map((a) => (/\s/.test(a) ? `"${a}"` : a)).join(' ');
   return new Promise((resolve, reject) => {
     const child = spawn(line, { stdio: 'inherit', env, shell: true, cwd });
     child.on('exit', (code) => (code === 0 ? resolve() : reject(new Error(`${line} exited with ${code}`))));
@@ -127,8 +144,13 @@ if (task === 'emulator') {
   await bootEmulator();
 } else if (task === 'apk') {
   requireLongPaths();
-  // Always: android/ is generated, and app.json or a config plugin may have changed since it was.
-  await run('npx', ['expo', 'prebuild', '--platform', 'android', '--no-install'], mobile);
+  // android/ is generated: again whenever what it is generated from has changed since.
+  const stamp = join(mobile, 'android', '.prebuild-inputs');
+  const inputs = prebuildInputs();
+  if (!existsSync(stamp) || readFileSync(stamp, 'utf8') !== inputs) {
+    await run('npx', ['expo', 'prebuild', '--platform', 'android', '--no-install'], mobile);
+    writeFileSync(stamp, inputs);
+  }
   // Expo reads .env.local before .env.production, so the hosted values are exported first. With
   // --local it's the other way round, and what only .env.production sets (sign-in by link) is blanked.
   const production = envFile(join(mobile, '.env.production'));

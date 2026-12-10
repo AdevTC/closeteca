@@ -167,7 +167,7 @@ export const de: Messages = {
     snow: 'verschneit',
     storm: 'stürmisch',
     headline: '{{temp}}° und {{condition}}',
-    range: 'Tief {{min}}°, Hoch {{max}}°',
+    range: 'Tief {{min}}°, Hoch {{max}}°',
     rainChance: '{{value}} % Regenwahrscheinlichkeit',
     adviceHot: 'Leichte Stoffe und helle Farben.',
     adviceMild: 'Eine dünne Schicht, falls es abkühlt.',

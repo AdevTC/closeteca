@@ -167,7 +167,7 @@ export const fr: Messages = {
     snow: 'neigeux',
     storm: 'orageux',
     headline: '{{temp}}° et temps {{condition}}',
-    range: 'Min. {{min}}°, max. {{max}}°',
+    range: 'Min. {{min}}°, max. {{max}}°',
     rainChance: '{{value}} % de risque de pluie',
     adviceHot: 'Tissus légers et couleurs claires.',
     adviceMild: 'Une couche légère au cas où ça se rafraîchit.',
