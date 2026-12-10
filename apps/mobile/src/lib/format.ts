@@ -37,6 +37,12 @@ export function longToday(locale: Locale, now = new Date()): string {
   return s.charAt(0).toUpperCase() + s.slice(1);
 }
 
+/** "Miércoles 10" / "Wednesday 10": the day, short enough for the home-screen widget. */
+export function weekdayAndDay(locale: Locale, now = new Date()): string {
+  const s = new Intl.DateTimeFormat(intlLocale(locale), { weekday: 'long', day: 'numeric' }).format(now).replace(',', '');
+  return s.charAt(0).toUpperCase() + s.slice(1);
+}
+
 /** "9 dic, 14:05" for a timestamp. */
 export function formatDateTime(iso: string | undefined, locale: Locale): string {
   if (!iso) return '';

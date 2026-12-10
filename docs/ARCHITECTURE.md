@@ -328,6 +328,40 @@ perfil, y solo lo ven las cuentas de `moderators`.
 - **Estilista IA (Edge Function `suggest-outfits`)**: recibe el inventario compacto, el tiempo, la
   ocasión y el historial; Claude elige entre las prendas reales (ids validados) y explica el porqué.
 
+### Widget de Android: el outfit de hoy
+
+`react-native-android-widget` (no `expo-widgets`: en Android no deja abrir la app al tocarlo, no se
+redibuja solo y su plugin añade ya a iOS una extensión con App Group). El widget es
+`src/widget/outfit-widget.tsx`, un árbol sin estado que Android pinta. Lleva el día, el título de Hoy
+(«Tu outfit de hoy» o «Hoy llevas») y los grados, si hay pronóstico de verdad. Debajo van las prendas
+sobre el fondo de prenda del tema: en una fila o, si el widget es alto, en rejilla (`arrange` elige
+las filas que las dejan más grandes). La cabecera crece con el tamaño de letra del móvil. Tocarlo abre
+la app.
+
+- **Qué enseña:** `lookForDay` (core) da lo mismo que Hoy. Primero, lo que apuntaste ese día. Si no
+  apuntaste nada, el outfit planificado, el del recordatorio o la sugerencia para el tiempo.
+- **Dibujos y fotos:** las prendas sin foto salen con `garmentSvg` (core). Es el mismo dibujo que
+  `GarmentArt`: los dos salen de `garmentDrawing`. Las prendas con foto usan una copia de 256 px del
+  recorte, guardada en `documents/widget-cutouts/`. Se hace una vez por foto; las URL firmadas duran
+  un año, así que vale también sin la app abierta.
+- **Cuándo se redibuja:** `index.ts` registra la tarea en segundo plano antes de Expo Router. Android
+  la llama al añadir el widget, al cambiarle el tamaño y cada 30 minutos (`updatePeriodMillis`, que
+  despierta al móvil), aunque la app esté cerrada. Lee el armario guardado (espera a que cargue), así
+  que pasada la medianoche cambia al outfit del día nuevo en menos de media hora. Con la app
+  abierta, `useOutfitWidget` lo redibuja en cuanto cambia el outfit, el tema o el idioma.
+- **Tema y textos:** sigue el tema elegido en la app; con «Sistema», Android elige entre claro y
+  oscuro. Las fuentes son las de la app (plugin `fonts`). El nombre del selector de widgets se
+  traduce en `locales/*.json` (`android`), y su valor por defecto está en
+  `plugins/with-android-strings.js`. La vista previa del selector es una captura del emulador
+  (`assets/widget/outfit-preview*.png`): `plugins/with-android-drawables.js` pone la española por
+  defecto y la inglesa en `drawable-b+en-xxhdpi`. Si cambia el diseño del widget, hay que capturarlas
+  de nuevo.
+- **Añadirlo:** desde Perfil → Widget, con el diálogo del launcher (`requestPinWidget`), o a mano en
+  la pantalla de inicio.
+- **En iOS** está pendiente. Será `expo-widgets` (SwiftUI), con línea de tiempo, y necesita la
+  cuenta de Apple Developer y el App Group. `garmentSvg` y `lookForDay` ya están en el core para
+  reutilizarlos.
+
 ## Legal
 
 - **Páginas** en la landing, en los dos idiomas: `/privacy`, `/terms` y `/delete-account` (la URL

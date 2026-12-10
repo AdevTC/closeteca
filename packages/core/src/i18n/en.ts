@@ -183,6 +183,14 @@ export const en: Messages = {
     formality: 'Fits the occasion',
     style: 'Very you',
   },
+  widget: {
+    title: 'Widget',
+    body: "Today's outfit and the weather on your home screen, up to date even when the app is closed.",
+    add: 'Add to home screen',
+    addByHand: 'Touch and hold your home screen, tap Widgets and look for Closeteca.',
+    range: '{{min}}–{{max}}°',
+    label: '{{day}}. {{title}}: {{pieces}}',
+  },
   today: {
     greetingMorning: 'Good morning, {{name}}',
     greetingAfternoon: 'Good afternoon, {{name}}',
