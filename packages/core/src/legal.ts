@@ -10,10 +10,10 @@ export const TERMS_VERSION = '2026-12-09';
 export type LegalPage = 'privacy' | 'terms' | 'delete-account';
 
 /**
- * The legal pages live on the website: closeteca.com/es/privacy. They are written in Spanish and
- * English only, so everyone else reads the English ones.
+ * The legal pages live on the website, in the app's language: closeteca.com/fr/privacy. The text
+ * itself is Spanish or English; the other languages show the English one with a note in theirs.
  */
-export const legalUrl = (page: LegalPage, locale: Locale) => `${PUBLIC_WEB}/${locale === 'es' ? 'es' : 'en'}/${page}`;
+export const legalUrl = (page: LegalPage, locale: Locale) => `${PUBLIC_WEB}/${locale}/${page}`;
 
 /** True until this account has accepted the current terms (App Store guideline 1.2). */
 export const needsTermsAcceptance = (profile: Pick<Profile, 'termsVersion'>) => profile.termsVersion !== TERMS_VERSION;

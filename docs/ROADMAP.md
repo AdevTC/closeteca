@@ -105,4 +105,4 @@ Oculta en la v1 (`FEATURES.marketplace` en `@closeteca/core`): se enciende cuand
 - [ ] Importación desde correos de confirmación de pedidos
 - [x] Más idiomas en la app: francés, italiano, alemán y portugués (de Portugal), también en el
   escaneo, las notificaciones, el correo del código y los enlaces de tienda
-- [ ] La landing en francés, italiano, alemán y portugués
+- [x] La landing en francés, italiano, alemán y portugués

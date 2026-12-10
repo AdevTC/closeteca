@@ -1,8 +1,11 @@
 import { NextResponse, type NextRequest } from 'next/server';
 
-import { DEFAULT_LOCALE, hasLocale, LOCALES, type Locale } from './app/[lang]/dictionaries';
+import { DEFAULT_LOCALE, FALLBACK_LOCALE, hasLocale, LOCALES, type Locale } from './app/[lang]/dictionaries';
 
-/** Picks the best supported language from Accept-Language ("en-GB,en;q=0.9,es;q=0.8"). */
+/**
+ * Picks the best supported language from Accept-Language ("de-DE,de;q=0.9,en;q=0.8"): Spanish when
+ * the browser says nothing, English when it asks only for languages we don't speak, as in the app.
+ */
 function preferredLocale(header: string | null): Locale {
   if (!header) return DEFAULT_LOCALE;
   const ranked = header
@@ -13,7 +16,7 @@ function preferredLocale(header: string | null): Locale {
       return { lang: tag.toLowerCase().split('-')[0] ?? '', q: q ? Number(q.split('=')[1]) : 1 };
     })
     .sort((a, b) => b.q - a.q);
-  return ranked.find((r) => hasLocale(r.lang))?.lang as Locale | undefined ?? DEFAULT_LOCALE;
+  return (ranked.find((r) => hasLocale(r.lang))?.lang as Locale | undefined) ?? FALLBACK_LOCALE;
 }
 
 export function proxy(request: NextRequest) {

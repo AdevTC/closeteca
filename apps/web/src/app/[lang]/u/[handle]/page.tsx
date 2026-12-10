@@ -1,17 +1,17 @@
-import { en as enLabels, es as esLabels, publicStyles, type PublicGarment, type PublicProfile } from '@closeteca/core';
+import { MESSAGES, midSentence, publicStyles, type PublicGarment, type PublicProfile } from '@closeteca/core';
 import type { Metadata } from 'next';
-import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { Suspense } from 'react';
 
 import { Garment } from '@/components/garment';
+import { LanguageMenu } from '@/components/language-menu';
 import { QrTag } from '@/components/qr-tag';
 import { SiteFooter } from '@/components/site-footer';
 import { StoreButtons } from '@/components/store-buttons';
 import { Wordmark } from '@/components/wordmark';
 import { getPublicProfile, prerenderHandles } from '@/lib/profiles';
 
-import { getDictionary, hasLocale, type Dictionary, type Locale } from '../../dictionaries';
+import { getDictionary, hasLocale, LOCALE_TAGS, LOCALES, ogLocale, type Dictionary, type Locale } from '../../dictionaries';
 
 type Params = PageProps<'/[lang]/u/[handle]'>['params'];
 
@@ -31,8 +31,8 @@ export async function generateMetadata({ params }: PageProps<'/[lang]/u/[handle]
   return {
     title,
     description,
-    alternates: { canonical: path(lang), languages: { es: path('es'), en: path('en') } },
-    openGraph: { title, description, type: 'profile', username: profile.handle, siteName: 'Closeteca', url: path(lang), locale: lang === 'es' ? 'es_ES' : 'en_GB' },
+    alternates: { canonical: path(lang), languages: Object.fromEntries(LOCALES.map((l) => [l, path(l)])) },
+    openGraph: { title, description, type: 'profile', username: profile.handle, siteName: 'Closeteca', url: path(lang), locale: ogLocale(lang) },
     twitter: { card: 'summary_large_image', title, description },
     robots: profile.isPrivate ? { index: false } : undefined,
   };
@@ -53,16 +53,13 @@ async function Profile({ params }: { params: Params }) {
   const profile = await getPublicProfile(handle);
   if (!profile) notFound();
   const t = getDictionary(lang);
-  const other: Locale = lang === 'es' ? 'en' : 'es';
 
   return (
     <>
       <header className="masthead">
         <Wordmark href={`/${lang}`} />
         <nav className="masthead__nav">
-          <Link href={`/${other}/u/${profile.handle}`} hrefLang={other} lang={other}>
-            {t.nav.otherLanguage}
-          </Link>
+          <LanguageMenu lang={lang} path={`u/${profile.handle}`} />
         </nav>
       </header>
 
@@ -119,10 +116,10 @@ async function Profile({ params }: { params: Params }) {
 
 /** "Classic, workwear and minimal": the styles that show up most. */
 function StyleLine({ lang, profile }: { lang: Locale; profile: PublicProfile }) {
-  const labels = lang === 'es' ? esLabels : enLabels;
-  const styles = publicStyles(profile.garments).map((s, i) => (i === 0 ? labels.style[s] : labels.style[s].toLowerCase()));
+  const labels = MESSAGES[lang];
+  const styles = publicStyles(profile.garments).map((s, i) => (i === 0 ? labels.style[s] : midSentence(labels.style[s], lang)));
   if (styles.length === 0) return null;
-  return <span>{new Intl.ListFormat(lang, { type: 'conjunction' }).format(styles)}</span>;
+  return <span>{new Intl.ListFormat(LOCALE_TAGS[lang], { type: 'conjunction' }).format(styles)}</span>;
 }
 
 function RailItem({ garment: g, t }: { garment: PublicGarment; t: Dictionary }) {

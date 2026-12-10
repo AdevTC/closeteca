@@ -1,8 +1,7 @@
 import type { LegalDetails } from '@/lib/legal';
 
-import type { Locale } from './dictionaries';
-
-// The privacy policy, the terms of use and the account deletion page, in both languages. Written
+// The privacy policy, the terms of use and the account deletion page, in Spanish and English (the
+// other languages show the English text until a lawyer reviews a translation). Written
 // from what the code actually does (supabase/, apps/mobile): change them together. Drafts until a
 // lawyer reviews them (LEGAL.draft).
 
@@ -412,6 +411,6 @@ function en(d: LegalDetails): Docs {
   };
 }
 
-export function legalDoc(kind: LegalKind, lang: Locale, details: LegalDetails): LegalDoc {
+export function legalDoc(kind: LegalKind, lang: 'es' | 'en', details: LegalDetails): LegalDoc {
   return (lang === 'es' ? es : en)(details)[kind];
 }
