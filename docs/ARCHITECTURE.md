@@ -38,7 +38,7 @@ closeteca/
 | i18n | i18next + `expo-localization` | ES, EN, FR, IT, DE y PT con detección del dispositivo y cambio en caliente |
 | Cámara | `expo-camera` + `expo-image-picker` + `expo-image-manipulator` | Foto, galería, recortes |
 | Recorte en el móvil | ML Kit Subject Segmentation (Android, módulo local `subject-cutout`) | Vista previa del escaneo sin fondo |
-| Tiempo | Open-Meteo (sin clave) + `expo-location` | Outfits según temperatura y lluvia |
+| Tiempo | Open-Meteo (sin clave; crédito CC BY 4.0 al pie del perfil) + `expo-location` | Outfits según temperatura y lluvia |
 | Backend | `@supabase/supabase-js` | Auth, Postgres, Storage, Realtime, Edge Functions |
 
 **Funciones encendidas** (`FEATURES` en `@closeteca/core/features`): lo que aún no funciona de
@@ -380,7 +380,11 @@ perfil, y solo lo ven las cuentas de `moderators`.
 - **Estilista IA (Edge Function `suggest-outfits`)**: recibe el inventario compacto, el tiempo, la
   ocasión y el historial; Claude elige entre las prendas reales (ids validados) y explica el porqué.
 - **Maleta de viaje** (`@closeteca/core/trip`, pantalla `trip.tsx`): el destino se busca en el
-  geocodificador de Open-Meteo; su tiempo sale de la previsión hasta 16 días vista y, más allá (o
+  geocodificador de Open-Meteo, en los seis idiomas a la vez (`searchPlaces`): solo reconoce un nombre
+  en el idioma que se le pide, y un destino se escribe a menudo con su nombre local («Lisboa»,
+  «Wien»). Lo hallado solo en otro idioma entra por población (`mergePlaces`) y se vuelve a pedir
+  por su id en el de la app; las entradas que se leen igual salen una vez. Su tiempo sale de la
+  previsión hasta 16 días vista y, más allá (o
   si la previsión devuelve un día vacío, lo que suele pasar con el último), del que hizo esos días el
   año pasado (API de archivo; la lluvia en mm pasa a probabilidad). `packTrip`
   usa el mismo motor día a día con la ropa limpia de salida (todo salvo lo prestado o en el
