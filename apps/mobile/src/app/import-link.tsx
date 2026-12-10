@@ -1,6 +1,6 @@
 import { productUrl } from '@closeteca/core';
 import { router, useLocalSearchParams } from 'expo-router';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { ScrollView, View } from 'react-native';
 
 import { Card, Field } from '@/components/ui/bits';
@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button';
 import { ModalHeader } from '@/components/ui/screen';
 import { Txt } from '@/components/ui/text';
 import { useI18n } from '@/lib/i18n';
+import { clearSharedText, sharedText, useSharedTextWhileOpen } from '@/lib/incoming-share';
 import { useCloset } from '@/lib/store';
 import { supabase } from '@/lib/supabase';
 import { useTheme } from '@/lib/theme';
@@ -21,7 +22,12 @@ export default function ImportLinkSheet() {
   const { t } = useI18n();
   const { colors } = useTheme();
   const signedIn = useCloset((s) => s.account !== null);
-  const [text, setText] = useState(params.url ?? '');
+  // Opened by "Share → Closeteca": take what the shop's app shared, once.
+  const [text, setText] = useState(() => params.url ?? sharedText());
+  useEffect(() => {
+    if (!params.url) clearSharedText();
+  }, [params.url]);
+  useSharedTextWhileOpen(setText);
   const valid = productUrl(text) !== null;
   const wrong = text.trim().length > 8 && !valid;
 

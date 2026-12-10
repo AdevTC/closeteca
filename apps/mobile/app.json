@@ -76,7 +76,17 @@
           "defaultChannel": "social"
         }
       ],
-      "expo-sharing"
+      [
+        "expo-sharing",
+        {
+          "android": {
+            "enabled": true,
+            "singleShareMimeTypes": [
+              "text/plain"
+            ]
+          }
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true,
