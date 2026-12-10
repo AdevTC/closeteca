@@ -174,6 +174,17 @@ function sortBySlot(items: Garment[]): Garment[] {
 }
 
 /**
+ * What the closet lacks for any complete look (a top and a bottom, or a one-piece), counting every
+ * garment it has, clean or not. Empty when those pieces exist and are only unavailable right now
+ * (laundry, lent, out of season), which is a different message.
+ */
+export function missingForOutfit(garments: Pick<Garment, 'category'>[]): ('top' | 'bottom')[] {
+  const slots = new Set(garments.map((g) => slotOf(g.category)));
+  if (slots.has('onepiece')) return [];
+  return (['top', 'bottom'] as const).filter((slot) => !slots.has(slot));
+}
+
+/**
  * Generate up to `count` diverse outfits from wearable garments.
  * Returns an empty array when the closet can't form a complete look (no clean bottoms, etc).
  */

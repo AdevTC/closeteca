@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { isPlaceholderHandle, isValidHandle, normalizeHandle, suggestHandle } from './handles';
+import { isPlaceholderHandle, isValidHandle, normalizeHandle, suggestHandle, typeHandle } from './handles';
 import { isUuid, newId } from './ids';
 import { generateOutfits, planWeek } from './outfits';
 import { indexWears, utilisation, wardrobeValue } from './stats';
@@ -77,6 +77,21 @@ describe('handles', () => {
     expect(normalizeHandle('  ..Ana__  ')).toBe('ana');
     expect(suggestHandle('Al', 'maria.g+test@mail.com')).toBe('maria.gtest');
     expect(suggestHandle('', '')).toBe('');
+  });
+  it('lets you type dots and underscores', () => {
+    // Each step is what the field holds after one more keystroke.
+    expect(typeHandle('adrian.')).toBe('adrian.');
+    expect(typeHandle('adrian.t')).toBe('adrian.t');
+    expect(typeHandle('adrian_')).toBe('adrian_');
+    expect(typeHandle('adrian_tc')).toBe('adrian_tc');
+    expect(typeHandle('Adrián Tomás')).toBe('adrian_tomas');
+    expect(typeHandle('.adrian')).toBe('adrian');
+    expect(typeHandle('a..b')).toBe('a.b');
+    expect(typeHandle('a._b')).toBe('a_b');
+    expect(typeHandle('a/b-c@d')).toBe('abcd');
+    expect(typeHandle('a'.repeat(30))).toHaveLength(24);
+    expect(isValidHandle(typeHandle('adrian.'))).toBe(false);
+    expect(isValidHandle(typeHandle('adrian.tc'))).toBe(true);
   });
   it('spots the server placeholder', () => {
     expect(isPlaceholderHandle('u1a2b3c4d5e6')).toBe(true);

@@ -160,7 +160,9 @@ por hora muy bajo. Necesita el dominio (paso 2).
    - Host `smtp.resend.com`, puerto `465`, usuario `resend`.
    - Contraseña: la API key (la pegas tú).
    - Remitente `no-reply@<dominio>`.
-   - **Yo:** subo la plantilla del código (`npx supabase config push`) y compruebo que llega.
+   - **Yo:** subo la plantilla del código (`npx supabase config push`), quito
+     `EXPO_PUBLIC_AUTH_EMAIL=link` de `apps/mobile/.env.production` para que la app vuelva a pedir el
+     código, y compruebo que llega.
 
 ## 9. Vercel (la web) — desbloquea: landing, perfiles públicos y páginas legales
 

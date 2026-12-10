@@ -57,10 +57,14 @@ export const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 // ------------------------------------------------------------------------------------- email code
 
 /**
- * Our email template only carries the code. Supabase's default one, which a hosted project uses until
- * it has its own SMTP, carries a link instead: it comes back to /auth-callback with a ?code= that this
- * same device can trade for a session (PKCE).
+ * What the sign-in email carries. Our template (supabase/templates/code.html) only has the code.
+ * Supabase's default one, which a hosted project uses until it has its own SMTP (LAUNCH step 8), has a
+ * link instead: it comes back to /auth-callback with a ?code= that this same device can trade for a
+ * session (PKCE). EXPO_PUBLIC_AUTH_EMAIL=link tells the sign-in screen to ask for the link.
  */
+export const EMAIL_SIGN_IN: 'code' | 'link' = process.env.EXPO_PUBLIC_AUTH_EMAIL === 'link' ? 'link' : 'code';
+
+/** Sends the sign-in email: a code or a link, as EMAIL_SIGN_IN says. */
 export async function sendEmailCode(email: string, locale: Locale): Promise<void> {
   if (!supabase) throw new Error('no backend');
   const { error } = await supabase.auth.signInWithOtp({

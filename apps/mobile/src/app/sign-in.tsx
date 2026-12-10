@@ -6,15 +6,17 @@ import { Field } from '@/components/ui/bits';
 import { Button } from '@/components/ui/button';
 import { ModalHeader } from '@/components/ui/screen';
 import { Txt } from '@/components/ui/text';
-import { EMAIL_PATTERN, authErrorKind, sendEmailCode, verifyEmailCode, type AuthErrorKind } from '@/lib/auth';
+import { EMAIL_PATTERN, EMAIL_SIGN_IN, authErrorKind, sendEmailCode, verifyEmailCode, type AuthErrorKind } from '@/lib/auth';
 import { haptic, toast } from '@/lib/feedback';
 import { useI18n } from '@/lib/i18n';
 import { useTheme } from '@/lib/theme';
 
 const CODE_LENGTH = 6;
 const RESEND_AFTER = 30; // seconds, matches [auth.email] max_frequency
+// Until the project has its own SMTP the email carries a link, opened on this device, not a code.
+const LINK = EMAIL_SIGN_IN === 'link';
 
-/** Email → 6-digit code → in. No passwords. */
+/** Email → 6-digit code (or a link) → in. No passwords. */
 export default function SignInScreen() {
   const { t, locale } = useI18n();
   const { colors, radii, fonts } = useTheme();
@@ -40,11 +42,11 @@ export default function SignInScreen() {
     setError(null);
     try {
       await sendEmailCode(clean, locale);
-      if (sentTo === clean) toast(t('auth.codeSent'));
+      if (sentTo === clean) toast(t(LINK ? 'auth.linkSent' : 'auth.codeSent'));
       setSentTo(clean);
       setCode('');
       setWait(RESEND_AFTER);
-      setTimeout(() => codeInput.current?.focus(), 250);
+      if (!LINK) setTimeout(() => codeInput.current?.focus(), 250);
     } catch (e) {
       setError(authErrorKind(e));
     } finally {
@@ -83,7 +85,7 @@ export default function SignInScreen() {
             <Txt variant="title" accessibilityRole="header">
               {t('auth.emailTitle')}
             </Txt>
-            <Txt color="textMuted">{t('auth.emailBody')}</Txt>
+            <Txt color="textMuted">{t(LINK ? 'auth.emailBodyLink' : 'auth.emailBody')}</Txt>
             <Field
               icon="mail"
               value={email}
@@ -103,42 +105,47 @@ export default function SignInScreen() {
               onSubmitEditing={() => void send(email)}
             />
             {error ? <ErrorLine kind={error} /> : null}
-            <Button label={t('auth.sendCode')} size="lg" loading={busy} disabled={email.trim().length < 5} onPress={() => void send(email)} />
+            <Button label={t(LINK ? 'auth.sendLink' : 'auth.sendCode')} size="lg" loading={busy} disabled={email.trim().length < 5} onPress={() => void send(email)} />
           </View>
         ) : (
           <View style={styles.block}>
             <Txt variant="title" accessibilityRole="header">
               {t('auth.codeTitle')}
             </Txt>
-            <Txt color="textMuted">{t('auth.codeBody', { email: sentTo })}</Txt>
-            <TextInput
-              ref={codeInput}
-              value={code}
-              onChangeText={onCode}
-              placeholder={t('auth.codePlaceholder')}
-              accessibilityLabel={t('auth.codePlaceholder')}
-              placeholderTextColor={colors.textFaint}
-              selectionColor={colors.accent}
-              keyboardType="number-pad"
-              autoComplete="one-time-code"
-              textContentType="oneTimeCode"
-              maxLength={CODE_LENGTH}
-              editable={!busy}
-              style={[
-                styles.code,
-                {
-                  backgroundColor: colors.surfaceHigh,
-                  borderRadius: radii.field,
-                  color: colors.text,
-                  fontFamily: code ? fonts.display : fonts.body,
-                  fontSize: code ? 34 : 17,
-                  letterSpacing: code ? 12 : 0,
-                  borderColor: error ? colors.danger : 'transparent',
-                },
-              ]}
-            />
-            {error ? <ErrorLine kind={error} /> : null}
-            <Button label={t('auth.verify')} size="lg" loading={busy} disabled={code.length !== CODE_LENGTH} onPress={() => void verify(code)} />
+            <Txt color="textMuted">{t(LINK ? 'auth.linkBody' : 'auth.codeBody', { email: sentTo })}</Txt>
+            {LINK ? null : (
+              <>
+                <TextInput
+                  ref={codeInput}
+                  value={code}
+                  onChangeText={onCode}
+                  placeholder={t('auth.codePlaceholder')}
+                  accessibilityLabel={t('auth.codePlaceholder')}
+                  placeholderTextColor={colors.textFaint}
+                  selectionColor={colors.accent}
+                  keyboardType="number-pad"
+                  autoComplete="one-time-code"
+                  textContentType="oneTimeCode"
+                  maxLength={CODE_LENGTH}
+                  editable={!busy}
+                  style={[
+                    styles.code,
+                    {
+                      backgroundColor: colors.surfaceHigh,
+                      borderRadius: radii.field,
+                      color: colors.text,
+                      fontFamily: code ? fonts.display : fonts.body,
+                      fontSize: code ? 34 : 17,
+                      letterSpacing: code ? 12 : 0,
+                      borderColor: error ? colors.danger : 'transparent',
+                    },
+                  ]}
+                />
+                {error ? <ErrorLine kind={error} /> : null}
+                <Button label={t('auth.verify')} size="lg" loading={busy} disabled={code.length !== CODE_LENGTH} onPress={() => void verify(code)} />
+              </>
+            )}
+            {LINK && error ? <ErrorLine kind={error} /> : null}
             <View style={styles.links}>
               <Txt
                 variant="label"
@@ -146,7 +153,7 @@ export default function SignInScreen() {
                 accessibilityState={{ disabled: wait > 0 || busy }}
                 style={{ color: wait > 0 ? colors.textFaint : colors.accent }}
                 onPress={wait > 0 || busy ? undefined : () => void send(sentTo)}>
-                {wait > 0 ? t('auth.resendIn', { count: wait }) : t('auth.resend')}
+                {wait > 0 ? t('auth.resendIn', { count: wait }) : t(LINK ? 'auth.resendLink' : 'auth.resend')}
               </Txt>
               <Txt
                 variant="label"

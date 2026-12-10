@@ -49,7 +49,7 @@ async function detect(image: Uint8Array, width: number, height: number, locale: 
         role: 'user',
         content: [
           { type: 'image', source: { type: 'base64', media_type: 'image/jpeg', data: base64(image) } },
-          { type: 'text', text: `The image is ${width}×${height} px. Write names in ${LANGUAGE[locale]}.` },
+          { type: 'text', text: `The image is ${width}×${height} px. Write names and materials in ${LANGUAGE[locale]}.` },
         ],
       },
     ],

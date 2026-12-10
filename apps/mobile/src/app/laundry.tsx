@@ -73,7 +73,7 @@ export default function LaundryScreen() {
                         <Pressable
                           key={g.id}
                           accessibilityRole="button"
-                          accessibilityLabel={`${g.name}. ${next ? t(`action.${next}`) : ''}`}
+                          accessibilityLabel={next ? `${g.name}. ${t(`action.${next}`)}` : g.name}
                           onPress={() => router.push({ pathname: '/garment/[id]', params: { id: g.id } })}
                           onLongPress={() => {
                             if (!next) return;

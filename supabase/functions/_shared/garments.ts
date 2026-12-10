@@ -20,7 +20,7 @@ export const GarmentFields = {
   category: z.enum(CATEGORY_IDS),
   colors: z.array(z.string()).describe('1 to 3 dominant fabric colours as #RRGGBB, most dominant first. Sample the fabric itself, not shadows or highlights.'),
   pattern: z.enum(PATTERNS),
-  material: z.string().nullable().describe('Main fabric if reasonably clear (cotton, denim, wool, linen, leather, knit, synthetic), else null.'),
+  material: z.string().nullable().describe('Main fabric if reasonably clear, written in the requested language in one or two lowercase words (cotton, denim, wool, linen, leather, knit or synthetic, translated), else null.'),
   seasons: z.array(z.enum(SEASONS)).describe('Seasons this piece is comfortable in.'),
   formality: z.number().int().describe('1 = sport or lounge, 2 = casual, 3 = smart casual, 4 = business, 5 = black tie.'),
   styles: z.array(z.enum(STYLES)).describe('1 or 2 style families it belongs to.'),

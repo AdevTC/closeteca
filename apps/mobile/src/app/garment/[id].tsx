@@ -138,7 +138,10 @@ export default function GarmentScreen() {
               </Txt>
             </View>
           ))}
-          <View style={[styles.infoRow, { borderColor: colors.line }]}>
+          <View
+            accessible
+            accessibilityLabel={`${t('garment.formality')}: ${t('garment.formalityValue', { value: garment.formality })}`}
+            style={[styles.infoRow, { borderColor: colors.line }]}>
             <Txt variant="label" color="textMuted">
               {t('garment.formality')}
             </Txt>

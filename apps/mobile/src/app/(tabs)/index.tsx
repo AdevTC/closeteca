@@ -4,6 +4,7 @@ import { useMemo, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
 
 import { GarmentTile } from '@/components/garment-tile';
+import { NoOutfit } from '@/components/no-outfit';
 import { OutfitFlatlay } from '@/components/outfit-flatlay';
 import { Avatar, Card, EmptyState } from '@/components/ui/bits';
 import { Button } from '@/components/ui/button';
@@ -112,7 +113,7 @@ export default function TodayScreen() {
       ) : garments.length === 0 ? (
         <EmptyState icon="scan" message={t('today.emptyCloset')} action={t('closet.emptyAction')} onAction={() => router.push('/scan')} />
       ) : (
-        <EmptyState icon="outfits" message={t('today.noOutfit')} action={t('today.noOutfitAction')} onAction={() => router.push('/laundry')} />
+        <NoOutfit garments={garments} unavailable={t('today.noOutfit')} />
       )}
 
       {garments.length === 0 ? null : (

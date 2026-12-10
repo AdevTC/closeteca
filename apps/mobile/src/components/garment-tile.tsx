@@ -26,7 +26,7 @@ export function GarmentTile({ garment, width, onPress, subtitle, showStatus = tr
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={`${garment.name}. ${meta}`}
+      accessibilityLabel={[garment.name, meta].filter(Boolean).join('. ')}
       onPress={onPress ?? (() => router.push({ pathname: '/garment/[id]', params: { id: garment.id } }))}
       style={({ pressed }) => [{ width, opacity: pressed ? 0.8 : 1 }]}>
       <View
