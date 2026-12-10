@@ -7,6 +7,7 @@ import {
   guessFromLink,
   nearestFamily,
   productUrl,
+  readsOnDevice,
   category as categoryDef,
   type CategoryId,
   type Garment,
@@ -22,6 +23,7 @@ import {
 import { ImageManipulator, SaveFormat } from 'expo-image-manipulator';
 
 import { localToday } from './format';
+import { readShopPage } from './page-reader';
 import { accountId, useCloset } from './store';
 import { supabase } from './supabase';
 
@@ -156,8 +158,9 @@ function fromGuess(guess: LinkGuess): Garment {
 
 /**
  * A shop link (or the text a shop app shares) → one garment. Signed in: the import-garment
- * function reads the page; when the shop won't let it, the link's own words fill it in. In the
- * demo or as a guest, only the link's words.
+ * function reads the page, or the phone does for shops that turn our server away (page-reader);
+ * when neither can, the link's own words fill it in. In the demo or as a guest, only the link's
+ * words.
  */
 export async function importLink(text: string, locale: Locale): Promise<ScanResult> {
   const guess = guessFromLink(text, locale);
@@ -167,7 +170,8 @@ export async function importLink(text: string, locale: Locale): Promise<ScanResu
     await wait(1800);
     return { garments: [fromGuess(guess)], demo: true };
   }
-  const { data, error } = await supabase.functions.invoke<{ garment: LinkedGarment }>('import-garment', { body: { url, locale } });
+  const page = readsOnDevice(url) ? await readShopPage(url) : null;
+  const { data, error } = await supabase.functions.invoke<{ garment: LinkedGarment }>('import-garment', { body: page ? { url, locale, page } : { url, locale } });
   if (error || !data?.garment) {
     const code = error ? await functionError(error) : null;
     if (code === 'unreadable') return { garments: [fromGuess(guess)], demo: false, partial: true };

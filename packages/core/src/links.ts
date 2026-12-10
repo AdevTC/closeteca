@@ -95,6 +95,58 @@ export function storeName(url: string, siteName?: string | null): string {
   return label.charAt(0).toUpperCase() + label.slice(1);
 }
 
+/**
+ * Shops that turn away any reader that isn't a browser: our server gets a 403, a 429, a bot check
+ * or no answer at all (measured in December 2026). Their product pages are read on the phone
+ * instead, in a hidden browser, as if you had opened the link.
+ */
+const BROWSER_ONLY = new Set([
+  'adidas',
+  'amazon',
+  'arket',
+  'asos',
+  'bershka',
+  'converse',
+  'cos',
+  'cosstores',
+  'decathlon',
+  'elcorteingles',
+  'farfetch',
+  'hm',
+  'lacoste',
+  'lefties',
+  'levi',
+  'mango',
+  'massimodutti',
+  'mrporter',
+  'newbalance',
+  'oysho',
+  'pullandbear',
+  'ralphlauren',
+  'springfield',
+  'stradivarius',
+  'uniqlo',
+  'vans',
+  'zara',
+]);
+
+/** Whether a product link is read on the phone: its shop doesn't let our server read it. */
+export function readsOnDevice(link: string): boolean {
+  const url = productUrl(link);
+  return url !== null && BROWSER_ONLY.has(shopLabel(url));
+}
+
+/**
+ * Whether the phone's hidden browser may follow the page from `start` to `next`: only within the
+ * same shop and the public web. Anywhere else (another site, an app link, a local address) is
+ * refused, so a page can't take it somewhere you didn't ask to go.
+ */
+export function staysInShop(start: string, next: string): boolean {
+  const from = productUrl(start);
+  const to = /^https?:\/\//i.test(next) ? productUrl(next) : null;
+  return from !== null && to !== null && shopLabel(from) === shopLabel(to);
+}
+
 const plain = (word: string) => word.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 
 /** Words in a slug, singular and plural, mapped to what they mean. */

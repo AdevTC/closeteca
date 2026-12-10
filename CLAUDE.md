@@ -49,7 +49,7 @@ npm run typecheck         # TypeScript en todos los paquetes
 npm test                  # tests del dominio (incluye paridad del vocabulario con las Edge Functions)
 node scripts/dev.mjs mobile   # Expo web en :8081 desde cualquier carpeta (lo usa la vista previa)
 node scripts/dev.mjs landing  # landing en :3000
-node scripts/android.mjs emulator|apk|install|dev  # emulador, APK para el móvil (ver ARCHITECTURE)
+node scripts/android.mjs emulator|apk|install|dev [--local]  # emulador, APK (ver ARCHITECTURE)
 npx supabase start        # Supabase local en Docker (API :54321, correos de prueba en Mailpit :54324)
 npx supabase test db      # pruebas de RLS y sincronización (supabase/tests/database)
 ```

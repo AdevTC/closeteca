@@ -1,15 +1,17 @@
 // Android without Android Studio: boots the emulator, builds the app and installs it.
-// Usage: node scripts/android.mjs emulator|apk|install|dev
+// Usage: node scripts/android.mjs emulator|apk|install|dev [--local]
 //   emulator  boots the "closeteca" virtual device (creates it the first time)
-//   apk       release APK pointed at the hosted Supabase project (.env.production), for phones
-//   install   installs that APK on the running emulator or the phone plugged in by USB
+//   apk       release APK pointed at the hosted Supabase project (.env.production), for phones;
+//             with --local, at the local Supabase (.env.local), to test on the emulator
+//   install   installs that APK on the running emulator or the phone plugged in by USB; with
+//             --local, also forwards the local Supabase's port into the emulator
 //   dev       debug build with Metro and fast refresh on the emulator (npx expo run:android)
 // Finds the SDK in ANDROID_HOME or ~/Android/Sdk and JDK 17 in JAVA_HOME or ~/Android/jdk-17*.
 // On Windows the C++ of the native modules nests paths past 260 characters, so builds need long paths
 // turned on in Windows and a CMake whose Ninja understands them (3.31, not AGP's default 3.22).
 // Setup and details: docs/ARCHITECTURE.md → "Probar en Android".
 import { execFileSync, spawn } from 'node:child_process';
-import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -120,6 +122,7 @@ async function bootEmulator() {
 }
 
 const task = process.argv[2];
+const local = process.argv.includes('--local');
 if (task === 'emulator') {
   await bootEmulator();
 } else if (task === 'apk') {
@@ -127,12 +130,34 @@ if (task === 'emulator') {
   if (!existsSync(join(mobile, 'android'))) {
     await run('npx', ['expo', 'prebuild', '--platform', 'android', '--no-install'], mobile);
   }
-  Object.assign(env, envFile(join(mobile, '.env.production')), { NODE_ENV: 'production' });
+  // Expo reads .env.local before .env.production, so the hosted values are exported first. With
+  // --local it's the other way round, and what only .env.production sets (sign-in by link) is blanked.
+  const production = envFile(join(mobile, '.env.production'));
+  const values = local ? { ...Object.fromEntries(Object.keys(production).map((key) => [key, ''])), ...envFile(join(mobile, '.env.local')) } : production;
+  Object.assign(env, values, { NODE_ENV: 'production' });
   const android = join(mobile, 'android');
+  // The env isn't an input of the JS bundle task: drop the last bundle, so a phone never gets one
+  // built for the local Supabase, or the other way round.
+  rmSync(join(android, 'app/build/generated/assets/react/release'), { recursive: true, force: true });
+  // Release builds refuse plain http, and the local Supabase is http://127.0.0.1:54321: a release
+  // manifest overlay allows it in --local builds only, and every other build removes it.
+  const overlay = join(android, 'app/src/release/AndroidManifest.xml');
+  if (local) {
+    mkdirSync(dirname(overlay), { recursive: true });
+    writeFileSync(
+      overlay,
+      '<manifest xmlns:android="http://schemas.android.com/apk/res/android" xmlns:tools="http://schemas.android.com/tools">\n' +
+        '  <application android:usesCleartextTraffic="true" tools:replace="android:usesCleartextTraffic" />\n' +
+        '</manifest>\n',
+    );
+  } else {
+    rmSync(overlay, { force: true });
+  }
   await run(join(android, win ? 'gradlew.bat' : 'gradlew'), ['assembleRelease', '-PreactNativeArchitectures=arm64-v8a,x86_64'], android);
-  console.log(`\nAPK: ${APK}`);
+  console.log(`\nAPK (${local ? 'local Supabase, emulator only' : 'hosted Supabase'}): ${APK}`);
 } else if (task === 'install') {
   await run(adb, ['install', '-r', APK]);
+  if (local) execFileSync(adb, ['reverse', 'tcp:54321', 'tcp:54321'], { env });
 } else if (task === 'dev') {
   requireLongPaths();
   await bootEmulator();
@@ -140,6 +165,6 @@ if (task === 'emulator') {
   execFileSync(adb, ['reverse', 'tcp:54321', 'tcp:54321'], { env });
   await run('npx', ['expo', 'run:android'], mobile);
 } else {
-  console.error('Usage: node scripts/android.mjs emulator|apk|install|dev');
+  console.error('Usage: node scripts/android.mjs emulator|apk|install|dev [--local]');
   process.exit(1);
 }

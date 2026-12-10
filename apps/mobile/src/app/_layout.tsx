@@ -14,6 +14,7 @@ import { startAuthListener, useAuth } from '@/lib/auth';
 import { i18n, resolveLocale } from '@/lib/i18n';
 import { useLiveSync } from '@/lib/live';
 import { useNotificationRouting } from '@/lib/notifications';
+import { ShopPageReader } from '@/lib/page-reader';
 import { useReminderEngine } from '@/lib/reminders';
 import { useCloset } from '@/lib/store';
 import { isDemoMode } from '@/lib/supabase';
@@ -149,6 +150,7 @@ function Navigation() {
         <Stack.Screen name="auth-callback" options={{ animation: 'none' }} />
       </Stack>
       <ToastHost />
+      <ShopPageReader />
     </ThemeProvider>
   );
 }
