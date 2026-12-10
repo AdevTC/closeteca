@@ -37,6 +37,7 @@ closeteca/
 | Estado | Zustand 5 + persistencia en AsyncStorage | Simple, rápido, persistente, funciona en web |
 | i18n | i18next + `expo-localization` | ES/EN con detección del dispositivo y cambio en caliente |
 | Cámara | `expo-camera` + `expo-image-picker` + `expo-image-manipulator` | Foto, galería, recortes |
+| Recorte en el móvil | ML Kit Subject Segmentation (Android, módulo local `subject-cutout`) | Vista previa del escaneo sin fondo |
 | Tiempo | Open-Meteo (sin clave) + `expo-location` | Outfits según temperatura y lluvia |
 | Backend | `@supabase/supabase-js` | Auth, Postgres, Storage, Realtime, Edge Functions |
 
@@ -98,6 +99,19 @@ foto (móvil, lado largo ≤ 2048 px) ──► Storage (bucket privado "scans",
       → con máscara, firma de color y textura del recorte (ver "Duplicados")
    4. La foto original se borra siempre (bloque finally) y se devuelven las prendas
 ```
+
+**Vista previa en el móvil.** Mientras la función trabaja, la pantalla de escaneo enseña la foto.
+En Android, en menos de un segundo la cambia por la ropa ya recortada sobre el fondo de prenda. Ese
+recorte se hace en el propio móvil:
+- es un módulo Expo local, `apps/mobile/modules/subject-cutout` (Kotlin), con la segmentación de
+  sujetos de ML Kit;
+- el modelo no va en el APK: lo descarga Google Play services al instalar la app (meta-data
+  `subject_segment` en el manifiesto del módulo), o en el primer escaneo si aún no estaba;
+- `cutOutSubjects` (`src/lib/subject-cutout.ts`) devuelve un PNG recortado a lo que hay en la foto,
+  o `null` en iOS, en la web, sin Play services o mientras baja el modelo, y entonces se queda la foto.
+
+Es solo una vista previa: no separa prendas ni se guarda; los recortes de cada prenda siguen
+saliendo de la función. En iOS será Vision (`VNGenerateForegroundInstanceMaskRequest`).
 
 El vocabulario que la IA puede usar vive en `supabase/functions/_shared/vocab.ts` (Deno no puede
 importar `packages/core`); `packages/core/src/backend-parity.test.ts` falla si se desincroniza.
