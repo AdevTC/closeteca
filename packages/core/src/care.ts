@@ -10,7 +10,7 @@ export const WASH_TEMPS: readonly WashTemp[] = [30, 40, 60];
 // Words on a material that decide how it is washed, in the app's six languages. A material is
 // free text ("Lana merino", "Piqué de algodón"), so it is matched word by word.
 const LEATHER = ['leather', 'cuero', 'piel', 'cuir', 'pelle', 'leder', 'couro', 'pele', 'suede', 'ante', 'daim', 'scamosciato', 'wildleder', 'camurça'];
-const DELICATE = ['wool', 'woollen', 'lana', 'laine', 'wolle', 'lã', 'merino', 'cashmere', 'cachemir', 'cachemira', 'cachemire', 'kaschmir', 'caxemira', 'silk', 'seda', 'soie', 'seta', 'seide', 'mohair', 'alpaca', 'angora'];
+const DELICATE = ['wool', 'woollen', 'lana', 'laine', 'wolle', 'schurwolle', 'lammwolle', 'lã', 'merino', 'cashmere', 'cachemir', 'cachemira', 'cachemire', 'kaschmir', 'caxemira', 'silk', 'seda', 'soie', 'seta', 'seide', 'mohair', 'alpaca', 'angora'];
 const NO_DRYER = ['linen', 'lino', 'lin', 'leinen', 'linho', 'elastane', 'elastano', 'elasthan', 'élasthanne', 'spandex', 'lycra'];
 
 const words = (text: string | undefined) => (text ?? '').toLocaleLowerCase().split(/[^\p{L}]+/u).filter(Boolean);
@@ -35,22 +35,24 @@ export function toneOf(g: Pick<Garment, 'colors'>): Tone {
 }
 
 /**
- * What a garment's label most likely says, when it was never filled in: leather and coats to the
- * dry cleaner, wool and silk by hand, shoes and accessories by hand too; the rest in the machine,
- * whites at 40 °C and everything else at 30 °C, which no label forbids.
+ * What a garment's label most likely says, when it was never filled in: leather, coats and tailored
+ * wool or silk to the dry cleaner, the rest of the wool and silk by hand, shoes and accessories by
+ * hand too; everything else in the machine, whites at 40 °C and the rest at 30 °C, which no label
+ * forbids. ("Baumwolle" is cotton: German compounds only count as wool when listed.)
  */
-export function inferCare(g: Pick<Garment, 'category' | 'material' | 'colors'>): Care {
+export function inferCare(g: Pick<Garment, 'category' | 'material' | 'colors'> & Partial<Pick<Garment, 'formality'>>): Care {
   const tokens = words(g.material);
   const slot = slotOf(g.category);
   const delicate = mentions(tokens, DELICATE);
-  if (mentions(tokens, LEATHER) || g.category === 'coat' || (slot === 'outer' && delicate)) return { wash: 'dryClean', dryer: false };
+  const tailored = (g.formality ?? 0) >= 4;
+  if (mentions(tokens, LEATHER) || g.category === 'coat' || (delicate && (slot === 'outer' || tailored))) return { wash: 'dryClean', dryer: false };
   if (delicate || slot === 'shoes' || slot === 'accessory') return { wash: 'hand', dryer: false };
   const dryer = !(mentions(tokens, NO_DRYER) || g.category === 'sweater' || g.category === 'jeans');
   return { wash: 'machine', temp: toneOf(g) === 'white' ? 40 : 30, dryer };
 }
 
 /** The garment's care, and whether it was worked out rather than filled in. */
-export function careFor(g: Pick<Garment, 'care' | 'category' | 'material' | 'colors'>): { care: Care; inferred: boolean } {
+export function careFor(g: Pick<Garment, 'care' | 'category' | 'material' | 'colors'> & Partial<Pick<Garment, 'formality'>>): { care: Care; inferred: boolean } {
   return g.care ? { care: g.care, inferred: false } : { care: inferCare(g), inferred: true };
 }
 

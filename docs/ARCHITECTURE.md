@@ -615,7 +615,8 @@ la envían y el upsert no la toca.
 
 - **Sin rellenar** (`inferCare`): se deduce del tejido y del tipo de prenda. El tejido es texto
   libre, así que se buscan palabras en los seis idiomas: cuero y ante a la tintorería, y también los
-  abrigos y la ropa de abrigo de lana; lana, seda y cachemir a mano; zapatos y accesorios a mano; el
+  abrigos, la ropa de abrigo de lana y la de vestir de lana o seda (formalidad 4 o más); el resto
+  de la lana, la seda y el cachemir, a mano; zapatos y accesorios a mano; el
   resto a la lavadora, los blancos a 40 °C y lo demás a 30 °C. El lino, el elastano, los jerséis y
   los vaqueros, sin secadora. La prenda enseña «Deducido del tejido» hasta que alguien lo cambia.
 - **Las coladas** (`washLoads`): el cesto se reparte en blancos (blanco y crudo), oscuros (los

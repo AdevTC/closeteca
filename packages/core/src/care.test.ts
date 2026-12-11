@@ -45,6 +45,14 @@ describe('inferCare', () => {
     expect(inferCare(garment('c', { category: 'sweater', material: '100 % laine' }))).toEqual({ wash: 'hand', dryer: false });
     expect(inferCare(garment('d', { category: 'jacket', material: 'Cuero' }))).toEqual({ wash: 'dryClean', dryer: false });
     expect(inferCare(garment('e', { category: 'jacket', material: 'Wolle' }))).toEqual({ wash: 'dryClean', dryer: false });
+    expect(inferCare(garment('f', { category: 'sweater', material: 'Schurwolle' }))).toEqual({ wash: 'hand', dryer: false });
+    // Baumwolle is cotton.
+    expect(inferCare(garment('g', { material: 'Baumwolle' })).wash).toBe('machine');
+  });
+
+  it('sends tailored wool to the dry cleaner', () => {
+    expect(inferCare(garment('a', { category: 'trousers', material: 'Lana', formality: 5 }))).toEqual({ wash: 'dryClean', dryer: false });
+    expect(inferCare(garment('b', { category: 'trousers', material: 'Lana', formality: 2 }))).toEqual({ wash: 'hand', dryer: false });
   });
 
   it('sends coats to the dry cleaner and shoes and accessories to the sink', () => {
