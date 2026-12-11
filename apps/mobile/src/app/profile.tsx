@@ -1,7 +1,7 @@
 import { ARCHETYPES, colorDistribution, computeStyleDNA, familyDef, FEATURES, formatSize, indexWears, LOCALE_NAMES, LOCALES, mostWorn, utilisation, wardrobeValue, wearStreak, wrappedYear } from '@closeteca/core';
 import Constants from 'expo-constants';
 import { router } from 'expo-router';
-import { ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
+import { Platform, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AccountSection, PrivacySection } from '@/components/account-section';
@@ -244,7 +244,7 @@ export default function ProfileScreen() {
           </Txt>
         </View>
         <Txt variant="caption" align="center">
-          Closeteca. {t('profile.version', { value: Constants.expoConfig?.version ?? '0.1.0' })}
+          Closeteca. {t('profile.version', { value: appVersion() })}
         </Txt>
         <Txt variant="caption" align="center" accessibilityRole="link" style={styles.link} onPress={openWeatherCredit}>
           {t('profile.weatherCredit')}
@@ -252,6 +252,14 @@ export default function ProfileScreen() {
       </ScrollView>
     </View>
   );
+}
+
+/** "0.1.1 (2)": the version and, on a phone, the build number (scripts/version.mjs bumps both). */
+function appVersion(): string {
+  const config = Constants.expoConfig;
+  const version = config?.version ?? '';
+  const build = Platform.OS === 'android' ? config?.android?.versionCode : Platform.OS === 'ios' ? config?.ios?.buildNumber : undefined;
+  return build ? `${version} (${build})` : version;
 }
 
 const styles = StyleSheet.create({

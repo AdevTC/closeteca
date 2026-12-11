@@ -2,7 +2,7 @@
   "expo": {
     "name": "Closeteca",
     "slug": "closeteca",
-    "version": "0.1.0",
+    "version": "0.1.1",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "closeteca",
@@ -15,7 +15,8 @@
       "infoPlist": {
         "CFBundleAllowMixedLocalizations": true
       },
-      "usesAppleSignIn": true
+      "usesAppleSignIn": true,
+      "buildNumber": "2"
     },
     "android": {
       "package": "com.closeteca",
@@ -25,7 +26,8 @@
         "backgroundImage": "./assets/images/android-icon-background.png",
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
       },
-      "predictiveBackGestureEnabled": true
+      "predictiveBackGestureEnabled": true,
+      "versionCode": 2
     },
     "web": {
       "output": "single",

@@ -40,6 +40,10 @@ cuentas, publicar).
    va en su propia rama (`feat/…`, `fix/…`) creada desde `master` actualizado, se sube y entra por
    pull request. Nunca commits directos a `master`. Los commits usan el correo noreply de GitHub
    (configurado en este repositorio) para no publicar el correo personal.
+9. Versión: cada PR que cambia la app (no solo documentos) sube la versión con
+   `node scripts/version.mjs bump`: 0.1.1 → 0.1.2 y el número de compilación + 1, que Android e iOS
+   necesitan para instalar encima de la anterior. Un cambio grande puede ser `minor` (0.2.0). Se
+   ve abajo del todo en el perfil («Versión 0.1.2 (3)»), así se sabe qué APK tiene qué.
 
 ## Comandos
 
@@ -53,6 +57,7 @@ node scripts/dev.mjs mobile   # Expo web en :8081 desde cualquier carpeta (lo us
 node scripts/dev.mjs landing  # landing en :3000 (landing-demo: sin Supabase, con perfiles de ejemplo)
 node scripts/android.mjs emulator|apk|install|dev [--local]  # emulador, APK (ver ARCHITECTURE)
 node scripts/store-screenshots.mjs [es en …]  # capturas de tienda desde el emulador
+node scripts/version.mjs [bump|minor]  # la versión de la app; bump en cada PR que la cambia
 npx supabase start        # Supabase local en Docker (API :54321, correos de prueba en Mailpit :54324)
 npx supabase test db      # pruebas de RLS y sincronización (supabase/tests/database)
 ```
