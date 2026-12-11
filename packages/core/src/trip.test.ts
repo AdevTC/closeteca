@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { demoCloset } from './demo';
 import { slotOf } from './taxonomy';
-import { mergeWeekPlan, packTrip, tripDates, withoutTripDays, withTripDays, type TripDay } from './trip';
+import { mergeTrip, mergeWeekPlan, packTrip, parseTrip, tripDates, tripToRow, withoutTripDays, withTripDays, type Trip, type TripDay } from './trip';
 import type { Garment, PlannedDay, WeatherSnapshot } from './types';
 import { distinctPlaces, fetchTripWeather, mergePlaces, parsePlaces, parseTripWeather, placeSearchUrl, placeUrl, rainChance, sameDayLastYear, searchPlaces, tripWeatherRequests } from './weather';
 
@@ -266,5 +266,44 @@ describe('trip weather', () => {
 
   it('dresses for rain when last year it rained that day', () => {
     expect([0, 0.1, 0.5, 2, 12].map(rainChance)).toEqual([5, 30, 55, 80, 80]);
+  });
+});
+
+describe('the trip on every phone', () => {
+  const lisbon = { name: 'Lisboa', region: 'Lisboa', country: 'Portugal', latitude: 38.72, longitude: -9.14 };
+  const weather = tripDates('2027-01-08', 3).map((date) => ({ date, tempMin: 9, tempMax: 16, precipitation: 10, condition: 'cloudy' as const, typical: false }));
+  const plan = packTrip(closet, weather.map((w) => ({ date: w.date, weather: w })), { occasion: 'travel' });
+  const trip: Trip = { place: lisbon, startDate: '2027-01-08', occasion: 'travel', weather, plan, packed: [plan.pack[0]!.garmentId] };
+  /** As it comes back from the server: JSON, keys in whatever order. */
+  const stored = (t: unknown) => JSON.parse(JSON.stringify(t)) as unknown;
+
+  it('travels as one row and reads back the same', () => {
+    const row = tripToRow(trip, 'u1');
+    expect(row.owner_id).toBe('u1');
+    expect(parseTrip(stored(row.trip))).toEqual(trip);
+    expect(tripToRow(null, 'u1').trip).toBeNull();
+  });
+
+  it('refuses what is not a trip it can read, and drops unknown fields', () => {
+    for (const broken of [null, 'trip', [], { ...trip, place: { name: 'X' } }, { ...trip, startDate: '8/1/2027' }, { ...trip, occasion: 'gala' }, { ...trip, occasion: 'toString' }, { ...trip, packed: [1] }, { ...trip, weather: [{ ...weather[0], condition: 'hail' }] }, { ...trip, plan: { ...plan, days: Array(20).fill(plan.days[0]) } }]) {
+      expect(parseTrip(stored(broken))).toBeUndefined();
+    }
+    expect(parseTrip(stored({ ...trip, colour: 'blue', place: { ...lisbon, population: 545000 } }))).toEqual(trip);
+  });
+
+  it('merges a pull: unsent changes win, a missing row uploads, a cleared one clears', () => {
+    const packedMore = { ...trip, packed: [...trip.packed, plan.pack[1]!.garmentId] };
+    expect(mergeTrip(packedMore, { trip: stored(trip) }, true)).toEqual({ trip: packedMore, upload: false });
+    expect(mergeTrip(trip, undefined, false)).toEqual({ trip, upload: true });
+    expect(mergeTrip(null, undefined, false)).toEqual({ trip: null, upload: false });
+    expect(mergeTrip(trip, { trip: null }, false)).toEqual({ trip: null, upload: false });
+    expect(mergeTrip(trip, { trip: stored(packedMore) }, false).trip).toEqual(packedMore);
+    expect(mergeTrip(null, { trip: stored(trip) }, false).trip).toEqual(trip);
+    expect(mergeTrip(trip, { trip: { version: 99 } }, false)).toEqual({ trip, upload: false });
+  });
+
+  it('keeps the same object when the server has the same trip', () => {
+    const reordered = stored({ packed: trip.packed, plan: trip.plan, weather: trip.weather, occasion: trip.occasion, startDate: trip.startDate, place: trip.place });
+    expect(mergeTrip(trip, { trip: reordered }, false).trip).toBe(trip);
   });
 });

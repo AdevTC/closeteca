@@ -12,7 +12,7 @@ import {
   latestCursor,
   mark,
   markFileRemoval,
-  markProfile,
+  markPart,
   needsImageUrl,
   normalizeOutbox,
   signedUrlExpiry,
@@ -103,14 +103,14 @@ describe('outbox', () => {
   it('keeps the last op per key and counts pending', () => {
     let o = mark(emptyOutbox(), 'garments', ['a', 'b']);
     o = mark(o, 'garments', ['a'], 'delete');
-    o = markProfile(o, 'profile');
+    o = markPart(o, 'profile');
     expect(o.garments.a?.op).toBe('delete');
     expect(pendingCount(o)).toBe(3);
   });
 
   it('acknowledges only what was sent unchanged', () => {
     let o = mark(emptyOutbox(), 'garments', ['a', 'b']);
-    o = markProfile(o, 'sizePassport');
+    o = markPart(o, 'sizePassport');
     const sent = o;
     o = mark(o, 'garments', ['b']); // edited again while the push was in flight
     o = mark(o, 'wear_logs', ['2026-12-09']);
@@ -118,6 +118,19 @@ describe('outbox', () => {
     expect(Object.keys(after.garments)).toEqual(['b']);
     expect(Object.keys(after.wear_logs)).toEqual(['2026-12-09']);
     expect(after.sizePassport).toBeNull();
+  });
+
+  it('sends the trip whole and clears it only if it did not change meanwhile', () => {
+    let o = markPart(emptyOutbox(), 'trip');
+    expect(pendingCount(o)).toBe(1);
+    const sent = o;
+    expect(acknowledge(o, sent).trip).toBeNull();
+    o = markPart(o, 'trip'); // a piece ticked while the push was in flight
+    expect(acknowledge(o, sent).trip).toBe(o.trip);
+    // An outbox saved before trips synced has no trip part at all.
+    const old = { ...emptyOutbox(), trip: undefined } as unknown as ReturnType<typeof emptyOutbox>;
+    expect(pendingCount(old)).toBe(0);
+    expect(normalizeOutbox(old).trip).toBeNull();
   });
 
   it('keeps the same outbox when nothing was acknowledged', () => {
