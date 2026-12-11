@@ -30,7 +30,7 @@ export const it: Dictionary = {
   },
   laundry: {
     title: 'Ogni capo sa dov’è',
-    body: 'Segna quello che indossi e Closeteca tiene il conto: ogni tessuto ha i suoi utilizzi prima del cesto, e le camicie ti aspettano vicino all’asse da stiro.',
+    body: 'Segna quello che indossi e Closeteca tiene il conto: ogni tessuto ha i suoi utilizzi prima del cesto, e le camicie ti aspettano vicino all’asse da stiro. Il cesto si divide da solo in lavatrici (bianchi, scuri, colorati, a mano), ognuna alla sua temperatura.',
     steps: ['Disponibile', 'Indossato', 'Nel cesto', 'In lavatrice', 'Da stirare'],
     lineLabel: 'Ciclo del bucato',
   },

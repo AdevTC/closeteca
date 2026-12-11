@@ -8,6 +8,7 @@
 import { DEFAULT_PUSH_PREFS, parsePushPrefs } from './activity';
 import { isUuid } from './ids';
 import type {
+  Care,
   CategoryId,
   ExitReason,
   Fit,
@@ -172,6 +173,7 @@ export interface GarmentRow {
   wears_since_wash: number;
   wears_before_wash: number | null;
   needs_ironing: boolean | null;
+  care: Care | null;
   lent_to: string | null;
   visibility: string;
   favorite: boolean;
@@ -274,6 +276,7 @@ export function garmentToRow(g: Garment, ownerId: string): GarmentUpsert {
     wears_since_wash: g.wearsSinceWash,
     wears_before_wash: nil(g.wearsBeforeWash),
     needs_ironing: nil(g.needsIroning),
+    care: nil(g.care),
     lent_to: nil(g.lentTo),
     visibility: g.visibility,
     favorite: g.favorite ?? false,
@@ -318,6 +321,7 @@ export function rowToGarment(r: GarmentRow, imageUri?: string): Garment {
     wearsSinceWash: r.wears_since_wash,
     wearsBeforeWash: opt(r.wears_before_wash),
     needsIroning: opt(r.needs_ironing),
+    care: opt(r.care),
     lentTo: opt(r.lent_to),
     visibility: r.visibility as Visibility,
     favorite: r.favorite || undefined,

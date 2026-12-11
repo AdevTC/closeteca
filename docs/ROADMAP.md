@@ -107,6 +107,9 @@ Oculta en la v1 (`FEATURES.marketplace` en `@closeteca/core`): se enciende cuand
 - [x] «¿Me lo compro?»: una prenda que aún no tienes (descrita o de un enlace de tienda) frente a tu
   armario: con cuánto combina, si ya tienes algo igual, si llena un hueco y el coste por uso estimado
 - [ ] Armarios familiares (plan familia)
+- [x] Cómo se lava cada prenda (lavadora y temperatura, a mano o tintorería, secadora), deducido
+  del tejido si no se rellena, y el cesto repartido en coladas: blancos, oscuros, colores, a mano,
+  tintorería y aparte, cada una a la temperatura más baja de sus prendas y con lo que se tiende
 - [x] Estadísticas: cuánto del armario te pones (30 días, 3 meses, 12 meses o siempre), las prendas
   que suman el 80 % de lo que te pones, por tipo, colores que tienes frente a los que te pones,
   marcas, gasto de los últimos 12 meses, coste por uso y lo que ya no te pones. Es una ventaja de

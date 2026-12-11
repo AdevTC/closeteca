@@ -92,7 +92,7 @@ const MY_CLOSET: Seed[] = [
   { name: 'Camisa de lino blanca', cat: 'shirt', hex: '#F2F0EA', brand: 'Zara', price: 35.95, age: 17, size: L('M'), styles: ['minimal', 'smart_casual'], material: 'Lino', status: 'lent' },
 
   // Layers
-  { name: 'Jersey de punto crudo', cat: 'sweater', hex: '#E6DCC6', pattern: 'knit', brand: 'COS', price: 79, age: 13, size: L('M'), styles: ['minimal', 'classic'], material: 'Lana merino' },
+  { name: 'Jersey de punto crudo', cat: 'sweater', hex: '#E6DCC6', pattern: 'knit', brand: 'COS', price: 79, age: 13, size: L('M'), styles: ['minimal', 'classic'], material: 'Lana merino', status: 'basket' },
   { name: 'Sudadera gris', cat: 'hoodie', hex: '#8C8F95', brand: 'Champion', price: 60, age: 27, size: L('L'), styles: ['sporty', 'streetwear'] },
   { name: 'Cazadora vaquera', cat: 'jacket', hex: '#4D6E99', pattern: 'denim', brand: "Levi's", price: 100, age: 40, size: L('M'), styles: ['workwear', 'streetwear'] },
   { name: 'Sobrecamisa marrón', cat: 'jacket', hex: '#6D4B31', brand: 'Carhartt WIP', price: 139, age: 9, size: L('M'), styles: ['workwear'] },

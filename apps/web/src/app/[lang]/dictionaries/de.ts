@@ -30,7 +30,7 @@ export const de: Dictionary = {
   },
   laundry: {
     title: 'Jedes Teil weiß, wo es ist',
-    body: 'Trag ein, was du anziehst, und Closeteca zählt mit: Jeder Stoff hat seine Tragezahl bis zum Wäschekorb, und die Hemden warten am Bügelbrett auf dich.',
+    body: 'Trag ein, was du anziehst, und Closeteca zählt mit: Jeder Stoff hat seine Tragezahl bis zum Wäschekorb, und die Hemden warten am Bügelbrett auf dich. Der Wäschekorb teilt sich von selbst in Maschinen auf (Weißes, Dunkles, Buntes, Handwäsche), jede bei ihrer Temperatur.',
     steps: ['Verfügbar', 'Getragen', 'Im Wäschekorb', 'In der Wäsche', 'Zum Bügeln'],
     lineLabel: 'Waschkreislauf',
   },

@@ -159,6 +159,7 @@ export function sharedRowToGarment(r: SharedGarmentRow, imageUri?: string): Garm
       wears_since_wash: 0,
       wears_before_wash: null,
       needs_ironing: null,
+      care: null,
       lent_to: null,
       favorite: false,
       notes: null,

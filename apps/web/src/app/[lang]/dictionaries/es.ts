@@ -29,7 +29,7 @@ export const es = {
   },
   laundry: {
     title: 'Cada prenda sabe dónde está',
-    body: 'Marca lo que te pones y Closeteca lleva la cuenta: cada tela tiene sus puestas antes de ir al cesto, y las camisas te esperan en la tabla de planchar.',
+    body: 'Marca lo que te pones y Closeteca lleva la cuenta: cada tela tiene sus puestas antes de ir al cesto, y las camisas te esperan en la tabla de planchar. El cesto se reparte solo en coladas (blancos, oscuros, colores, a mano), cada una a su temperatura.',
     steps: ['Disponible', 'Puesta', 'En el cesto', 'Lavando', 'Para planchar'],
     lineLabel: 'Ciclo de la colada',
   },
