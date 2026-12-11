@@ -11,7 +11,7 @@ import { z } from 'npm:zod@4.6.7';
 import { anthropic, betaZodOutputFormat, FALLBACK_BETA, MODEL, recordUsage, withinQuota } from '../_shared/claude.ts';
 import { GarmentFields, tidy, type DetectedGarment } from '../_shared/garments.ts';
 import { adminClient, callerOf, corsHeaders, fail, json } from '../_shared/http.ts';
-import { LANGUAGE, requestLocale, type Locale } from '../_shared/locale.ts';
+import { requestLocale, writeIn, type Locale } from '../_shared/locale.ts';
 import { ORDER_MAX_ITEMS, ORDER_TEXT_MAX } from '../_shared/orders.ts';
 import { productUrl } from '../_shared/product.ts';
 
@@ -61,7 +61,7 @@ async function read(text: string, locale: Locale) {
     fallbacks: 'default',
     system: SYSTEM,
     output_config: { format: betaZodOutputFormat(OrderOutput) },
-    messages: [{ role: 'user', content: `<order>\n${text}\n</order>\nWrite each name and material in ${LANGUAGE[locale]}.` }],
+    messages: [{ role: 'user', content: `<order>\n${text}\n</order>\n${writeIn(locale, 'each name and material')}` }],
   });
   if (response.stop_reason === 'refusal') return 'refused' as const;
   if (!response.parsed_output) throw new Error(`Unparseable order output (stop_reason: ${response.stop_reason})`);
@@ -99,7 +99,7 @@ Deno.serve(async (req) => {
     const items: OrderedGarment[] = found.items.slice(0, ORDER_MAX_ITEMS).map(({ size, price: paid, url, ...described }) => {
       const link = url ? productUrl(url) : null;
       return {
-        ...tidy(described),
+        ...tidy(described, locale),
         cutoutUrl: null,
         imagePath: null,
         signature: null,

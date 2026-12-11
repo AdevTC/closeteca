@@ -15,7 +15,7 @@ import { z } from 'npm:zod@4.6.7';
 import { anthropic, betaZodOutputFormat, FALLBACK_BETA, MODEL, recordUsage, withinQuota } from '../_shared/claude.ts';
 import { base64, BoxSchema, clampBox, cutAndStore, GarmentFields, Image, tidy, type Box, type Described, type DetectedGarment } from '../_shared/garments.ts';
 import { adminClient, callerOf, corsHeaders, fail, json } from '../_shared/http.ts';
-import { LANGUAGE, requestLocale, type Locale } from '../_shared/locale.ts';
+import { requestLocale, writeIn, type Locale } from '../_shared/locale.ts';
 
 const MAX_GARMENTS = 12;
 
@@ -50,7 +50,7 @@ async function detect(image: Uint8Array, width: number, height: number, locale: 
         role: 'user',
         content: [
           { type: 'image', source: { type: 'base64', media_type: 'image/jpeg', data: base64(image) } },
-          { type: 'text', text: `The image is ${width}×${height} px. Write names and materials in ${LANGUAGE[locale]}.` },
+          { type: 'text', text: `The image is ${width}×${height} px. ${writeIn(locale, 'names and materials')}` },
         ],
       },
     ],
@@ -62,7 +62,7 @@ async function detect(image: Uint8Array, width: number, height: number, locale: 
   return parsed.garments
     .flatMap(({ box, ...g }) => {
       const bounded = clampBox(box, width, height);
-      return bounded ? [{ ...tidy(g), box: bounded }] : [];
+      return bounded ? [{ ...tidy(g, locale), box: bounded }] : [];
     })
     .slice(0, MAX_GARMENTS);
 }
