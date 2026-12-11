@@ -143,6 +143,9 @@ function Navigation() {
           <Stack.Screen name="wrapped" />
           <Stack.Screen name="diary" />
           <Stack.Screen name="should-i-buy" />
+          <Stack.Screen name="review" />
+          <Stack.Screen name="exits" />
+          <Stack.Screen name="sell/[id]" />
           <Stack.Screen name="profile" />
           <Stack.Screen name="friend/[id]" />
           <Stack.Screen name="search" />
@@ -160,6 +163,7 @@ function Navigation() {
           <Stack.Screen name="answer/[id]" options={{ ...sheet, sheetAllowedDetents: [0.8, 1] }} />
           <Stack.Screen name="comments/[id]" options={{ ...sheet, sheetAllowedDetents: [0.6, 1] }} />
           <Stack.Screen name="report" options={{ ...sheet, sheetAllowedDetents: [0.7, 1] }} />
+          <Stack.Screen name="leave/[id]" options={{ ...sheet, sheetAllowedDetents: [0.8, 1] }} />
         </Stack.Protected>
         <Stack.Protected guard={access.signedOut}>
           <Stack.Screen name="welcome" options={{ animation: 'fade' }} />

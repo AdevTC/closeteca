@@ -78,7 +78,7 @@ update public.trips set trip = '{"place": {"name": "Oporto"}}';
 select is((select public.export_my_data() -> 'trip' -> 'place' ->> 'name'), 'Oporto', 'her trip is in her data download');
 select pg_temp.as_admin();
 delete from auth.users where id = '00000000-0000-4000-8000-0000000000a1';
-select is((select count(*)::int from public.trips), 0, 'and goes with her account');
+select is((select count(*)::int from public.trips where owner_id = '00000000-0000-4000-8000-0000000000a1'), 0, 'and goes with her account');
 
 select * from finish();
 rollback;

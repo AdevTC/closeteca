@@ -96,8 +96,8 @@ organización (Closeteca), con plan Free y región Fráncfort.
        Hasta el paso 8, el correo de acceso trae un enlace en vez del código: tócalo en el móvil donde
        lo pediste y entras. Ese correo solo llega a los miembros de la organización, es decir, a ti.
      - **Hacerte moderador**, cuando hayas entrado con tu cuenta en la app (paso 7).
-     - **Subir lo último:** tres migraciones (el nombre Closeteca, los seis idiomas y el viaje
-       sincronizado) y las funciones: las que ya hablan francés, italiano, alemán y portugués y la
+     - **Subir lo último:** cuatro migraciones (el nombre Closeteca, los seis idiomas, el viaje
+       sincronizado y las prendas que salen del armario) y las funciones: las que ya hablan francés, italiano, alemán y portugués y la
        nueva `import-order` (pedidos). Son `npx supabase db push --remote` y
        `npx supabase functions deploy`; los lanzo yo cuando me des el OK.
 

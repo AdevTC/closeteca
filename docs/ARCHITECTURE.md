@@ -557,6 +557,31 @@ de tú en todos.
 - **Ubicación**: a Open-Meteo solo le llega la posición redondeada a un decimal (unos 10 km) y, si
   preparas una maleta, el nombre del destino que buscas.
 
+## Revisión del armario y prendas que salen (`@closeteca/core/resale`)
+
+- **Qué se pregunta** (`exitCandidates`): las prendas que llevas 180 días sin ponerte (las que
+  nunca te pusiste, desde que las compraste o las añadiste), salvo las guardadas, prestadas o en el
+  sastre y las que dijiste que te quedas (`keep_until`, seis meses más). Hoy enseña la tarjeta
+  cuando hay alguna; la ficha de la prenda, la suya.
+- **La revisión** (`review.tsx`): una a una; me la quedo, guardarla de temporada (solo si está
+  limpia: `availableActions`), venderla (el anuncio), donarla o regalarla (la hoja de salida) o
+  decidir luego. La lista se fija al abrirla.
+- **El anuncio** (`listingDraft`, `sell/[id].tsx`): título con marca y talla y una descripción con
+  el estado, la talla (y si talla pequeño o grande), los colores, el tejido y la tienda, sin notas
+  ni lo que pagaste. Precio orientativo (`suggestedPrice`): un 60, 45 o 30 % del precio de compra
+  según el estado (sin estrenar, como nueva, buen estado), un 15 % menos por año, nunca menos del
+  15 %. Se comparte como texto; la foto, solo si es un recorte de verdad (un dibujo engañaría).
+- **Salir del armario** (`retire`, hoja `leave/[id].tsx`): vendida (con precio opcional), donada,
+  regalada o reciclada. La prenda no se borra: pasa a `retired` en el estado de la app (una lista
+  aparte, así nada del armario, los outfits ni las estadísticas la ve) y en el servidor lleva
+  `retired_at`, `retired_reason` y `retired_price`. Se quitan los outfits guardados que la llevan
+  y sale de los días planificados y de la maleta. El historial (`exits.tsx`) suma lo ganado y deja
+  devolverla al armario o borrarla.
+- **Servidor** (`20261222100000_closet_exits.sql`): `can_see_garment` no enseña a nadie más una
+  prenda que salió; el límite del plan gratis (150) solo cuenta las que siguen en el armario, y
+  devolver una necesita sitio, como añadirla. Al sincronizar, el armario y el historial se mezclan
+  como una lista y se separan por `retired`: una prenda puede cambiar de lista en otro móvil.
+
 ## Modelo de datos (resumen)
 
 `profiles` · `size_passport` · `garments` · `wear_logs` · `outfits` · `planned_outfits` · `trips` ·

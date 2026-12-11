@@ -74,7 +74,10 @@ Oculta en la v1 (`FEATURES.marketplace` en `@closeteca/core`): se enciende cuand
 
 - [x] Pantalla de mercado, ofertas y "te queda bien" según tu pasaporte de tallas (demo)
 - [ ] Ofertas y contraofertas reales, chat, estado "reservada"
-- [ ] "¿Lo vendes?" para prendas sin usar en 6 meses
+- [x] "¿Lo vendes?" para prendas sin usar en 6 meses: la revisión del armario las pasa una a una
+  (me la quedo, guardar de temporada, venderla, donarla o regalarla) y el anuncio sale escrito para
+  Vinted o Wallapop, con precio orientativo; lo que sale del armario queda en un historial. Vender
+  dentro de Closeteca llega con el mercado
 - [ ] Pagos con Stripe Connect (fondos retenidos hasta la entrega), envíos, valoraciones
 - [ ] KYC de vendedores y reporting DAC7
 

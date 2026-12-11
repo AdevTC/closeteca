@@ -37,3 +37,4 @@ export * from './trip';
 export * from './wrapped';
 export * from './diary';
 export * from './purchase';
+export * from './resale';

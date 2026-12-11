@@ -9,6 +9,7 @@ import { DEFAULT_PUSH_PREFS, parsePushPrefs } from './activity';
 import { isUuid } from './ids';
 import type {
   CategoryId,
+  ExitReason,
   Fit,
   Formality,
   Garment,
@@ -175,6 +176,10 @@ export interface GarmentRow {
   visibility: string;
   favorite: boolean;
   notes: string | null;
+  keep_until: string | null;
+  retired_at: string | null;
+  retired_reason: string | null;
+  retired_price: number | string | null;
   created_at: string;
   updated_at: string;
   deleted_at: string | null;
@@ -273,6 +278,10 @@ export function garmentToRow(g: Garment, ownerId: string): GarmentUpsert {
     visibility: g.visibility,
     favorite: g.favorite ?? false,
     notes: nil(g.notes),
+    keep_until: nil(g.keepUntil),
+    retired_at: nil(g.retired?.date),
+    retired_reason: nil(g.retired?.reason),
+    retired_price: nil(g.retired?.price),
     created_at: g.createdAt,
     deleted_at: null,
   };
@@ -313,6 +322,11 @@ export function rowToGarment(r: GarmentRow, imageUri?: string): Garment {
     visibility: r.visibility as Visibility,
     favorite: r.favorite || undefined,
     notes: opt(r.notes),
+    keepUntil: opt(r.keep_until),
+    retired:
+      r.retired_at && r.retired_reason
+        ? { date: r.retired_at, reason: r.retired_reason as ExitReason, ...(r.retired_price === null ? {} : { price: Number(r.retired_price) }) }
+        : undefined,
     createdAt: r.created_at,
     updatedAt: r.updated_at,
   };

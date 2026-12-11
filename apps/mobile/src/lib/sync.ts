@@ -131,8 +131,8 @@ async function push(userId: string): Promise<void> {
   const entries = (table: keyof Pick<Outbox, 'garments' | 'wear_logs' | 'outfits' | 'planned_outfits'>) => Object.entries(sent[table]);
   const rejected: Outbox = { ...sent, garments: {}, wear_logs: {}, outfits: {}, planned_outfits: {} };
 
-  // Garments
-  const garmentsById = new Map(s.garments.map((g) => [g.id, g]));
+  // Garments (in the closet or in the history)
+  const garmentsById = new Map([...s.garments, ...s.retired].map((g) => [g.id, g]));
   const garmentUps = entries('garments').filter(([, e]) => e.op === 'upsert').map(([id]) => garmentsById.get(id)).filter((g): g is Garment => !!g);
   const garmentDels = entries('garments').filter(([id, e]) => e.op === 'delete' || !garmentsById.has(id)).map(([id]) => id);
   const garmentResult = await upsertRows('garments', garmentUps.map((g) => garmentToRow(g, userId)), undefined, (r: { id: string }) => r.id);
@@ -226,7 +226,7 @@ async function pull(userId: string): Promise<void> {
   ]);
   if (useCloset.getState().account?.userId !== userId) throw new SyncAborted();
 
-  const local = new Map(useCloset.getState().garments.map((g) => [g.id, g]));
+  const local = new Map([...useCloset.getState().garments, ...useCloset.getState().retired].map((g) => [g.id, g]));
   const garmentChanges: RemoteChange<Garment>[] = garmentRows.map((r) => {
     if (r.deleted_at) return { key: r.id, value: null };
     const mine = local.get(r.id);
@@ -235,9 +235,10 @@ async function pull(userId: string): Promise<void> {
 
   useCloset.setState((cur) => {
     const pending = normalizeOutbox(cur.outbox);
-    const before = cur.garments.length;
-    let garments = mergeRemote(cur.garments, garmentChanges, (g) => g.id, pending.garments);
-    if (garments.length !== before || garmentChanges.length) garments = [...garments].sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+    // The closet and the history merge as one list: a garment can move between them on another phone.
+    const merged = garmentChanges.length ? mergeRemote([...cur.garments, ...cur.retired], garmentChanges, (g) => g.id, pending.garments) : null;
+    const garments = merged ? merged.filter((g) => !g.retired).sort((a, b) => b.createdAt.localeCompare(a.createdAt)) : cur.garments;
+    const retired = merged ? merged.filter((g) => !!g.retired).sort((a, b) => b.retired!.date.localeCompare(a.retired!.date) || b.updatedAt.localeCompare(a.updatedAt)) : cur.retired;
     const profileRow = profileRows[0];
     const trip = mergeTrip(cur.trip, tripRows[0], pending.trip !== null);
     const cursorsNext: Cursors = {
@@ -248,6 +249,7 @@ async function pull(userId: string): Promise<void> {
     };
     return {
       garments,
+      retired,
       wearLogs: mergeRemote(
         cur.wearLogs,
         logRows.map((r) => ({ key: r.worn_on, value: r.deleted_at || r.garment_ids.length === 0 ? null : rowToWearLog(r) })),
@@ -281,11 +283,10 @@ async function pull(userId: string): Promise<void> {
     };
   });
 
-  const urls = await signImages(useCloset.getState().garments);
+  const urls = await signImages([...useCloset.getState().garments, ...useCloset.getState().retired]);
   if (urls.size && useCloset.getState().account?.userId === userId) {
-    useCloset.setState((cur) => ({
-      garments: cur.garments.map((g) => (g.imagePath && urls.has(g.imagePath) ? { ...g, imageUri: urls.get(g.imagePath) } : g)),
-    }));
+    const signed = (g: Garment) => (g.imagePath && urls.has(g.imagePath) ? { ...g, imageUri: urls.get(g.imagePath) } : g);
+    useCloset.setState((cur) => ({ garments: cur.garments.map(signed), retired: cur.retired.map(signed) }));
   }
 }
 

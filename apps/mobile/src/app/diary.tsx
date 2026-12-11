@@ -27,7 +27,7 @@ import { Txt } from '@/components/ui/text';
 import { confirmDestructive, haptic, toast } from '@/lib/feedback';
 import { formatDate, localToday } from '@/lib/format';
 import { useI18n } from '@/lib/i18n';
-import { useCloset } from '@/lib/store';
+import { useCloset, useRetired } from '@/lib/store';
 import { useTheme } from '@/lib/theme';
 
 const GAP = 6;
@@ -97,8 +97,10 @@ function Calendar({ month, today, selected, width, onSelect }: { month: YearMont
   const { t, locale } = useI18n();
   const { colors, radii } = useTheme();
   const garments = useCloset((s) => s.garments);
+  const retired = useRetired();
   const logs = useCloset((s) => s.wearLogs);
-  const byId = new Map(garments.map((g) => [g.id, g]));
+  // Past days show what you wore, also garments that have since left the closet.
+  const byId = new Map([...garments, ...retired].map((g) => [g.id, g]));
   const byDate = new Map(logs.map((l) => [l.date, l]));
   const cell = Math.floor((width - GAP * 6) / 7);
   // 1 January 2024 was a Monday.
@@ -167,13 +169,14 @@ function Day({ date, width }: { date: ISODate; width: number }) {
   const { t, locale } = useI18n();
   const { colors } = useTheme();
   const garments = useCloset((s) => s.garments);
+  const retired = useRetired();
   const logs = useCloset((s) => s.wearLogs);
   const plan = useCloset((s) => s.plan);
   const { setDayWear } = useCloset.getState();
   const [editing, setEditing] = useState<string[] | null>(null);
 
   const today = localToday();
-  const byId = new Map(garments.map((g) => [g.id, g]));
+  const byId = new Map([...garments, ...retired].map((g) => [g.id, g]));
   const pick = (ids: string[]) => ids.map((id) => byId.get(id)).filter((g): g is Garment => !!g);
   const log = logs.find((l) => l.date === date);
   const worn = pick(log?.garmentIds ?? []);

@@ -109,6 +109,17 @@ export interface Purchase {
   url?: string;
 }
 
+/** Why a garment left the closet. */
+export type ExitReason = 'sold' | 'donated' | 'gifted' | 'recycled';
+
+/** A garment you no longer have: it leaves the closet but keeps its history (wears, cost). */
+export interface Retirement {
+  date: ISODate;
+  reason: ExitReason;
+  /** What it sold for, in the purchase currency (EUR without one). */
+  price?: number;
+}
+
 export interface Garment {
   id: string;
   name: string;
@@ -139,6 +150,10 @@ export interface Garment {
   visibility: Visibility;
   favorite?: boolean;
   notes?: string;
+  /** "I'll keep it" in the clean-out review: not asked about again until this day. */
+  keepUntil?: ISODate;
+  /** Set when it left the closet; such garments are kept apart, in the history. */
+  retired?: Retirement;
   createdAt: ISODateTime;
   updatedAt: ISODateTime;
 }
