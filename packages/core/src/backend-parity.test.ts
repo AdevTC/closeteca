@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import * as pushActivity from '../../../supabase/functions/_shared/activity.ts';
 import * as sharedProduct from '../../../supabase/functions/_shared/product.ts';
 import * as sharedLocale from '../../../supabase/functions/_shared/locale.ts';
+import * as sharedOrders from '../../../supabase/functions/_shared/orders.ts';
 import * as sharedSignature from '../../../supabase/functions/_shared/signature.ts';
 import * as vocab from '../../../supabase/functions/_shared/vocab.ts';
 import { ACTIVITY_KINDS, activityPath, DEFAULT_PUSH_PREFS, pushCategory } from './activity';
@@ -11,6 +12,7 @@ import { LOCALE_TAGS, LOCALES } from './i18n/locales';
 import { MESSAGES } from './i18n/messages';
 import { WEARABLE } from './laundry';
 import { productUrl, storeName } from './links';
+import { ORDER_MAX_ITEMS, ORDER_TEXT_MAX } from './orders';
 import { rng } from './outfits';
 import { imageSignature, SIGNATURE_VERSION, signatureSimilarity } from './signature';
 import { CATEGORIES } from './taxonomy';
@@ -112,5 +114,12 @@ describe('product link parity', () => {
       expect(sharedProduct.productUrl(text), text).toBe(url);
       if (url) expect(sharedProduct.storeName(url)).toBe(storeName(url));
     }
+  });
+});
+
+describe('order import parity', () => {
+  it('caps the text and the garments the same way on the phone and on the server', () => {
+    expect(sharedOrders.ORDER_TEXT_MAX).toBe(ORDER_TEXT_MAX);
+    expect(sharedOrders.ORDER_MAX_ITEMS).toBe(ORDER_MAX_ITEMS);
   });
 });

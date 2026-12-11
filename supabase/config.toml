@@ -51,6 +51,9 @@ verify_jwt = true
 [functions.import-garment]
 verify_jwt = true
 
+[functions.import-order]
+verify_jwt = true
+
 [functions.suggest-outfits]
 verify_jwt = true
 

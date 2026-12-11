@@ -5,16 +5,22 @@ import {
   newId,
   generateOutfits,
   guessFromLink,
+  guessOrder,
   nearestFamily,
   productUrl,
   readsOnDevice,
+  redactOrder,
+  sizeFromLabel,
   category as categoryDef,
   type CategoryId,
   type Garment,
   type LinkGuess,
   type Locale,
   type Occasion,
+  type OrderGuess,
+  type OrderItem,
   type Pattern,
+  type Purchase,
   type ScoredOutfit,
   type Season,
   type StyleArchetype,
@@ -183,6 +189,84 @@ export async function importLink(text: string, locale: Locale): Promise<ScanResu
   return {
     garments: [{ ...fromDetected(detected), purchase: { price: purchase.price ?? undefined, currency: purchase.currency ?? undefined, store: purchase.store, url: purchase.url } }],
     demo: false,
+  };
+}
+
+/** Where it was bought, with only what's known. */
+function purchaseOf(store: string | null, price: number | null | undefined, currency: string | null | undefined, date: string | null, url: string | null): Purchase {
+  return {
+    ...(store ? { store } : {}),
+    ...(price !== null && price !== undefined ? { price } : {}),
+    ...(currency ? { currency } : {}),
+    ...(date ? { date } : {}),
+    ...(url ? { url } : {}),
+  };
+}
+
+function fromOrderItem(item: OrderItem, order: OrderGuess): Garment {
+  const def = categoryDef(item.category);
+  const garment = fromDetected({
+    name: item.name,
+    category: item.category,
+    colors: item.colors,
+    pattern: item.pattern,
+    material: null,
+    seasons: def.defaultSeasons,
+    formality: def.defaultFormality,
+    styles: [],
+    brand: null,
+    cutoutUrl: null,
+    imagePath: null,
+    signature: null,
+  });
+  return { ...garment, ...(item.size ? { size: item.size } : {}), purchase: purchaseOf(order.store, item.price, item.currency ?? order.currency, order.date, null) };
+}
+
+/** What import-order answers for each item. */
+interface OrderedGarment extends DetectedGarment {
+  size: string | null;
+  purchase: { price: number | null; url: string | null };
+}
+
+interface ReadOrder {
+  store: string | null;
+  currency: string | null;
+  date: string | null;
+  items: OrderedGarment[];
+}
+
+export interface OrderResult extends ScanResult {
+  store: string | null;
+}
+
+/**
+ * The text of an order confirmation → its garments, each with its size and where and when it was
+ * bought. The text leaves the phone without what says who you are (redactOrder). Signed in, the
+ * import-order function reads it with Claude; in the demo or as a guest, it's read here, line by
+ * line, and never sent.
+ */
+export async function importOrder(text: string, locale: Locale): Promise<OrderResult> {
+  const clean = redactOrder(text);
+  if (!supabase || !accountId()) {
+    await wait(1600);
+    const order = guessOrder(clean, locale, localToday());
+    if (!order.items.length) throw new ImportError('not_clothing');
+    return { garments: order.items.map((item) => fromOrderItem(item, order)), demo: true, store: order.store };
+  }
+  const { data, error } = await supabase.functions.invoke<{ order: ReadOrder }>('import-order', { body: { text: clean, locale } });
+  if (error || !data?.order) {
+    const code = error ? await functionError(error) : null;
+    throw new ImportError(code === 'not_clothing' || code === 'quota_exceeded' ? code : 'failed');
+  }
+  const { order } = data;
+  return {
+    garments: order.items.map(({ size, purchase, ...detected }) => {
+      const garment = fromDetected(detected);
+      const spec = size ? sizeFromLabel(size, garment.category) : undefined;
+      return { ...garment, ...(spec ? { size: spec } : {}), purchase: purchaseOf(order.store, purchase.price, order.currency, order.date, purchase.url) };
+    }),
+    demo: false,
+    store: order.store,
   };
 }
 

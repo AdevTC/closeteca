@@ -104,7 +104,9 @@ Oculta en la v1 (`FEATURES.marketplace` en `@closeteca/core`): se enciende cuand
 - [x] «¿Me lo compro?»: una prenda que aún no tienes (descrita o de un enlace de tienda) frente a tu
   armario: con cuánto combina, si ya tienes algo igual, si llena un hueco y el coste por uso estimado
 - [ ] Armarios familiares (plan familia)
-- [ ] Importación desde correos de confirmación de pedidos
+- [x] Importación desde correos de confirmación de pedidos: pegas o compartes el texto y entra cada
+  prenda con su talla, su precio, la tienda y la fecha (sin IA en el modo demo); antes de enviarlo se
+  quitan tu nombre, tu dirección, tu correo, tu teléfono y tu tarjeta
 - [x] Más idiomas en la app: francés, italiano, alemán y portugués (de Portugal), también en el
   escaneo, las notificaciones, el correo del código y los enlaces de tienda
 - [x] La landing en francés, italiano, alemán y portugués

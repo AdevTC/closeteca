@@ -378,8 +378,27 @@ export function guessFromLink(text: string, locale: Locale): LinkGuess | null {
   }
   const segments = path.split('/').map(words);
   const title = sharedTitle(text, store);
-  const all = [...(title ? words(title) : []), ...segments.flat()];
+  const { category, pattern, colors } = describeWords([...(title ? words(title) : []), ...segments.flat()]);
 
+  // Without a shared title, the name is the wordiest segment of the path, minus ids and shop words.
+  const named = segments
+    .map((ws) => ws.filter((w) => !/\d/.test(w) && !NOISE.has(w)))
+    .reduce<string[]>((best, ws) => (ws.length > best.length ? ws : best), [])
+    .slice(0, 5);
+  const name = (title ?? (named.length >= 2 ? named.join(' ') : MESSAGES[locale].category[category])).slice(0, 80);
+
+  return { url, name: name.charAt(0).toUpperCase() + name.slice(1), category, pattern, colors, store };
+}
+
+export interface WordsGarment {
+  category: CategoryId;
+  pattern: Pattern;
+  /** One or two colours as #RRGGBB. */
+  colors: string[];
+}
+
+/** What a garment's words say about it: kind, pattern and colours, with sensible defaults. */
+function describeWords(all: string[]): WordsGarment {
   const noun = all.find((w) => categoryOf(w) !== undefined);
   const strong = noun === undefined ? undefined : categoryOf(noun);
   const weak = all.map((w) => WEAK_CATEGORY.get(w)).find((c) => c !== undefined);
@@ -392,20 +411,37 @@ export function guessFromLink(text: string, locale: Locale): LinkGuess | null {
   const families = colourFamilies(all).slice(0, 2);
   if (!families.length) families.push(pattern === 'denim' || category === 'jeans' ? 'denim' : 'grey');
   const colors = families.map((f) => COLOR_FAMILIES.find((d) => d.id === f)!.hex);
+  return { category, pattern: category === 'jeans' ? 'denim' : pattern, colors };
+}
 
-  // Without a shared title, the name is the wordiest segment of the path, minus ids and shop words.
-  const named = segments
-    .map((ws) => ws.filter((w) => !/\d/.test(w) && !NOISE.has(w)))
-    .reduce<string[]>((best, ws) => (ws.length > best.length ? ws : best), [])
-    .slice(0, 5);
-  const name = (title ?? (named.length >= 2 ? named.join(' ') : MESSAGES[locale].category[category])).slice(0, 80);
+/**
+ * A garment named in a line of text ("Camisa Oxford azul", "2 x Socken schwarz"): its kind,
+ * pattern and colours. Null when no word in it names something to wear.
+ */
+export function garmentInText(text: string): WordsGarment | null {
+  const all = words(text);
+  if (!all.some((w) => categoryOf(w) !== undefined || WEAK_CATEGORY.has(w))) return null;
+  return describeWords(all);
+}
 
-  return {
-    url,
-    name: name.charAt(0).toUpperCase() + name.slice(1),
-    category,
-    pattern: category === 'jeans' ? 'denim' : pattern,
-    colors,
-    store,
-  };
+/** The words of a text without accents or case, the way the lexicons above spell them. */
+export const plainWords = (text: string): string[] => words(text);
+
+const escape = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+/** A known shop named in text, by a link to it or its own name ("Zara", "MASSIMO DUTTI"). */
+export function storeInText(text: string): string | null {
+  for (const link of text.match(/https?:\/\/[^\s<>"'«»]+/gi) ?? []) {
+    const url = productUrl(link);
+    const known = url ? STORES[shopLabel(url)] : undefined;
+    if (known) return known;
+  }
+  const flat = ` ${words(text).join(' ')} `;
+  for (const name of new Set(Object.values(STORES))) {
+    const named = words(name).join(' ');
+    // Short names (COS, Gap, H&M) count only as the shop writes them: "gap" or "cos" in a sentence don't.
+    const found = named.length >= 4 ? flat.includes(` ${named} `) : new RegExp(`(^|[^\\p{L}])${escape(name)}(?![\\p{L}])`, 'u').test(text);
+    if (found) return name;
+  }
+  return null;
 }

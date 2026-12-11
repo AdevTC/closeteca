@@ -230,6 +230,37 @@ Si ni el móvil ni la función pueden leer la página, la app rellena la prenda 
 BOMBER NEGRA https://…"), con un aviso para que la revises. El modo demo y los invitados hacen
 siempre esto.
 
+## Importar un pedido (Edge Function `import-order`)
+
+Para lo que ya compraste: pegas (o compartes desde la app de correo, en Android) el texto del correo
+de confirmación del pedido y entra cada prenda con su talla, su precio, la tienda y la fecha. La
+misma hoja `/import-link` decide qué es lo pegado con `importKind` (core): es un pedido si tiene al
+menos una prenda con precio y la palabra «pedido» en alguno de los seis idiomas, o dos prendas con
+precio; si no, un enlace. El campo es siempre multilínea: uno de una línea convierte en espacios los
+saltos de línea de lo pegado, y el pedido se lee línea a línea. El texto pasa a la pantalla de
+revisión en memoria (`src/lib/held-order.ts`), no en la ruta.
+
+```
+texto del pedido ──► redactOrder (core, en el móvil): fuera bloques de dirección (tras «Dirección de
+                     envío», «Lieferadresse»…), el nombre del saludo, correos, teléfonos y números
+                     largos, tarjetas, IBAN y la consulta de los enlaces; como mucho 30 000 caracteres
+                    │
+     invitado / demo ┴─► guessOrder (core): cada línea que nombra una prenda (el mismo léxico que
+                    │    guessFromLink) con la talla, el color y el precio de las líneas siguientes;
+                    │    solo las que tienen precio, sin repetir, y la fecha más antigua que no sea futura
+                    ▼
+   0. Cuota: cuenta como una importación (usage_events, tipo 'import')
+   1. Claude Opus 5.5 lee el texto (marcado como datos) con salida estructurada: tienda, moneda,
+      fecha del pedido y cada prenda en el vocabulario del armario, con su talla tal cual y su
+      precio por unidad; se salta lo cancelado o devuelto y lo que no se lleva puesto. Si no hay
+      ropa, responde not_clothing. El texto no se guarda
+   2. Las prendas vuelven sin foto (la app las dibuja); la talla pasa por sizeFromLabel (core): una
+      cifra es talla de calzado en zapatos, cintura en vaqueros y talla EU en lo demás
+```
+
+Los límites (30 000 caracteres, 40 prendas) están en `_shared/orders.ts` y en el core;
+`backend-parity.test.ts` comprueba que coinciden.
+
 ## Estilista IA (Edge Function `suggest-outfits`)
 
 Texto libre ("boda de día en el campo, 24 °C") → un look completo con la ropa del usuario y una
