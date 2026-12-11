@@ -213,6 +213,10 @@ por hora muy bajo. Necesita el dominio (paso 2).
 ## Después del lanzamiento
 
 - **RevenueCat**: suscripciones Pro, conectado a App Store Connect y Play Console.
+- **Open-Meteo** (el tiempo y la búsqueda de destinos): su API gratuita es solo para uso no
+  comercial, y una app con suscripciones o anuncios cuenta como comercial. Antes de cobrar Pro,
+  contrata su plan de API en [open-meteo.com/en/pricing](https://open-meteo.com/en/pricing) y dame
+  la clave: la paso por una Edge Function para que no viaje dentro de la app.
 - **PostHog** (analítica) y **Sentry** (errores): cuentas gratuitas. Yo los integro.
 - **Stripe Connect**: pagos de la compraventa. Necesita verificar tu empresa.
 - **Awin y Skimlinks**: enlaces de afiliado. Piden la web publicada.
