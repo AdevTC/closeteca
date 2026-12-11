@@ -34,6 +34,7 @@ function es(d: LegalDetails): Docs {
                 'Tu armario: las prendas (nombre, categoría, colores, marca, talla, precio, fecha, tienda y enlace de compra, notas y estado de la colada), el recorte de cada prenda, lo que te pones cada día, tus conjuntos, tu plan semanal, tu pasaporte de tallas y el viaje que prepares (destino, fechas, su tiempo y la maleta).',
                 'Las fotos que escaneas: se suben a un almacenamiento privado, se analizan y se borran en cuanto termina el análisis, salga bien o mal. Solo guardamos el recorte de cada prenda, sin el fondo.',
                 'Las prendas que importas desde el enlace de una tienda: nuestro servidor abre la página (la tienda ve esa visita, no la de tu móvil) y lee el nombre, la marca, el precio y la foto de la prenda. Algunas tiendas, como Zara, H&M o Mango, no dejan que la abra nuestro servidor. Con esas, tu móvil abre la página en segundo plano, como si tocaras el enlace (esa visita la ve la tienda desde tu móvil), sin guardar sus cookies, y nos envía solo lo que la tienda publica para los buscadores: nombre, marca, precio, descripción y enlaces a sus fotos. La foto se trata igual que las que escaneas. Guardamos la prenda como cualquier otra, con su recorte, la tienda y el enlace; la página, no.',
+                'Las prendas que importas desde el correo de un pedido: pegas o compartes su texto y, antes de que salga de tu móvil, le quitamos tu nombre, tu dirección, tu correo, tu teléfono, tu tarjeta y los números largos (de pedido o de envío). Nuestro servidor envía el resto a Anthropic para sacar las prendas, con su talla y su precio, y no lo guarda. Guardamos las prendas como cualquier otra, con la tienda y la fecha del pedido.',
                 'Tu actividad social: a quién sigues y quién te sigue, a quién bloqueas, tus me gusta, comentarios, preguntas y respuestas de "¿de dónde es?" y las denuncias que haces.',
                 'Notificaciones: si las activas, el identificador de tu dispositivo para enviártelas.',
                 'Ubicación: solo si das permiso y solo para la previsión del tiempo. Al servicio meteorológico le llega tu posición redondeada a unos 10 km. No la guardamos.',
@@ -63,7 +64,7 @@ function es(d: LegalDetails): Docs {
             {
               list: [
                 'Supabase: base de datos, cuentas y almacenamiento, en servidores de la Unión Europea (Fráncfort).',
-                'Anthropic (Claude): analiza las fotos que escaneas, las páginas de tienda que importas y tus prendas para sugerirte conjuntos. Estados Unidos. Según sus condiciones comerciales, no entrena sus modelos con estos datos.',
+                'Anthropic (Claude): analiza las fotos que escaneas, las páginas de tienda y los pedidos que importas y tus prendas para sugerirte conjuntos. Estados Unidos. Según sus condiciones comerciales, no entrena sus modelos con estos datos.',
                 'fal.ai: separa cada prenda del fondo de la foto. Estados Unidos.',
                 'Google (ML Kit, en Android): quita el fondo de la foto en tu propio móvil para la vista previa del escaneo; la foto no se envía a Google. Google Play services sí le envía datos de uso y rendimiento de la función, sin la imagen.',
                 'Expo: hace llegar las notificaciones a tu móvil a través de Apple y Google. Estados Unidos.',
@@ -88,7 +89,7 @@ function es(d: LegalDetails): Docs {
             {
               list: [
                 'Mientras tengas la cuenta. Si la eliminas, se borran para siempre tu perfil, tu armario, tus recortes, tu historial y tu actividad social.',
-                'Las fotos que escaneas y las páginas de tienda que importas no se guardan nunca.',
+                'Las fotos que escaneas y las páginas de tienda y los pedidos que importas no se guardan nunca.',
                 'Una denuncia guarda una copia del contenido denunciado para poder revisarla. Esa copia y el registro de decisiones de moderación se conservan aunque se borre la cuenta, desvinculados del perfil, para atender reclamaciones y cumplir la ley.',
                 'Las copias de seguridad del proveedor se renuevan en unos días.',
               ],
@@ -231,6 +232,7 @@ function en(d: LegalDetails): Docs {
                 'Your closet: your garments (name, category, colours, brand, size, price, purchase date, shop and link, notes and laundry status), the cut-out of each garment, what you wear each day, your outfits, your weekly plan, your size passport and the trip you pack for (destination, dates, its weather and the suitcase).',
                 'The photos you scan: they are uploaded to private storage, analysed and deleted as soon as the analysis ends, whether it works or not. We only keep the cut-out of each garment, without the background.',
                 'The garments you import from a shop link: our server opens the page (the shop sees that visit, not one from your phone) and reads the garment’s name, brand, price and photo. Some shops, such as Zara, H&M or Mango, don’t let our server open it. For those, your phone opens the page in the background, as if you tapped the link (the shop sees that visit from your phone), without keeping its cookies, and sends us only what the shop publishes for search engines: name, brand, price, description and links to its photos. The photo is handled like the ones you scan. We keep the garment like any other, with its cut-out, the shop and the link; not the page.',
+                'The garments you import from an order email: you paste or share its text and, before it leaves your phone, we take out your name, address, email, phone, card and long numbers (order or tracking). Our server sends the rest to Anthropic to find the garments, with their size and price, and doesn’t keep it. We keep the garments like any other, with the shop and the order date.',
                 'Your social activity: who you follow and who follows you, who you block, your likes, comments, "where is it from?" questions and answers, and the reports you make.',
                 'Notifications: if you turn them on, your device identifier to send them.',
                 'Location: only if you allow it, and only for the weather forecast. The weather service receives your position rounded to about 10 km. We don’t store it.',
@@ -260,7 +262,7 @@ function en(d: LegalDetails): Docs {
             {
               list: [
                 'Supabase: database, accounts and storage, on servers in the European Union (Frankfurt).',
-                'Anthropic (Claude): analyses the photos you scan, the shop pages you import and your garments to suggest outfits. United States. Under its commercial terms, it doesn’t train its models on this data.',
+                'Anthropic (Claude): analyses the photos you scan, the shop pages and orders you import and your garments to suggest outfits. United States. Under its commercial terms, it doesn’t train its models on this data.',
                 'fal.ai: separates each garment from the photo’s background. United States.',
                 'Google (ML Kit, on Android): removes the photo’s background on your own phone for the scan preview; the photo isn’t sent to Google. Google Play services does send it usage and performance data about the feature, without the image.',
                 'Expo: delivers notifications to your phone through Apple and Google. United States.',
@@ -285,7 +287,7 @@ function en(d: LegalDetails): Docs {
             {
               list: [
                 'As long as you have an account. If you delete it, your profile, closet, cut-outs, history and social activity are deleted for good.',
-                'The photos you scan and the shop pages you import are never stored.',
+                'The photos you scan and the shop pages and orders you import are never stored.',
                 'A report keeps a copy of the reported content so it can be reviewed. That copy and the log of moderation decisions are kept after an account is deleted, unlinked from the profile, to handle claims and comply with the law.',
                 'The provider’s backups roll over within a few days.',
               ],

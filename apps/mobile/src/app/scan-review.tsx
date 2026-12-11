@@ -3,10 +3,12 @@ import {
   COLOR_FAMILIES,
   familyDef,
   findDuplicate,
+  formatSize,
   garmentRoom,
   midSentence,
   overflowing,
   productUrl,
+  storeInText,
   storeName,
   type DuplicateMatch,
   type Garment,
@@ -24,23 +26,26 @@ import { Button, IconButton } from '@/components/ui/button';
 import { Chip } from '@/components/ui/chip';
 import { Icon } from '@/components/ui/icon';
 import { Txt } from '@/components/ui/text';
-import { ImportError, importLink, scanPhoto, type ImportErrorCode } from '@/lib/ai';
+import { ImportError, importLink, importOrder, scanPhoto, type ImportErrorCode, type ScanResult } from '@/lib/ai';
 import { haptic, toast } from '@/lib/feedback';
+import { heldOrder } from '@/lib/held-order';
 import { useI18n } from '@/lib/i18n';
 import { offerCandidate } from '@/lib/purchase-candidate';
 import { useCloset } from '@/lib/store';
 import { cutOutSubjects, type SubjectCutout } from '@/lib/subject-cutout';
 import { useTheme } from '@/lib/theme';
-import { timeSeed } from '@/lib/format';
+import { formatMoney, timeSeed } from '@/lib/format';
 import { goBack } from '@/lib/nav';
 
 type Phase = 'analyzing' | 'review' | 'error';
 const STEPS = ['scan.analyzing', 'scan.reading', 'scan.finishing'] as const;
 const LINK_STEPS = ['importLink.reading', 'importLink.describing', 'importLink.cutting'] as const;
+const ORDER_STEPS = ['importOrder.reading', 'importOrder.describing', 'importOrder.finishing'] as const;
 const LINK_ERRORS = { not_clothing: 'importLink.notClothing', quota_exceeded: 'importLink.quota', failed: 'importLink.error' } as const satisfies Record<ImportErrorCode, string>;
+const ORDER_ERRORS = { not_clothing: 'importOrder.notClothing', quota_exceeded: 'importLink.quota', failed: 'importOrder.error' } as const satisfies Record<ImportErrorCode, string>;
 
-/** The shop being read, while a link is imported. */
-function ReadingLink({ store, url }: { store: string; url: string }) {
+/** What is being read while a link or an order is imported: the shop, or the order. */
+function Reading({ icon, title, caption }: { icon: 'link' | 'mail'; title: string; caption?: string }) {
   const { colors, radii } = useTheme();
   const pulse = useSharedValue(0.4);
   useEffect(() => {
@@ -50,12 +55,14 @@ function ReadingLink({ store, url }: { store: string; url: string }) {
   return (
     <View style={[styles.reading, { backgroundColor: colors.surface, borderRadius: radii.sheet }]}>
       <Animated.View style={[styles.readingIcon, { backgroundColor: colors.accentSoft, borderRadius: radii.field }, glow]}>
-        <Icon name="link" size={28} color={colors.accent} />
+        <Icon name={icon} size={28} color={colors.accent} />
       </Animated.View>
-      <Txt variant="heading">{store}</Txt>
-      <Txt variant="caption" numberOfLines={1}>
-        {new URL(url).hostname.replace(/^www\d*\./, '')}
-      </Txt>
+      <Txt variant="heading">{title}</Txt>
+      {caption ? (
+        <Txt variant="caption" numberOfLines={1}>
+          {caption}
+        </Txt>
+      ) : null}
     </View>
   );
 }
@@ -101,10 +108,14 @@ function ScanningPhoto({ uri, width }: { uri: string; width: number }) {
 }
 
 export default function ScanReviewScreen() {
-  const { uri, link } = useLocalSearchParams<{ uri?: string; link?: string }>();
+  const { uri, link, order } = useLocalSearchParams<{ uri?: string; link?: string; order?: string }>();
+  // An order's text comes from the import sheet in memory: it's too long for the route.
+  const [orderText] = useState(() => (order ? heldOrder() : ''));
   const linkUrl = link ? productUrl(link) : null;
-  const store = linkUrl ? storeName(linkUrl) : '';
-  const steps = link ? LINK_STEPS : STEPS;
+  const [orderStore, setOrderStore] = useState(() => (orderText ? storeInText(orderText) : null));
+  const store = linkUrl ? storeName(linkUrl) : (orderStore ?? '');
+  const steps = link ? LINK_STEPS : order ? ORDER_STEPS : STEPS;
+  const errors = order ? ORDER_ERRORS : LINK_ERRORS;
   const { t, locale } = useI18n();
   const { colors, radii } = useTheme();
   const { width } = useWindowDimensions();
@@ -112,7 +123,8 @@ export default function ScanReviewScreen() {
   const addGarments = useCloset((s) => s.addGarments);
   const closet = useCloset((s) => s.garments);
   const room = useCloset((s) => garmentRoom(s.profile, s.garments.length));
-  const [phase, setPhase] = useState<Phase>('analyzing');
+  // Back on this screen after the app was closed, an order's text is gone.
+  const [phase, setPhase] = useState<Phase>(() => (order && !orderText ? 'error' : 'analyzing'));
   const [step, setStep] = useState(0);
   const [items, setItems] = useState<Garment[]>([]);
   const [excluded, setExcluded] = useState<Set<string>>(new Set());
@@ -124,13 +136,16 @@ export default function ScanReviewScreen() {
   const contentWidth = Math.min(width, 560) - 40;
 
   useEffect(() => {
-    if (!uri && !link) return;
+    if (!uri && !link && !order) return;
+    if (order && !orderText) return;
     let alive = true;
     const timer = setInterval(() => setStep((s) => Math.min(s + 1, STEPS.length - 1)), 1100);
-    (uri ? scanPhoto(uri, timeSeed(1000), locale) : importLink(link!, locale))
+    const reading: Promise<ScanResult & { store?: string | null }> = uri ? scanPhoto(uri, timeSeed(1000), locale) : link ? importLink(link, locale) : importOrder(orderText, locale);
+    reading
       .then((r) => {
         if (!alive) return;
         setItems(r.garments);
+        if (r.store) setOrderStore(r.store);
         // What you clearly already have starts unticked (the card says why), and so does whatever
         // doesn't fit in a full free closet.
         const { garments: owned, profile } = useCloset.getState();
@@ -151,7 +166,7 @@ export default function ScanReviewScreen() {
       alive = false;
       clearInterval(timer);
     };
-  }, [uri, link, attempt]);
+  }, [uri, link, order, orderText, attempt]);
 
   const update = (id: string, patch: Partial<Garment>) => setItems((list) => list.map((g) => (g.id === id ? { ...g, ...patch } : g)));
   const toggle = (id: string) =>
@@ -188,9 +203,15 @@ export default function ScanReviewScreen() {
           <IconButton icon="close" label={t('scan.discard')} onPress={() => goBack('/scan')} />
         </View>
 
-        {phase === 'analyzing' && (uri || linkUrl) ? (
+        {phase === 'analyzing' && (uri || linkUrl || orderText) ? (
           <Animated.View entering={FadeIn} style={{ gap: 20, alignItems: 'center' }}>
-            {uri ? <ScanningPhoto uri={uri} width={contentWidth} /> : <ReadingLink store={store} url={linkUrl!} />}
+            {uri ? (
+              <ScanningPhoto uri={uri} width={contentWidth} />
+            ) : linkUrl ? (
+              <Reading icon="link" title={store} caption={new URL(linkUrl).hostname.replace(/^www\d*\./, '')} />
+            ) : (
+              <Reading icon="mail" title={orderStore ? t('importOrder.title', { store: orderStore }) : t('importOrder.titleUnknown')} />
+            )}
             <Txt variant="heading" align="center" accessibilityLiveRegion="polite">
               {t(steps[step]!, { store })}
             </Txt>
@@ -198,12 +219,12 @@ export default function ScanReviewScreen() {
         ) : null}
 
         {phase === 'error' ? (
-          link && failure === 'not_clothing' ? (
-            <EmptyState icon="link" message={t(LINK_ERRORS[failure])} action={t('importLink.another')} onAction={() => router.replace('/import-link')} />
-          ) : link && failure === 'quota_exceeded' ? (
-            <EmptyState icon="link" message={t(LINK_ERRORS[failure])} />
+          (link || order) && (failure === 'not_clothing' || (order && !orderText)) ? (
+            <EmptyState icon={order ? 'mail' : 'link'} message={t(errors[failure])} action={t(order ? 'importOrder.another' : 'importLink.another')} onAction={() => router.replace('/import-link')} />
+          ) : (link || order) && failure === 'quota_exceeded' ? (
+            <EmptyState icon={order ? 'mail' : 'link'} message={t(errors[failure])} />
           ) : (
-            <EmptyState icon={link ? 'link' : 'scan'} message={t(link ? LINK_ERRORS[failure] : 'scan.error')} action={t('common.retry')} onAction={() => {
+            <EmptyState icon={order ? 'mail' : link ? 'link' : 'scan'} message={t(link || order ? errors[failure] : 'scan.error')} action={t('common.retry')} onAction={() => {
               setPhase('analyzing');
               setStep(0);
               setAttempt((a) => a + 1);
@@ -227,7 +248,7 @@ export default function ScanReviewScreen() {
             ) : null}
             {demo || partial ? (
               <Card tone="brass">
-                <Txt variant="label">{t(partial ? 'importLink.partial' : link ? 'importLink.demoNotice' : 'scan.demoNotice', { store })}</Txt>
+                <Txt variant="label">{t(partial ? 'importLink.partial' : link ? 'importLink.demoNotice' : order ? 'importOrder.demoNotice' : 'scan.demoNotice', { store })}</Txt>
               </Card>
             ) : null}
             {items.map((g, i) => {
@@ -249,6 +270,13 @@ export default function ScanReviewScreen() {
                           {t(`category.${g.category}`)}, {g.colors.map((c) => midSentence(t(`color.${c.family}`), locale)).join(' / ')}
                         </Txt>
                         {g.brand ? <Txt variant="caption">{g.brand}</Txt> : null}
+                        {order && (g.size || g.purchase?.price !== undefined) ? (
+                          <Txt variant="caption">
+                            {[g.size ? t('importOrder.size', { size: formatSize(g.size) }) : '', g.purchase?.price !== undefined ? formatMoney(g.purchase.price, locale, g.purchase.currency) : '']
+                              .filter(Boolean)
+                              .join(', ')}
+                          </Txt>
+                        ) : null}
                       </View>
                       <Pressable
                         accessibilityRole="checkbox"
@@ -327,8 +355,8 @@ export default function ScanReviewScreen() {
 
       {phase === 'review' ? (
         <View style={[styles.footer, { paddingBottom: insets.bottom + 16, backgroundColor: colors.bg, borderColor: colors.line }]}>
-          {link ? (
-            <Button label={t('importLink.another')} variant="secondary" size="lg" onPress={() => router.replace('/import-link')} />
+          {link || order ? (
+            <Button label={t(order ? 'importOrder.another' : 'importLink.another')} variant="secondary" size="lg" onPress={() => router.replace('/import-link')} />
           ) : (
             <Button label={t('scan.retake')} variant="secondary" size="lg" onPress={() => router.replace('/camera')} />
           )}

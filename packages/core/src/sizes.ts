@@ -108,6 +108,37 @@ function fitAdjustment(fit: Fit | undefined): number {
   return 0;
 }
 
+/** "Única", "One size", "Taille unique", "Taglia unica", "Einheitsgröße", "Tamanho único", "TU". */
+const ONE_SIZE = /^(unica|talla unica|one ?size|os|taille unique|tu|taglia unica|einheitsgrosse|einheitsgroesse|onesize|tamanho unico|unico)$/;
+
+/**
+ * A size as a shop writes it ("M", "XXL", "2XL", "W32 L34", "42", "44,5", "Única") → the closet's
+ * size, read for the kind of garment: a number is a shoe size on shoes, a waist on jeans and an
+ * EU size on anything else. Undefined when it isn't one.
+ */
+export function sizeFromLabel(label: string, categoryId: CategoryId): SizeSpec | undefined {
+  const raw = label.trim().replace(/\s+/g, ' ');
+  if (!raw || raw.length > 16) return undefined;
+  const flat = raw
+    .normalize('NFD')
+    .replace(/[̀-ͯ]/g, '')
+    .toLowerCase()
+    .replace(/ß/g, 'ss')
+    .replace(/[.]/g, '');
+  if (ONE_SIZE.test(flat)) return { system: 'one', value: raw.charAt(0).toUpperCase() + raw.slice(1) };
+  const upper = raw.toUpperCase().replace(/\s/g, '');
+  const letter = upper === 'XXXL' ? '3XL' : upper === '2XL' ? 'XXL' : upper === '2XS' ? 'XXS' : upper;
+  if ((LETTER_SIZES as readonly string[]).includes(letter)) return { system: 'letter', value: letter };
+  if (/^W\d{2}(L\d{2})?$/.test(upper)) return { system: 'waist', value: upper.replace(/^(W\d{2})(L\d{2})$/, '$1 $2') };
+  const number = raw.match(/^(\d{2}(?:[.,]5)?)$/)?.[1];
+  if (!number) return undefined;
+  const value = Number.parseFloat(number.replace(',', '.'));
+  const slot = slotOf(categoryId);
+  if (slot === 'shoes') return value >= 30 && value <= 50 ? { system: 'shoe_eu', value: number.replace(',', '.') } : undefined;
+  if (categoryId === 'jeans' && value >= 24 && value <= 40) return { system: 'waist', value: number };
+  return value >= 30 && value <= 60 ? { system: 'eu', value: number } : undefined;
+}
+
 export function formatSize(size: SizeSpec | undefined): string {
   if (!size) return '';
   switch (size.system) {

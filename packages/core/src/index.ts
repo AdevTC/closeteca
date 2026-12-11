@@ -23,6 +23,7 @@ export * from './sync';
 export * from './signature';
 export * from './duplicates';
 export * from './links';
+export * from './orders';
 export * from './features';
 export * from './plans';
 export * from './export';
