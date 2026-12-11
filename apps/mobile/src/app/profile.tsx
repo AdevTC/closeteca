@@ -19,7 +19,7 @@ import { WidgetSection } from '@/components/widget-section';
 import { confirmDestructive, toast } from '@/lib/feedback';
 import { formatMoney, localToday } from '@/lib/format';
 import { useI18n } from '@/lib/i18n';
-import { openLegal } from '@/lib/legal';
+import { openLegal, openWeatherCredit } from '@/lib/legal';
 import { useCloset, type ThemePreference } from '@/lib/store';
 import { useTheme } from '@/lib/theme';
 
@@ -230,6 +230,9 @@ export default function ProfileScreen() {
         </View>
         <Txt variant="caption" align="center">
           Closeteca. {t('profile.version', { value: Constants.expoConfig?.version ?? '0.1.0' })}
+        </Txt>
+        <Txt variant="caption" align="center" accessibilityRole="link" style={styles.link} onPress={openWeatherCredit}>
+          {t('profile.weatherCredit')}
         </Txt>
       </ScrollView>
     </View>

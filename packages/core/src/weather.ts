@@ -1,4 +1,8 @@
+import { LOCALES } from './i18n/locales';
 import type { ISODate, WeatherCondition, WeatherSnapshot } from './types';
+
+/** The weather and the place search come from Open-Meteo (CC BY 4.0): the app credits it. */
+export const WEATHER_CREDIT_URL = 'https://open-meteo.com';
 
 /** WMO weather interpretation codes → our coarse conditions. */
 export function conditionFromWmo(code: number): WeatherCondition {
@@ -104,22 +108,114 @@ export function placeSearchUrl(query: string, language: string): string {
 
 const text = (value: unknown) => (typeof value === 'string' && value ? value : undefined);
 
-export function parsePlaces(json: unknown): Place[] {
-  const results = (json as { results?: unknown } | null)?.results;
-  if (!Array.isArray(results)) return [];
-  return results.flatMap((r: Record<string, unknown>) => {
-    const name = text(r.name);
-    if (!name || typeof r.latitude !== 'number' || typeof r.longitude !== 'number') return [];
-    return [{ name, region: text(r.admin1), country: text(r.country), latitude: r.latitude, longitude: r.longitude }];
-  });
+/** One place by its geocoder id, named in `language`. */
+export const placeUrl = (id: number, language: string) => `https://geocoding-api.open-meteo.com/v1/get?id=${id}&language=${language}`;
+
+/** A place the geocoder found, with what it takes to put results from several languages together. */
+export interface FoundPlace {
+  id?: number;
+  population: number;
+  place: Place;
+  /** Found only by its name in another language: its name here is in that language. */
+  foreign: boolean;
 }
 
-/** Places matching what was typed; nothing for fewer than two letters. */
-export async function searchPlaces(query: string, language: string, signal?: AbortSignal): Promise<Place[]> {
+function readPlace(r: unknown, foreign = false): FoundPlace | undefined {
+  if (typeof r !== 'object' || r === null) return undefined;
+  const row = r as Record<string, unknown>;
+  const name = text(row.name);
+  if (!name || typeof row.latitude !== 'number' || typeof row.longitude !== 'number') return undefined;
+  return {
+    id: typeof row.id === 'number' ? row.id : undefined,
+    population: typeof row.population === 'number' ? row.population : 0,
+    place: { name, region: text(row.admin1), country: text(row.country), latitude: row.latitude, longitude: row.longitude },
+    foreign,
+  };
+}
+
+function readPlaces(json: unknown, foreign = false): FoundPlace[] {
+  const results = (json as { results?: unknown } | null)?.results;
+  if (!Array.isArray(results)) return [];
+  return results.flatMap((r: unknown) => readPlace(r, foreign) ?? []);
+}
+
+export const parsePlaces = (json: unknown): Place[] => readPlaces(json).map((f) => f.place);
+
+/** How many places the search offers. */
+export const PLACE_RESULTS = 6;
+
+/**
+ * Puts together what the geocoder found in each language. Places are often typed by their local
+ * name ("Lisboa", "Wien"), which the geocoder only knows in that language. The app's language
+ * comes first, in the geocoder's own order; places found only in another language slot in by
+ * population, so Lisbon beats five villages called Lisboa, and a tie goes to the app's language.
+ */
+export function mergePlaces(own: unknown, others: unknown[], max = PLACE_RESULTS): FoundPlace[] {
+  const mine = readPlaces(own);
+  const seen = new Set(mine.flatMap((f) => (f.id === undefined ? [] : [f.id])));
+  const extra: FoundPlace[] = [];
+  for (const json of others) {
+    for (const found of readPlaces(json, true)) {
+      if (found.id === undefined || seen.has(found.id)) continue;
+      seen.add(found.id);
+      extra.push(found);
+    }
+  }
+  extra.sort((a, b) => b.population - a.population);
+  const out: FoundPlace[] = [];
+  let i = 0;
+  let j = 0;
+  while (out.length < max && (i < mine.length || j < extra.length)) {
+    if (j < extra.length && (i >= mine.length || extra[j]!.population > mine[i]!.population)) out.push(extra[j++]!);
+    else out.push(mine[i++]!);
+  }
+  return out;
+}
+
+/**
+ * Places matching what was typed, named in `language`; nothing for fewer than two letters. It
+ * asks in every language the app speaks at once, then names the places found in another one in
+ * this one. Only the app's own language failing is an error.
+ */
+export async function searchPlaces(query: string, language: string, signal?: AbortSignal, languages: readonly string[] = LOCALES): Promise<Place[]> {
   if (query.trim().length < 2) return [];
-  const res = await fetch(placeSearchUrl(query, language), { signal });
-  if (!res.ok) throw new Error(`Open-Meteo geocoding ${res.status}`);
-  return parsePlaces(await res.json());
+  const get = async (url: string): Promise<unknown> => {
+    const res = await fetch(url, { signal });
+    if (!res.ok) throw new Error(`Open-Meteo geocoding ${res.status}`);
+    return res.json();
+  };
+  const [own, ...rest] = await Promise.allSettled([language, ...languages.filter((l) => l !== language)].map((l) => get(placeSearchUrl(query, l))));
+  if (own!.status === 'rejected') throw own!.reason;
+  // A few spare: the geocoder has places that look the same (two "Wiene, Overijssel").
+  const found = mergePlaces(
+    own!.value,
+    rest.flatMap((r) => (r.status === 'fulfilled' ? [r.value] : [])),
+    PLACE_RESULTS + 3,
+  );
+  const named = await Promise.all(
+    found.map((f) =>
+      f.foreign && f.id !== undefined
+        ? get(placeUrl(f.id, language)).then(
+            (json) => readPlace(json)?.place ?? f.place,
+            () => f.place,
+          )
+        : f.place,
+    ),
+  );
+  return distinctPlaces(named);
+}
+
+/** Drops places that would read the same in the list (same name, region and country). */
+export function distinctPlaces(places: Place[], max = PLACE_RESULTS): Place[] {
+  const seen = new Set<string>();
+  return places
+    .filter((p) => {
+      const label = [p.name, p.region, p.country].join('|').toLocaleLowerCase();
+      if (seen.has(label)) return false;
+      seen.add(label);
+      return true;
+    })
+    .slice(0, max);
 }
 
 /** The same date a year earlier; 29 February becomes the 28th. */

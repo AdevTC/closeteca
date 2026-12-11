@@ -38,7 +38,7 @@ closeteca/
 | i18n | i18next + `expo-localization` | ES, EN, FR, IT, DE y PT con detección del dispositivo y cambio en caliente |
 | Cámara | `expo-camera` + `expo-image-picker` + `expo-image-manipulator` | Foto, galería, recortes |
 | Recorte en el móvil | ML Kit Subject Segmentation (Android, módulo local `subject-cutout`) | Vista previa del escaneo sin fondo |
-| Tiempo | Open-Meteo (sin clave) + `expo-location` | Outfits según temperatura y lluvia |
+| Tiempo | Open-Meteo (sin clave; crédito CC BY 4.0 al pie del perfil) + `expo-location` | Outfits según temperatura y lluvia |
 | Backend | `@supabase/supabase-js` | Auth, Postgres, Storage, Realtime, Edge Functions |
 
 **Funciones encendidas** (`FEATURES` en `@closeteca/core/features`): lo que aún no funciona de
@@ -281,12 +281,12 @@ tests; la parte de red en `apps/mobile/src/lib/sync.ts`.
   (editar las que ya tienes siempre funciona). Si pasa (una versión vieja, dos móviles añadiendo sin
   conexión), esa prenda se queda en la cola y sube cuando hay sitio, en vez de perderse.
 - **En vivo entre dispositivos** (`apps/mobile/src/lib/live.ts`): cuando cambian tus prendas, tus
-  registros de uso, tus conjuntos, tu plan, tu pasaporte de tallas o tu perfil, un trigger manda un
-  aviso sin datos (`realtime.send`) a tu canal privado de Realtime `sync:<tu id>`: uno por sentencia,
-  no por fila. Cada dispositivo abierto escucha su canal y, al oírlo, hace la sincronización
-  normal. La actividad nueva avisa igual a quien la recibe (evento `activity`), y la campana y
-  Social se actualizan solas. Solo tú puedes escuchar tu canal y nadie puede escribir en él
-  (políticas en `realtime.messages`). Al reconectar se sincroniza para recuperar lo perdido.
+  registros de uso, tus conjuntos, tu plan, tu pasaporte de tallas, tu viaje o tu perfil, un trigger
+  manda un aviso sin datos (`realtime.send`) a tu canal privado de Realtime `sync:<tu id>`: uno por
+  sentencia, no por fila. Cada dispositivo abierto escucha su canal y, al oírlo, hace la
+  sincronización normal. La actividad nueva avisa igual a quien la recibe (evento `activity`), y la
+  campana y Social se actualizan solas. Solo tú puedes escuchar tu canal y nadie puede escribir en
+  él (políticas en `realtime.messages`). Al reconectar se sincroniza para recuperar lo perdido.
 
 ## Social
 
@@ -393,14 +393,25 @@ perfil, y solo lo ven las cuentas de `moderators`.
 - **Estilista IA (Edge Function `suggest-outfits`)**: recibe el inventario compacto, el tiempo, la
   ocasión y el historial; Claude elige entre las prendas reales (ids validados) y explica el porqué.
 - **Maleta de viaje** (`@closeteca/core/trip`, pantalla `trip.tsx`): el destino se busca en el
-  geocodificador de Open-Meteo; su tiempo sale de la previsión hasta 16 días vista y, más allá (o
+  geocodificador de Open-Meteo, en los seis idiomas a la vez (`searchPlaces`): solo reconoce un nombre
+  en el idioma que se le pide, y un destino se escribe a menudo con su nombre local («Lisboa»,
+  «Wien»). Lo hallado solo en otro idioma entra por población (`mergePlaces`) y se vuelve a pedir
+  por su id en el de la app; las entradas que se leen igual salen una vez. Su tiempo sale de la
+  previsión hasta 16 días vista y, más allá (o
   si la previsión devuelve un día vacío, lo que suele pasar con el último), del que hizo esos días el
   año pasado (API de archivo; la lluvia en mm pasa a probabilidad). `packTrip`
   usa el mismo motor día a día con la ropa limpia de salida (todo salvo lo prestado o en el
   arreglo) y limita la maleta: pantalones (uno cada tres días), dos calzados, dos capas y siete
   partes de arriba; si no bastan, propone poner una lavadora y, solo como último recurso, mete más.
-  El viaje se guarda en el móvil (`trip` en el store, sin sincronizar). "Añadir a mi planificador"
-  mete sus días en `planned_outfits` con `locked`, y volver a planificar la semana los respeta.
+  "Añadir a mi planificador" mete sus días en `planned_outfits` con `locked`, y volver a planificar
+  la semana los respeta.
+- **El viaje en todos tus móviles** (tabla `trips`): una fila por persona con el viaje entero en
+  JSON (máx. 64 KB), que viaja como el perfil: la marca `trip` del outbox lo sube completo al
+  cambiarlo o al marcar una prenda de la maleta, y cada sincronización lo baja. `mergeTrip` decide:
+  gana un cambio local sin subir; sin fila en el servidor (un viaje de antes de sincronizarse), se
+  sube; una fila con `trip = null` es un viaje borrado y lo borra aquí; uno que esta versión no sabe
+  leer (`parseTrip` lo valida campo a campo) deja el del móvil. Solo lo ve su dueño, ni quien le
+  sigue.
 - **Tu año en el armario** (`closetWrapped` en `@closeteca/core/wrapped`, pantalla `wrapped.tsx`): el
   resumen del año sale solo del registro de lo puesto (un registro por día; hacen falta 7 días). En
   enero cuenta el año anterior; el resto del año, el actual hasta hoy. Las prendas más puestas y el
@@ -517,7 +528,7 @@ de tú en todos.
 
 ## Modelo de datos (resumen)
 
-`profiles` · `size_passport` · `garments` · `wear_logs` · `outfits` · `planned_outfits` ·
+`profiles` · `size_passport` · `garments` · `wear_logs` · `outfits` · `planned_outfits` · `trips` ·
 `usage_events` · `follows` · `blocks` · `reports` · `wear_log_likes` · `wear_log_comments` ·
 `where_from_questions` · `moderators` · `moderation_log` · `activity` · `push_tokens` · `listings` ·
 `offers`

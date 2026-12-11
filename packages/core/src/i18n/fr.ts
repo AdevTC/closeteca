@@ -936,5 +936,6 @@ export const fr: Messages = {
     proAction: 'Essayer 7 jours gratuits',
     privacy: 'Confidentialité et données',
     version: 'Version {{value}}',
+    weatherCredit: 'Données météo d’Open-Meteo.com',
   },
 };

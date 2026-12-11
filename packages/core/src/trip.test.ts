@@ -2,9 +2,9 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { demoCloset } from './demo';
 import { slotOf } from './taxonomy';
-import { mergeWeekPlan, packTrip, tripDates, withoutTripDays, withTripDays, type TripDay } from './trip';
+import { mergeTrip, mergeWeekPlan, packTrip, parseTrip, tripDates, tripToRow, withoutTripDays, withTripDays, type Trip, type TripDay } from './trip';
 import type { Garment, PlannedDay, WeatherSnapshot } from './types';
-import { fetchTripWeather, parsePlaces, parseTripWeather, placeSearchUrl, rainChance, sameDayLastYear, tripWeatherRequests } from './weather';
+import { distinctPlaces, fetchTripWeather, mergePlaces, parsePlaces, parseTripWeather, placeSearchUrl, placeUrl, rainChance, sameDayLastYear, searchPlaces, tripWeatherRequests } from './weather';
 
 const today = '2026-12-10';
 const closet = demoCloset(today);
@@ -129,6 +129,10 @@ describe('trip days in the plan', () => {
 });
 
 describe('trip weather', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
   it('searches places in the app language', () => {
     expect(placeSearchUrl(' São Paulo ', 'es')).toBe('https://geocoding-api.open-meteo.com/v1/search?name=S%C3%A3o%20Paulo&count=6&language=es&format=json');
   });
@@ -146,6 +150,58 @@ describe('trip weather', () => {
       { name: 'Paris', region: undefined, country: 'Estados Unidos', latitude: 33.66, longitude: -95.56 },
     ]);
     expect(parsePlaces({ generationtime_ms: 0.4 })).toEqual([]);
+  });
+
+  /** A geocoder answer: [id, name, country, population]. */
+  const answer = (...rows: [number, string, string, number][]) => ({
+    results: rows.map(([id, name, country, population]) => ({ id, name, country, population, latitude: 1, longitude: 2 })),
+  });
+  const villages = answer([1, 'Lisboa', 'Mosambik', 0], [2, 'Lisboa', 'Mosambik', 0], [3, 'Lisboa', 'Kolumbien', 0]);
+
+  it('finds a place typed by its local name in another language, before villages of the same name', () => {
+    const found = mergePlaces(villages, [answer([2267057, 'Lisboa', 'Portugal', 517802], [1, 'Lisboa', 'Moçambique', 0])]);
+    expect(found.map((f) => [f.place.name, f.place.country, f.foreign])).toEqual([
+      ['Lisboa', 'Portugal', true],
+      ['Lisboa', 'Mosambik', false],
+      ['Lisboa', 'Mosambik', false],
+      ['Lisboa', 'Kolumbien', false],
+    ]);
+  });
+
+  it('keeps the geocoder order in the app language and its names on a tie', () => {
+    const valencia = answer([10, 'Valencia', 'España', 824340], [11, 'Valencia', 'Venezuela', 1619470]);
+    const found = mergePlaces(valencia, [answer([11, 'Valencia', 'Venezuela', 1619470], [12, 'Valence', 'France', 0])]);
+    expect(found.map((f) => f.place.country)).toEqual(['España', 'Venezuela', 'France']);
+    expect(mergePlaces(answer(...Array.from({ length: 9 }, (_, i): [number, string, string, number] => [i, 'X', 'Y', 0])), []).length).toBe(6);
+  });
+
+  it('asks in every language at once and names what it found in the app language', async () => {
+    const asked: string[] = [];
+    vi.stubGlobal('fetch', async (url: string) => {
+      asked.push(url);
+      const lang = new URL(url).searchParams.get('language');
+      if (url.startsWith('https://geocoding-api.open-meteo.com/v1/get')) return Response.json({ id: 2761369, name: 'Viena', admin1: 'Viena', country: 'Austria', latitude: 48.2, longitude: 16.37 });
+      if (lang === 'de') return Response.json(answer([2761369, 'Wien', 'Österreich', 1691468]));
+      if (lang === 'fr') return new Response('busy', { status: 503 });
+      return Response.json(answer([4414672, 'Wien', 'Estados Unidos', 0]));
+    });
+    const places = await searchPlaces('Wien', 'es');
+    expect(places.map((p) => `${p.name}, ${p.country}`)).toEqual(['Viena, Austria', 'Wien, Estados Unidos']);
+    expect(asked.filter((u) => u.includes('/search')).map((u) => new URL(u).searchParams.get('language'))).toEqual(['es', 'en', 'fr', 'it', 'de', 'pt']);
+    expect(asked).toContain(placeUrl(2761369, 'es'));
+  });
+
+  it('shows a place once even when the geocoder has it twice', () => {
+    const wiene = { name: 'Wiene', region: 'Overijssel', country: 'Holanda', latitude: 52.3, longitude: 6.5 };
+    const vienna = { name: 'Viena', region: 'Viena', country: 'Austria', latitude: 48.2, longitude: 16.4 };
+    expect(distinctPlaces([vienna, wiene, { ...wiene, latitude: 52.31 }, { ...wiene, country: 'Bélgica' }])).toEqual([vienna, wiene, { ...wiene, country: 'Bélgica' }]);
+    expect(distinctPlaces(Array.from({ length: 9 }, (_, i) => ({ ...wiene, name: `Wiene ${i}` })))).toHaveLength(6);
+  });
+
+  it('fails only when the app language search fails', async () => {
+    vi.stubGlobal('fetch', async () => new Response('down', { status: 500 }));
+    await expect(searchPlaces('Wien', 'es')).rejects.toThrow('500');
+    expect(await searchPlaces('W', 'es')).toEqual([]);
   });
 
   it('uses the forecast for the next 16 days and last year for later dates', () => {
@@ -210,5 +266,44 @@ describe('trip weather', () => {
 
   it('dresses for rain when last year it rained that day', () => {
     expect([0, 0.1, 0.5, 2, 12].map(rainChance)).toEqual([5, 30, 55, 80, 80]);
+  });
+});
+
+describe('the trip on every phone', () => {
+  const lisbon = { name: 'Lisboa', region: 'Lisboa', country: 'Portugal', latitude: 38.72, longitude: -9.14 };
+  const weather = tripDates('2027-01-08', 3).map((date) => ({ date, tempMin: 9, tempMax: 16, precipitation: 10, condition: 'cloudy' as const, typical: false }));
+  const plan = packTrip(closet, weather.map((w) => ({ date: w.date, weather: w })), { occasion: 'travel' });
+  const trip: Trip = { place: lisbon, startDate: '2027-01-08', occasion: 'travel', weather, plan, packed: [plan.pack[0]!.garmentId] };
+  /** As it comes back from the server: JSON, keys in whatever order. */
+  const stored = (t: unknown) => JSON.parse(JSON.stringify(t)) as unknown;
+
+  it('travels as one row and reads back the same', () => {
+    const row = tripToRow(trip, 'u1');
+    expect(row.owner_id).toBe('u1');
+    expect(parseTrip(stored(row.trip))).toEqual(trip);
+    expect(tripToRow(null, 'u1').trip).toBeNull();
+  });
+
+  it('refuses what is not a trip it can read, and drops unknown fields', () => {
+    for (const broken of [null, 'trip', [], { ...trip, place: { name: 'X' } }, { ...trip, startDate: '8/1/2027' }, { ...trip, occasion: 'gala' }, { ...trip, occasion: 'toString' }, { ...trip, packed: [1] }, { ...trip, weather: [{ ...weather[0], condition: 'hail' }] }, { ...trip, plan: { ...plan, days: Array(20).fill(plan.days[0]) } }]) {
+      expect(parseTrip(stored(broken))).toBeUndefined();
+    }
+    expect(parseTrip(stored({ ...trip, colour: 'blue', place: { ...lisbon, population: 545000 } }))).toEqual(trip);
+  });
+
+  it('merges a pull: unsent changes win, a missing row uploads, a cleared one clears', () => {
+    const packedMore = { ...trip, packed: [...trip.packed, plan.pack[1]!.garmentId] };
+    expect(mergeTrip(packedMore, { trip: stored(trip) }, true)).toEqual({ trip: packedMore, upload: false });
+    expect(mergeTrip(trip, undefined, false)).toEqual({ trip, upload: true });
+    expect(mergeTrip(null, undefined, false)).toEqual({ trip: null, upload: false });
+    expect(mergeTrip(trip, { trip: null }, false)).toEqual({ trip: null, upload: false });
+    expect(mergeTrip(trip, { trip: stored(packedMore) }, false).trip).toEqual(packedMore);
+    expect(mergeTrip(null, { trip: stored(trip) }, false).trip).toEqual(trip);
+    expect(mergeTrip(trip, { trip: { version: 99 } }, false)).toEqual({ trip, upload: false });
+  });
+
+  it('keeps the same object when the server has the same trip', () => {
+    const reordered = stored({ packed: trip.packed, plan: trip.plan, weather: trip.weather, occasion: trip.occasion, startDate: trip.startDate, place: trip.place });
+    expect(mergeTrip(trip, { trip: reordered }, false).trip).toBe(trip);
   });
 });
