@@ -1006,7 +1006,7 @@ export const es = {
     body: 'Lo que te pones, lo que gastas y lo que te sale a cuenta.',
     period_month: '30 días',
     period_quarter: '3 meses',
-    period_year: '12 meses',
+    period_year: '1 año',
     period_all: 'Siempre',
     heroLabel: 'Te has puesto',
     hero_month: 'de tu armario en los últimos 30 días',

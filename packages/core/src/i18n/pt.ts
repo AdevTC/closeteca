@@ -1008,7 +1008,7 @@ export const pt: Messages = {
     body: 'O que vestes, o que gastas e o que compensa.',
     period_month: '30 dias',
     period_quarter: '3 meses',
-    period_year: '12 meses',
+    period_year: '1 ano',
     period_all: 'Sempre',
     heroLabel: 'Vestiste',
     hero_month: 'do teu roupeiro nos últimos 30 dias',

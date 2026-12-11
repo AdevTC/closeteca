@@ -1007,7 +1007,7 @@ export const de: Messages = {
     body: 'Was du trägst, was du ausgibst und was sich lohnt.',
     period_month: '30 Tage',
     period_quarter: '3 Monate',
-    period_year: '12 Monate',
+    period_year: '1 Jahr',
     period_all: 'Gesamt',
     heroLabel: 'Getragen hast du',
     hero_month: 'deines Schranks in den letzten 30 Tagen',

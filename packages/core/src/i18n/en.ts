@@ -1007,7 +1007,7 @@ export const en: Messages = {
     body: 'What you wear, what you spend and what pays off.',
     period_month: '30 days',
     period_quarter: '3 months',
-    period_year: '12 months',
+    period_year: '1 year',
     period_all: 'All time',
     heroLabel: 'You’ve worn',
     hero_month: 'of your closet in the last 30 days',

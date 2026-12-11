@@ -1007,7 +1007,7 @@ export const it: Messages = {
     body: 'Cosa indossi, quanto spendi e cosa ti conviene.',
     period_month: '30 giorni',
     period_quarter: '3 mesi',
-    period_year: '12 mesi',
+    period_year: '1 anno',
     period_all: 'Sempre',
     heroLabel: 'Hai indossato',
     hero_month: 'del tuo armadio negli ultimi 30 giorni',
