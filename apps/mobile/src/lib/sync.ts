@@ -11,6 +11,9 @@ import {
   normalizeOutbox,
   outfitToRow,
   passportToRows,
+  markPart,
+  mergeTrip,
+  tripToRow,
   planDayToRow,
   profileToRow,
   pullSince,
@@ -29,6 +32,7 @@ import {
   type ProfileRow,
   type RemoteChange,
   type SizePassportRow,
+  type TripRow,
   type WearLogRow,
 } from '@closeteca/core';
 import { useEffect } from 'react';
@@ -160,6 +164,9 @@ async function push(userId: string): Promise<void> {
   if (sent.profile !== null) check(await supabase.from('profiles').update(profileToRow(s.profile)).eq('id', userId));
   if (sent.sizePassport !== null) check(await supabase.rpc('replace_size_passport', { entries: passportToRows(s.profile.sizePassport) }));
 
+  // The trip, whole (a cleared one goes up as null so the other phones clear it too)
+  if (sent.trip !== null) check(await supabase.from('trips').upsert(tripToRow(s.trip, userId), { onConflict: 'owner_id' }));
+
   // Cut-outs of deleted garments (only ever inside the user's own folder)
   const files = Object.keys(sent.removeFiles).filter((p) => p.startsWith(`${userId}/`));
   if (files.length) check(await supabase.storage.from('garments').remove(files));
@@ -208,13 +215,14 @@ async function signImages(garments: Garment[]): Promise<Map<string, string>> {
 async function pull(userId: string): Promise<void> {
   if (!supabase) return;
   const cursors = useCloset.getState().cursors;
-  const [garmentRows, logRows, outfitRows, planRows, profileRows, passportRows] = await Promise.all([
+  const [garmentRows, logRows, outfitRows, planRows, profileRows, passportRows, tripRows] = await Promise.all([
     fetchSince<GarmentRow>('garments', userId, cursors.garments),
     fetchSince<WearLogRow>('wear_logs', userId, cursors.wear_logs),
     fetchSince<OutfitRow>('outfits', userId, cursors.outfits),
     fetchSince<PlannedRow>('planned_outfits', userId, cursors.planned_outfits),
     supabase.from('profiles').select('id, handle, name, avatar_hue, city, locale, plan, is_private, closet_visibility, suspended_at, push_prefs, plan_expires_at, terms_version').eq('id', userId).then((r) => check(r) as ProfileRow[]),
     supabase.from('size_passport').select('slot, brand, size, fit').eq('owner_id', userId).order('created_at').then((r) => check(r) as SizePassportRow[]),
+    supabase.from('trips').select('trip, updated_at').eq('owner_id', userId).then((r) => check(r) as TripRow[]),
   ]);
   if (useCloset.getState().account?.userId !== userId) throw new SyncAborted();
 
@@ -231,6 +239,7 @@ async function pull(userId: string): Promise<void> {
     let garments = mergeRemote(cur.garments, garmentChanges, (g) => g.id, pending.garments);
     if (garments.length !== before || garmentChanges.length) garments = [...garments].sort((a, b) => b.createdAt.localeCompare(a.createdAt));
     const profileRow = profileRows[0];
+    const trip = mergeTrip(cur.trip, tripRows[0], pending.trip !== null);
     const cursorsNext: Cursors = {
       garments: latestCursor(cur.cursors.garments ?? null, garmentRows),
       wear_logs: latestCursor(cur.cursors.wear_logs ?? null, logRows),
@@ -265,6 +274,9 @@ async function pull(userId: string): Promise<void> {
               : {}),
           }
         : cur.profile,
+      trip: trip.trip,
+      // A trip planned before trips synced goes up on the next push.
+      ...(trip.upload ? { outbox: markPart(pending, 'trip') } : {}),
       cursors: cursorsNext,
     };
   });

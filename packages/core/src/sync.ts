@@ -43,7 +43,7 @@ export interface OutboxEntry {
 
 /**
  * Keys: garment and outfit ids; dates for wear logs and planned days (one per day and person).
- * `profile` covers name, city and avatar; `sizePassport` the whole passport.
+ * `profile` covers name, city and avatar; `sizePassport` the whole passport; `trip` the trip.
  */
 export interface Outbox {
   rev: number;
@@ -53,6 +53,7 @@ export interface Outbox {
   planned_outfits: Record<ISODate, OutboxEntry>;
   profile: number | null;
   sizePassport: number | null;
+  trip: number | null;
   /** Cut-outs in the 'garments' bucket to delete (their garment is gone). Path → rev. */
   removeFiles: Record<string, number>;
 }
@@ -60,7 +61,7 @@ export interface Outbox {
 export const SYNC_TABLES: readonly SyncTable[] = ['garments', 'wear_logs', 'outfits', 'planned_outfits'];
 
 export function emptyOutbox(): Outbox {
-  return { rev: 0, garments: {}, wear_logs: {}, outfits: {}, planned_outfits: {}, profile: null, sizePassport: null, removeFiles: {} };
+  return { rev: 0, garments: {}, wear_logs: {}, outfits: {}, planned_outfits: {}, profile: null, sizePassport: null, trip: null, removeFiles: {} };
 }
 
 /** Records changes. A later op on the same key replaces the earlier one. */
@@ -78,7 +79,10 @@ export function markFileRemoval(outbox: Outbox, paths: Iterable<string | undefin
   return rev === outbox.rev ? outbox : { ...outbox, rev, removeFiles };
 }
 
-export function markProfile(outbox: Outbox, part: 'profile' | 'sizePassport'): Outbox {
+/** The parts that travel whole, one per person. */
+export type OutboxPart = 'profile' | 'sizePassport' | 'trip';
+
+export function markPart(outbox: Outbox, part: OutboxPart): Outbox {
   const rev = outbox.rev + 1;
   return { ...outbox, rev, [part]: rev };
 }
@@ -108,24 +112,25 @@ export function acknowledge(outbox: Outbox, sent: Outbox): Outbox {
     }
   }
   next.removeFiles = removeFiles;
-  if (sent.profile !== null && outbox.profile === sent.profile) {
-    next.profile = null;
-    changed = true;
-  }
-  if (sent.sizePassport !== null && outbox.sizePassport === sent.sizePassport) {
-    next.sizePassport = null;
-    changed = true;
+  for (const part of ['profile', 'sizePassport', 'trip'] as const) {
+    const rev = sent[part];
+    if (rev !== null && rev !== undefined && outbox[part] === rev) {
+      next[part] = null;
+      changed = true;
+    }
   }
   return changed ? next : outbox;
 }
 
 export function pendingCount(outbox: Outbox): number {
-  return SYNC_TABLES.reduce((n, t) => n + Object.keys(outbox[t]).length, 0) + (outbox.profile !== null ? 1 : 0) + (outbox.sizePassport !== null ? 1 : 0);
+  const parts = [outbox.profile, outbox.sizePassport, outbox.trip].filter((rev) => rev !== null && rev !== undefined).length;
+  return SYNC_TABLES.reduce((n, t) => n + Object.keys(outbox[t]).length, 0) + parts;
 }
 
 /** Outboxes persisted by an older build may lack newer fields. */
 export function normalizeOutbox(o: Partial<Outbox> | undefined): Outbox {
-  return { ...emptyOutbox(), ...o };
+  const out = { ...emptyOutbox(), ...o };
+  return { ...out, profile: out.profile ?? null, sizePassport: out.sizePassport ?? null, trip: out.trip ?? null };
 }
 
 /** Everything a device already holds, queued for its first push (e.g. after signing in). */

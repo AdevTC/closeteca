@@ -2,7 +2,7 @@ import { addDays } from './demo';
 import { wearsBeforeWash } from './laundry';
 import { generateOutfits, type OutfitContext, type ScoredOutfit } from './outfits';
 import { SLOT_ORDER, slotOf } from './taxonomy';
-import type { Garment, GarmentStatus, ISODate, Occasion, PlannedDay, Slot, WeatherSnapshot } from './types';
+import type { Garment, GarmentStatus, ISODate, Occasion, PlannedDay, Slot, WeatherCondition, WeatherSnapshot } from './types';
 import type { Place, TripWeatherDay } from './weather';
 
 /** Longest trip the suitcase plans for: past two weeks it is a move, not a trip. */
@@ -37,7 +37,7 @@ export interface TripPlan {
   washOn: ISODate[];
 }
 
-/** A planned trip, kept on this device. */
+/** A planned trip. It syncs with the account, so every phone signed in sees the same suitcase. */
 export interface Trip {
   place: Place;
   startDate: ISODate;
@@ -159,4 +159,101 @@ export function mergeWeekPlan(plan: PlannedDay[], week: PlannedDay[], today: ISO
   const locked = plan.filter((d) => d.locked && d.date >= today);
   const taken = new Set(locked.map((d) => d.date));
   return [...locked, ...week.filter((d) => !taken.has(d.date))].sort(byDate);
+}
+
+// ------------------------------------------------------------------------------------- sync
+
+/** The trip as the server keeps it: one row per person, `trip` null once it has been cleared. */
+export interface TripRow {
+  owner_id?: string;
+  trip: unknown;
+  updated_at?: string;
+}
+
+export const tripToRow = (trip: Trip | null, ownerId: string): Required<Omit<TripRow, 'updated_at'>> => ({ owner_id: ownerId, trip });
+
+const OCCASIONS = new Set<string>(
+  Object.keys({ everyday: 1, work: 1, date: 1, party: 1, sport: 1, travel: 1, formal: 1 } satisfies Record<Occasion, 1>),
+);
+const CONDITIONS = new Set<string>(Object.keys({ clear: 1, cloudy: 1, fog: 1, rain: 1, snow: 1, storm: 1 } satisfies Record<WeatherCondition, 1>));
+
+const isObject = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
+const isDate = (v: unknown): v is ISODate => typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v);
+const isNumber = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v);
+const isIds = (v: unknown): v is string[] => Array.isArray(v) && v.every((x) => typeof x === 'string');
+const text = (v: unknown) => (typeof v === 'string' ? v : undefined);
+const occasion = (v: unknown) => (typeof v === 'string' && OCCASIONS.has(v) ? (v as Occasion) : undefined);
+
+/** Reads a list, or undefined if any item can't be read (or it's longer than a trip can be). */
+function list<T>(v: unknown, read: (item: unknown) => T | undefined, max: number): T[] | undefined {
+  if (!Array.isArray(v) || v.length > max) return undefined;
+  const out: T[] = [];
+  for (const item of v) {
+    const value = read(item);
+    if (value === undefined) return undefined;
+    out.push(value);
+  }
+  return out;
+}
+
+function readWeather(v: unknown): TripWeatherDay | undefined {
+  if (!isObject(v) || !isDate(v.date) || !isNumber(v.tempMax) || !isNumber(v.tempMin) || !isNumber(v.precipitation)) return undefined;
+  if (typeof v.condition !== 'string' || !CONDITIONS.has(v.condition)) return undefined;
+  return { date: v.date, tempMax: v.tempMax, tempMin: v.tempMin, precipitation: v.precipitation, condition: v.condition as WeatherCondition, typical: v.typical === true };
+}
+
+function readDay(v: unknown): PlannedDay | undefined {
+  if (!isObject(v) || !isDate(v.date) || !isIds(v.garmentIds)) return undefined;
+  const when = occasion(v.occasion);
+  return { date: v.date, garmentIds: v.garmentIds, ...(when ? { occasion: when } : {}), ...(v.locked === true ? { locked: true } : {}) };
+}
+
+const readPack = (v: unknown): PackItem | undefined =>
+  isObject(v) && typeof v.garmentId === 'string' && isNumber(v.days) ? { garmentId: v.garmentId, days: v.days } : undefined;
+
+/**
+ * A trip that came from the server, written by this or another phone (maybe an older or newer
+ * build). Undefined when it isn't one this build can read; unknown fields are left out.
+ */
+export function parseTrip(value: unknown): Trip | undefined {
+  if (!isObject(value) || !isObject(value.place) || !isObject(value.plan)) return undefined;
+  const { place, plan } = value;
+  if (typeof place.name !== 'string' || !isNumber(place.latitude) || !isNumber(place.longitude)) return undefined;
+  const when = occasion(value.occasion);
+  if (!isDate(value.startDate) || !when || !isIds(value.packed)) return undefined;
+  const weather = list(value.weather, readWeather, TRIP_MAX_DAYS);
+  const days = list(plan.days, readDay, TRIP_MAX_DAYS);
+  const pack = list(plan.pack, readPack, 500);
+  const washOn = list(plan.washOn, (d) => (isDate(d) ? d : undefined), TRIP_MAX_DAYS);
+  if (!weather || !days || !pack || !washOn) return undefined;
+  const region = text(place.region);
+  const country = text(place.country);
+  return {
+    place: { name: place.name, ...(region ? { region } : {}), ...(country ? { country } : {}), latitude: place.latitude, longitude: place.longitude },
+    startDate: value.startDate,
+    occasion: when,
+    weather,
+    plan: { days, pack, washOn },
+    packed: value.packed,
+  };
+}
+
+/** The same trip, whatever order its fields were written in. */
+const sameTrip = (a: Trip, b: Trip) => JSON.stringify(parseTrip(a)) === JSON.stringify(parseTrip(b));
+
+/**
+ * The trip after a pull, and whether this phone's one should go up.
+ * - an unsent change here wins;
+ * - no row on the server: the trip was planned before trips synced, so it goes up;
+ * - a cleared row clears it here too;
+ * - a trip this build can't read leaves this phone's alone.
+ * The same trip keeps its object, so nothing redraws.
+ */
+export function mergeTrip(local: Trip | null, row: TripRow | undefined, pending: boolean): { trip: Trip | null; upload: boolean } {
+  if (pending) return { trip: local, upload: false };
+  if (!row) return { trip: local, upload: local !== null };
+  if (row.trip === null) return { trip: null, upload: false };
+  const remote = parseTrip(row.trip);
+  if (!remote) return { trip: local, upload: false };
+  return { trip: local && sameTrip(local, remote) ? local : remote, upload: false };
 }
