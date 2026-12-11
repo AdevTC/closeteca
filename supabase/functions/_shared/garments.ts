@@ -7,6 +7,7 @@ import { Image } from 'https://deno.land/x/imagescript@1.3.0/mod.ts';
 import type { SupabaseClient } from 'npm:@supabase/supabase-js@2.120.0';
 import { z } from 'npm:zod@4.6.7';
 
+import { localMaterial, type Locale } from './locale.ts';
 import { imageSignature } from './signature.ts';
 import { CATEGORY_IDS, PATTERNS, SEASONS, STYLES } from './vocab.ts';
 
@@ -20,7 +21,7 @@ export const GarmentFields = {
   category: z.enum(CATEGORY_IDS),
   colors: z.array(z.string()).describe('1 to 3 dominant fabric colours as #RRGGBB, most dominant first. Sample the fabric itself, not shadows or highlights.'),
   pattern: z.enum(PATTERNS),
-  material: z.string().nullable().describe('Main fabric if reasonably clear, written in the requested language in one or two lowercase words (cotton, denim, wool, linen, leather, knit or synthetic, translated), else null.'),
+  material: z.string().nullable().describe('Main fabric if reasonably clear, in one or two words in the requested language (the prompt gives examples), else null.'),
   seasons: z.array(z.enum(SEASONS)).describe('Seasons this piece is comfortable in.'),
   formality: z.number().int().describe('1 = sport or lounge, 2 = casual, 3 = smart casual, 4 = business, 5 = black tie.'),
   styles: z.array(z.enum(STYLES)).describe('1 or 2 style families it belongs to.'),
@@ -51,8 +52,8 @@ function hex(value: string): string | null {
   return m ? `#${m[1]!.toUpperCase()}` : null;
 }
 
-/** The AI's answer, bounded: valid colours, formality 1–5, no repeated styles or seasons. */
-export function tidy<T extends Described>(g: T): T {
+/** The AI's answer, bounded: valid colours, formality 1–5, no repeated styles or seasons, the fabric in the reader's language. */
+export function tidy<T extends Described>(g: T, locale: Locale): T {
   const colors = [...new Set(g.colors.map(hex).filter((c): c is string => c !== null))].slice(0, 3);
   return {
     ...g,
@@ -62,6 +63,7 @@ export function tidy<T extends Described>(g: T): T {
     styles: [...new Set(g.styles)].slice(0, 2),
     seasons: [...new Set(g.seasons)],
     brand: g.brand?.trim() || null,
+    material: localMaterial(g.material, locale),
   };
 }
 

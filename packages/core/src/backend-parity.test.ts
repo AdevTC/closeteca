@@ -7,6 +7,7 @@ import * as sharedOrders from '../../../supabase/functions/_shared/orders.ts';
 import * as sharedSignature from '../../../supabase/functions/_shared/signature.ts';
 import * as vocab from '../../../supabase/functions/_shared/vocab.ts';
 import { ACTIVITY_KINDS, activityPath, DEFAULT_PUSH_PREFS, pushCategory } from './activity';
+import { inferCare } from './care';
 import { es } from './i18n/es';
 import { LOCALE_TAGS, LOCALES } from './i18n/locales';
 import { MESSAGES } from './i18n/messages';
@@ -121,5 +122,38 @@ describe('order import parity', () => {
   it('caps the text and the garments the same way on the phone and on the server', () => {
     expect(sharedOrders.ORDER_TEXT_MAX).toBe(ORDER_TEXT_MAX);
     expect(sharedOrders.ORDER_MAX_ITEMS).toBe(ORDER_MAX_ITEMS);
+  });
+});
+
+describe('fabrics in the reader’s language', () => {
+  const { FABRIC_NAMES, localMaterial, writeIn } = sharedLocale;
+
+  it('translates a fabric left in English, and nothing else', () => {
+    expect(localMaterial('cotton', 'es')).toBe('algodón');
+    expect(localMaterial(' Cotton ', 'de')).toBe('Baumwolle');
+    expect(localMaterial('100% cotton', 'fr')).toBe('100% coton');
+    expect(localMaterial('cotton', 'en')).toBe('cotton');
+    expect(localMaterial('algodón', 'es')).toBe('algodón');
+    expect(localMaterial('organic cotton', 'es')).toBe('organic cotton');
+    expect(localMaterial('  ', 'es')).toBeNull();
+    expect(localMaterial(null, 'it')).toBeNull();
+  });
+
+  it('gives the prompt examples in the reader’s language', () => {
+    expect(writeIn('es', 'names and materials')).toContain('algodón, vaquero, lana');
+    expect(writeIn('en', 'names and materials')).toBe('Write names and materials in English.');
+  });
+
+  it('writes every fabric the way care.ts understands it', () => {
+    for (const [locale, names] of Object.entries(FABRIC_NAMES)) {
+      const care = (material: string) => inferCare({ category: 'tshirt', material, colors: [{ hex: '#3C7BD9', family: 'blue' }] });
+      expect([locale, care(names.wool).wash]).toEqual([locale, 'hand']);
+      expect([locale, care(names.silk).wash]).toEqual([locale, 'hand']);
+      expect([locale, care(names.cashmere).wash]).toEqual([locale, 'hand']);
+      expect([locale, care(names.leather).wash]).toEqual([locale, 'dryClean']);
+      expect([locale, care(names.suede).wash]).toEqual([locale, 'dryClean']);
+      expect([locale, care(names.linen).dryer]).toEqual([locale, false]);
+      expect([locale, care(names.cotton).wash]).toEqual([locale, 'machine']);
+    }
   });
 });

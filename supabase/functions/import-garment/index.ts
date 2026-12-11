@@ -17,7 +17,7 @@ import { z } from 'npm:zod@4.6.7';
 import { anthropic, betaZodOutputFormat, FALLBACK_BETA, MODEL, recordUsage, withinQuota } from '../_shared/claude.ts';
 import { base64, BoxSchema, clampBox, cutAndStore, GarmentFields, hasTransparency, Image, tidy, type DetectedGarment } from '../_shared/garments.ts';
 import { adminClient, callerOf, corsHeaders, fail, json } from '../_shared/http.ts';
-import { acceptLanguage, LANGUAGE, requestLocale, type Locale } from '../_shared/locale.ts';
+import { acceptLanguage, requestLocale, writeIn, type Locale } from '../_shared/locale.ts';
 import { isPublicAddress, isPublicUrl, productUrl, readProduct, shopLabel, storeName, type ProductPage } from '../_shared/product.ts';
 
 const MAX_PAGE = 1_500_000;
@@ -179,7 +179,7 @@ function pageText(product: ProductPage, store: string, picture: Picture | null, 
     product.description && `Description: ${product.description}`,
   ].filter(Boolean);
   const size = picture?.photo ? `The photo is ${picture.photo.width}×${picture.photo.height} px.` : picture ? 'The photo size is unknown: set box to null.' : 'There is no photo: describe it from the text and set box to null.';
-  return `<page>\n${lines.join('\n')}\n</page>\n${size} Write the name and material in ${LANGUAGE[locale]}.`;
+  return `<page>\n${lines.join('\n')}\n</page>\n${size} ${writeIn(locale, 'the name and material')}`;
 }
 
 async function describe(product: ProductPage, store: string, picture: Picture | null, locale: Locale) {
@@ -271,7 +271,7 @@ Deno.serve(async (req) => {
     }
 
     await recordUsage(admin, user.id, 'import');
-    const garment = tidy({ ...described.garment, brand: brandName(product.brand ?? described.garment.brand, shop, url) });
+    const garment = tidy({ ...described.garment, brand: brandName(product.brand ?? described.garment.brand, shop, url) }, locale);
     const linked: LinkedGarment = { ...garment, ...pictured, purchase: { price: product.price, currency: product.currency, store: shop, url } };
     return json({ garment: linked });
   } catch (error) {

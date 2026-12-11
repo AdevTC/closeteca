@@ -520,7 +520,10 @@ de tú en todos.
   misma etiqueta.
 - **Textos del sistema** (permisos de iOS, nombre del widget de Android): `apps/mobile/locales/`.
 - **Servidor.** `_shared/locale.ts` copia la lista de idiomas para las Edge Functions (el test de
-  paridad avisa). Claude escribe nombres y tejidos en el idioma de quien escanea o importa; las
+  paridad avisa). Claude escribe nombres y tejidos en el idioma de quien escanea o importa: el
+  prompt le da ejemplos de tejidos en ese idioma (`writeIn`; con ejemplos en inglés contestaba
+  «cotton» en un armario en español), y si aun así llega una sola palabra en inglés, `localMaterial`
+  la traduce. Esos nombres son los que entiende `care.ts` (lo comprueba el test de paridad). Las
   notificaciones van en el idioma de cada móvil; `profiles` y `push_tokens` guardan uno de los
   seis (`supported_locale()` convierte cualquier otro en inglés). El correo del código elige
   asunto y texto por el idioma con el que se creó la cuenta.
