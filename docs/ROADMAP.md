@@ -107,6 +107,10 @@ Oculta en la v1 (`FEATURES.marketplace` en `@closeteca/core`): se enciende cuand
 - [x] «¿Me lo compro?»: una prenda que aún no tienes (descrita o de un enlace de tienda) frente a tu
   armario: con cuánto combina, si ya tienes algo igual, si llena un hueco y el coste por uso estimado
 - [ ] Armarios familiares (plan familia)
+- [x] Estadísticas: cuánto del armario te pones (30 días, 3 meses, 12 meses o siempre), las prendas
+  que suman el 80 % de lo que te pones, por tipo, colores que tienes frente a los que te pones,
+  marcas, gasto de los últimos 12 meses, coste por uso y lo que ya no te pones. Es una ventaja de
+  Pro en VISION: hoy está abierta a todos; se cerrará con el paywall de RevenueCat
 - [x] Importación desde correos de confirmación de pedidos: pegas o compartes el texto y entra cada
   prenda con su talla, su precio, la tienda y la fecha (sin IA en el modo demo); antes de enviarlo se
   quitan tu nombre, tu dirección, tu correo, tu teléfono y tu tarjeta
