@@ -84,7 +84,8 @@ Oculta en la v1 (`FEATURES.marketplace` en `@closeteca/core`): se enciende cuand
 - [x] Límites del plan gratis aplicados en servidor (150 prendas, 10 escaneos/mes, 3 looks IA/día)
 - [ ] Analítica de producto (PostHog) y errores (Sentry)
 - [ ] Builds con EAS, TestFlight y pruebas internas de Google Play
-- [ ] Ficha de tienda en ES/EN, capturas, vídeo
+- [x] Ficha de tienda en los seis idiomas (App Store y Google Play) y capturas de Android
+- [ ] Capturas de iPhone y vídeo de la tienda
 - [x] Borrado de cuenta desde la app (fotos y datos), como piden App Store y Google Play
 - [x] Política de privacidad, condiciones de uso y página de borrado de cuenta en la web; aceptar las condiciones al crear la cuenta
 - [x] Exportación de tus datos (RGPD): "Descargar mis datos" en el perfil, un JSON con enlaces a tus fotos

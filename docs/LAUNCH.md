@@ -179,7 +179,8 @@ por hora muy bajo. Necesita el dominio (paso 2).
    [developer.apple.com/programs/enroll](https://developer.apple.com/programs/enroll/) como
    particular o como empresa (paso 1). Tarda de uno a dos días; con empresa, más.
    - **Yo**, con tu sesión en App Store Connect:
-     - Creo la ficha de la app con los textos en español e inglés y las capturas.
+     - Subo la ficha de la app en los seis idiomas (`apps/mobile/store.config.json`, con
+       `eas metadata:push`) y las capturas.
      - Relleno la privacidad.
      - Preparo Sign in with Apple y el push.
    - **Tú:** las descargas de claves y el envío a revisión.
@@ -191,7 +192,8 @@ por hora muy bajo. Necesita el dominio (paso 2).
 2. Con una **cuenta personal nueva**, Google exige una **prueba cerrada con al menos 12 personas
    durante 14 días seguidos** antes de publicar. Ve buscando a esas 12 personas: amigos o familia
    con Android. Las cuentas de empresa no lo necesitan.
-   - **Yo:** la ficha, el cuestionario de seguridad de datos y la subida de los builds.
+   - **Yo:** la ficha (textos en `apps/mobile/store/google-play.json`, capturas con
+     `scripts/store-screenshots.mjs`), el cuestionario de seguridad de datos y la subida de los builds.
 
 ## 12. Entrar con Apple y con Google (después de 10 y 11)
 

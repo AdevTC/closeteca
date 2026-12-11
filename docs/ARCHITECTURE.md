@@ -83,6 +83,19 @@ screencap -p` (captura), `adb shell uiautomator dump` (textos y posiciones) y `a
 Las notificaciones push aún no funcionan en estas builds: necesitan el proyecto de EAS y las
 credenciales de Firebase (LAUNCH, paso 7).
 
+**Ficha de tienda.** Los textos de la App Store están en `apps/mobile/store.config.json` (EAS
+Metadata: `eas metadata:push` los sube) y los de Google Play en `apps/mobile/store/google-play.json`
+(se pegan en Play Console), en los seis idiomas. `store-listing.test.ts` comprueba los límites de
+cada tienda (título 30, subtítulo 30, palabras clave 100 en total, descripción corta 80, larga
+4000), los espacios finos del francés y que no prometan nada que la v1 esconde (vender, Pro).
+Las capturas salen del emulador con `node scripts/store-screenshots.mjs [es en …]`: pone el idioma
+de la app con `cmd locale set-app-locales`, la pantalla a 1080 × 1920 (9:16, lo que pide Google
+Play), la barra de estado de demostración (9:41, batería llena) y abre cada pantalla con un enlace
+`closeteca://…?shots=1`; ese `shots=1` esconde el aviso «Modo demo» del armario de ejemplo hasta
+que se cierra la app. Para la de la maleta, prepara antes un viaje a Oslo (se escribe igual en los
+seis idiomas). Quedan en `apps/mobile/store/screenshots/`, que no se sube a git. Las de iPhone
+tendrán que salir de un simulador de iOS.
+
 ## Pipeline de escaneo (Edge Function `scan-garments`)
 
 ```
