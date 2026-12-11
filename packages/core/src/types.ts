@@ -109,6 +109,18 @@ export interface Purchase {
   url?: string;
 }
 
+/** How the label says to wash it. */
+export type WashMethod = 'machine' | 'hand' | 'dryClean';
+export type WashTemp = 30 | 40 | 60;
+
+export interface Care {
+  wash: WashMethod;
+  /** Machine only: the most the label allows, in °C. */
+  temp?: WashTemp;
+  /** Whether it can go in the tumble dryer. */
+  dryer: boolean;
+}
+
 /** Why a garment left the closet. */
 export type ExitReason = 'sold' | 'donated' | 'gifted' | 'recycled';
 
@@ -150,6 +162,8 @@ export interface Garment {
   visibility: Visibility;
   favorite?: boolean;
   notes?: string;
+  /** As the label says; when missing, care.ts works it out from the material and the category. */
+  care?: Care;
   /** "I'll keep it" in the clean-out review: not asked about again until this day. */
   keepUntil?: ISODate;
   /** Set when it left the closet; such garments are kept apart, in the history. */

@@ -1,8 +1,8 @@
-import { availableActions, costPerWear, formatSize, idleDays, IDLE_DAYS, indexWears, keepFor, wearsBeforeWash, wearsLeft, type LaundryAction, type Visibility } from '@closeteca/core';
+import { availableActions, careFor, costPerWear, formatSize, idleDays, IDLE_DAYS, indexWears, keepFor, wearsBeforeWash, wearsLeft, type LaundryAction, type Visibility } from '@closeteca/core';
 import { router, useLocalSearchParams } from 'expo-router';
 import * as WebBrowser from 'expo-web-browser';
 import { useEffect, useMemo } from 'react';
-import { ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { GarmentArt } from '@/components/garment-art';
@@ -10,6 +10,7 @@ import { HangTag } from '@/components/hang-tag';
 import { Card, EmptyState, StatusPill } from '@/components/ui/bits';
 import { Button, IconButton } from '@/components/ui/button';
 import { Chip } from '@/components/ui/chip';
+import { Icon } from '@/components/ui/icon';
 import { ModalHeader } from '@/components/ui/screen';
 import { Segmented } from '@/components/ui/segmented';
 import { Txt } from '@/components/ui/text';
@@ -54,6 +55,11 @@ export default function GarmentScreen() {
   const ask = idle >= IDLE_DAYS && !(garment.keepUntil && garment.keepUntil > today) && !garment.retired;
   const contentWidth = Math.min(width, 560) - 40;
   const actions = availableActions(garment);
+  const { care, inferred: careInferred } = careFor(garment);
+  const careLine = [
+    care.wash === 'machine' ? t('care.machineAt', { value: care.temp ?? 30 }) : t(`care.${care.wash}`),
+    ...(care.wash === 'dryClean' ? [] : [t(care.dryer ? 'care.withDryer' : 'care.noDryer')]),
+  ].join(', ');
 
   const run = (action: LaundryAction) => {
     haptic.success();
@@ -169,6 +175,28 @@ export default function GarmentScreen() {
               ))}
             </View>
           </View>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={`${t('care.label')}: ${careLine}${careInferred ? `. ${t('care.inferredShort')}` : ''}`}
+            onPress={() => router.push({ pathname: '/care/[id]', params: { id: garment.id } })}
+            style={({ pressed }) => [styles.infoRow, { borderColor: colors.line, alignItems: 'center', opacity: pressed ? 0.6 : 1 }]}>
+            <Txt variant="label" color="textMuted">
+              {t('care.label')}
+            </Txt>
+            <View style={styles.careValue}>
+              <View style={{ flexShrink: 1, alignItems: 'flex-end' }}>
+                <Txt variant="label" style={{ textAlign: 'right' }}>
+                  {careLine}
+                </Txt>
+                {careInferred ? (
+                  <Txt variant="caption" color="textMuted" style={{ textAlign: 'right' }}>
+                    {t('care.inferredShort')}
+                  </Txt>
+                ) : null}
+              </View>
+              <Icon name="chevron" size={16} color={colors.textMuted} />
+            </View>
+          </Pressable>
           {garment.purchase?.url ? (
             <Button label={t('garment.openLink')} icon="link" variant="secondary" onPress={() => void WebBrowser.openBrowserAsync(garment.purchase!.url!)} />
           ) : null}
@@ -214,6 +242,7 @@ const styles = StyleSheet.create({
   actions: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   colors: { flexDirection: 'row', gap: 8, flexWrap: 'wrap' },
   infoRow: { flexDirection: 'row', justifyContent: 'space-between', gap: 16, paddingBottom: 12, borderBottomWidth: StyleSheet.hairlineWidth },
+  careValue: { flexDirection: 'row', alignItems: 'center', gap: 6, flexShrink: 1 },
   dots: { flexDirection: 'row', gap: 5 },
   dot: { width: 10, height: 10, borderRadius: 5 },
 });

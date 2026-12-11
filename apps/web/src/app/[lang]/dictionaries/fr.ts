@@ -30,7 +30,7 @@ export const fr: Dictionary = {
   },
   laundry: {
     title: 'Chaque pièce sait où elle est',
-    body: 'Note ce que tu portes et Closeteca tient le compte : chaque tissu a ses ports avant le panier, et les chemises t’attendent près de la planche à repasser.',
+    body: 'Note ce que tu portes et Closeteca tient le compte : chaque tissu a ses ports avant le panier, et les chemises t’attendent près de la planche à repasser. Le panier se répartit tout seul en machines (blancs, foncés, couleurs, à la main), chacune à sa température.',
     steps: ['Disponible', 'Porté', 'Au panier', 'En lavage', 'À repasser'],
     lineLabel: 'Cycle de la lessive',
   },

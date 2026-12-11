@@ -39,3 +39,4 @@ export * from './diary';
 export * from './purchase';
 export * from './resale';
 export * from './insights';
+export * from './care';

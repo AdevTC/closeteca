@@ -30,7 +30,7 @@ export const en: Dictionary = {
   },
   laundry: {
     title: 'Every piece knows where it is',
-    body: 'Log what you wear and Closeteca keeps count: each fabric gets its wears before the basket, and shirts wait for you by the ironing board.',
+    body: 'Log what you wear and Closeteca keeps count: each fabric gets its wears before the basket, and shirts wait for you by the ironing board. The basket sorts itself into loads (whites, darks, colours, hand wash), each at its own temperature.',
     steps: ['Available', 'Worn', 'In the basket', 'Washing', 'To iron'],
     lineLabel: 'Laundry cycle',
   },

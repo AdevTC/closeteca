@@ -181,15 +181,17 @@ describe('rows', () => {
     expect([row.retired_at, row.retired_reason, row.retired_price]).toEqual(['2026-12-01', 'sold', 25]);
     expect(rowToGarment({ ...row, retired_price: '25.00' }, sold.imageUri)).toEqual(sold);
 
-    const kept = garment({ keepUntil: '2027-06-01', retired: { date: '2026-12-01', reason: 'donated' } });
+    const kept = garment({ keepUntil: '2027-06-01', care: { wash: 'machine', temp: 40, dryer: false }, retired: { date: '2026-12-01', reason: 'donated' } });
     const keptRow = { ...garmentToRow(kept, 'owner'), updated_at: kept.updatedAt, deleted_at: null };
     expect(keptRow.retired_price).toBeNull();
+    expect(keptRow.care).toEqual({ wash: 'machine', temp: 40, dryer: false });
     expect(rowToGarment(keptRow, kept.imageUri)).toEqual(kept);
   });
 
   it('round-trips a garment without optional data', () => {
     const g = garment({ brand: undefined, size: undefined, purchase: undefined, imagePath: undefined, imageUri: undefined });
     const row = { ...garmentToRow(g, 'owner'), purchase_currency: null, updated_at: g.updatedAt, deleted_at: null };
+    expect(row.care).toBeNull();
     expect(rowToGarment(row)).toEqual(g);
   });
 

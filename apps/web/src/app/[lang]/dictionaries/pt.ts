@@ -30,7 +30,7 @@ export const pt: Dictionary = {
   },
   laundry: {
     title: 'Cada peça sabe onde está',
-    body: 'Marca o que vestes e a Closeteca faz as contas: cada tecido tem as suas utilizações antes do cesto, e as camisas esperam por ti junto à tábua de engomar.',
+    body: 'Marca o que vestes e a Closeteca faz as contas: cada tecido tem as suas utilizações antes do cesto, e as camisas esperam por ti junto à tábua de engomar. O cesto divide-se sozinho em lavagens (brancos, escuros, cores, à mão), cada uma à sua temperatura.',
     steps: ['Disponível', 'Usado', 'No cesto', 'A lavar', 'Para engomar'],
     lineLabel: 'Ciclo da roupa',
   },

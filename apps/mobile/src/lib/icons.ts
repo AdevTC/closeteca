@@ -48,6 +48,8 @@ export const ICONS = {
   ruler: { ios: 'ruler', md: 'straighten' },
   send: { ios: 'paperplane', md: 'send' },
   thermometer: { ios: 'thermometer.medium', md: 'thermostat' },
+  handWash: { ios: 'hands.sparkles', md: 'wash' },
+  dryClean: { ios: 'sparkles', md: 'dry_cleaning' },
   mail: { ios: 'envelope', md: 'mail' },
   cloud: { ios: 'checkmark.icloud', md: 'cloud_done' },
   cloudOff: { ios: 'icloud.slash', md: 'cloud_off' },

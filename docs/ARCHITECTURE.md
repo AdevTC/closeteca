@@ -605,6 +605,27 @@ que ya está sincronizado; no hay tablas ni llamadas nuevas.
   pantalla. Los colores de la comparación son los de las prendas (`familyDef`), con un filo fino
   para que el marino y el negro se vean en oscuro; a partir del noveno color se juntan en «Otros».
 
+## Cómo se lava cada prenda y las coladas (`@closeteca/core/care`)
+
+Cada prenda puede llevar lo que dice su etiqueta (`care`): lavadora (a 30, 40 o 60 °C como
+mucho), a mano o tintorería, y si puede ir a la secadora. Se rellena desde la fila «Lavado» de la
+prenda (hoja `care/[id].tsx`). En la base es la columna `garments.care` (jsonb, con un `check` que
+solo deja pasar esa forma) y viaja con la sincronización; los móviles con una versión anterior no
+la envían y el upsert no la toca.
+
+- **Sin rellenar** (`inferCare`): se deduce del tejido y del tipo de prenda. El tejido es texto
+  libre, así que se buscan palabras en los seis idiomas: cuero y ante a la tintorería, y también los
+  abrigos, la ropa de abrigo de lana y la de vestir de lana o seda (formalidad 4 o más); el resto
+  de la lana, la seda y el cachemir, a mano; zapatos y accesorios a mano; el
+  resto a la lavadora, los blancos a 40 °C y lo demás a 30 °C. El lino, el elastano, los jerséis y
+  los vaqueros, sin secadora. La prenda enseña «Deducido del tejido» hasta que alguien lo cambia.
+- **Las coladas** (`washLoads`): el cesto se reparte en blancos (blanco y crudo), oscuros (los
+  colores con luminancia por debajo de 0,13: marino, granate, vaquero, negro…), colores (el resto
+  y las prendas de dos tonos), a mano, tintorería y aparte (zapatos y accesorios sin rellenar, que no
+  se sabe cómo se lavan). Cada colada de lavadora va a la temperatura más baja de sus prendas y dice
+  cuáles no van a la secadora. «Poner esta colada» mueve solo esas prendas a la lavadora.
+- **Al sacar la lavadora** (`hangToDry`): la etapa «Lavadora» dice qué hay que tender.
+
 ## Modelo de datos (resumen)
 
 `profiles` · `size_passport` · `garments` · `wear_logs` · `outfits` · `planned_outfits` · `trips` ·
