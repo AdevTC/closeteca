@@ -92,7 +92,7 @@ export default function ProfileScreen() {
           <Txt variant="caption">{t('profile.dnaBody')}</Txt>
         </View>
 
-        <Section title={t('profile.statsTitle')}>
+        <Section title={t('profile.statsTitle')} action={t('common.seeAll')} onAction={() => router.push('/stats')}>
           <View style={styles.stats}>
             {stats.map(([label, value]) => (
               <View key={label} style={[styles.stat, { width: (contentWidth - 12) / 2, backgroundColor: colors.surface, borderRadius: radii.tile }]}>

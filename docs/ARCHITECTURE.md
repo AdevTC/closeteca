@@ -582,6 +582,29 @@ de tú en todos.
   devolver una necesita sitio, como añadirla. Al sincronizar, el armario y el historial se mezclan
   como una lista y se separan por `retired`: una prenda puede cambiar de lista en otro móvil.
 
+## Estadísticas (`@closeteca/core/insights`, pantalla `stats.tsx`)
+
+Se abren desde «Ver todo» en «Tu armario en números» del perfil. Todo se calcula en el móvil con lo
+que ya está sincronizado; no hay tablas ni llamadas nuevas.
+
+- **Lo que te pones** (`wearStats`): en 30 días, 3 meses, 12 meses o siempre (`periodStart`, con
+  hoy como último día). Cuenta solo las prendas que siguen en el armario. Da la parte del armario
+  que te has puesto, los días apuntados, el uso por tipo de prenda (`slotOf`), los colores que
+  tienes frente a los que te pones (por el color principal) y las marcas que más te pones («Zara» y
+  «ZARA» son una). Las prendas que suman el 80 % de lo que te pones solo se dan con 20 usos o más;
+  con menos, lo dicta el azar. Sin nada apuntado en el periodo no se enseña un 0 %, sino el acceso al
+  diario: no apuntar no es no ponerse nada.
+- **Lo que gastas** (`moneyStats`): los últimos 12 meses naturales por fecha de compra, también lo
+  que ya salió del armario (se compró igual), lo recuperado vendiendo en esos meses y el coste por
+  uso: el mejor entre las prendas con 3 usos o más y el peor, sin contar lo que llegó hace menos de
+  30 días. Solo suma la moneda en la que están la mayoría de los precios (`mainCurrency`).
+- **Lo que ya no te pones**: las mismas prendas que pregunta la revisión del armario
+  (`exitCandidates`), con lo que costaron, y el botón para revisarlas.
+- **Gráficas**: hechas con vistas, sin librería. Columnas de 20 px como mucho con la esquina de
+  arriba redondeada; al tocar un mes se lee arriba, y cada columna tiene su texto para el lector de
+  pantalla. Los colores de la comparación son los de las prendas (`familyDef`), con un filo fino
+  para que el marino y el negro se vean en oscuro; a partir del noveno color se juntan en «Otros».
+
 ## Modelo de datos (resumen)
 
 `profiles` · `size_passport` · `garments` · `wear_logs` · `outfits` · `planned_outfits` · `trips` ·

@@ -145,6 +145,7 @@ function Navigation() {
           <Stack.Screen name="should-i-buy" />
           <Stack.Screen name="review" />
           <Stack.Screen name="exits" />
+          <Stack.Screen name="stats" />
           <Stack.Screen name="sell/[id]" />
           <Stack.Screen name="profile" />
           <Stack.Screen name="friend/[id]" />
