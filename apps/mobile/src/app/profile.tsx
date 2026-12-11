@@ -20,7 +20,7 @@ import { confirmDestructive, toast } from '@/lib/feedback';
 import { formatMoney, localToday } from '@/lib/format';
 import { useI18n } from '@/lib/i18n';
 import { openLegal, openWeatherCredit } from '@/lib/legal';
-import { useCloset, type ThemePreference } from '@/lib/store';
+import { useCloset, useRetired, type ThemePreference } from '@/lib/store';
 import { useTheme } from '@/lib/theme';
 
 export default function ProfileScreen() {
@@ -29,6 +29,7 @@ export default function ProfileScreen() {
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
   const garments = useCloset((s) => s.garments);
+  const retired = useRetired();
   const logs = useCloset((s) => s.wearLogs);
   const profile = useCloset((s) => s.profile);
   const settings = useCloset((s) => s.settings);
@@ -123,6 +124,20 @@ export default function ProfileScreen() {
               <Icon name="chevron" size={18} color={colors.textMuted} />
             </View>
             <Txt color="textMuted">{t('diary.entryBody')}</Txt>
+          </Card>
+        ) : null}
+
+        {retired.length > 0 ? (
+          <Card onPress={() => router.push('/exits')}>
+            <View style={styles.between}>
+              <Txt variant="heading" style={{ flex: 1 }}>
+                {t('exit.historyTitle')}
+              </Txt>
+              <Txt variant="label" color="textMuted">
+                {t('common.garments', { count: retired.length })}
+              </Txt>
+              <Icon name="chevron" size={18} color={colors.textMuted} />
+            </View>
           </Card>
         ) : null}
 

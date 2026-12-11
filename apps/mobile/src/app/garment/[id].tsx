@@ -1,7 +1,7 @@
-import { availableActions, costPerWear, daysSince, FEATURES, formatSize, indexWears, wearsBeforeWash, wearsLeft, type LaundryAction, type Visibility } from '@closeteca/core';
+import { availableActions, costPerWear, formatSize, idleDays, IDLE_DAYS, indexWears, keepFor, wearsBeforeWash, wearsLeft, type LaundryAction, type Visibility } from '@closeteca/core';
 import { router, useLocalSearchParams } from 'expo-router';
 import * as WebBrowser from 'expo-web-browser';
-import { useMemo } from 'react';
+import { useEffect, useMemo } from 'react';
 import { ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -23,6 +23,7 @@ import { goBack } from '@/lib/nav';
 export default function GarmentScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const garment = useGarment(id);
+  const gone = useCloset((s) => s.retired.some((g) => g.id === id));
   const logs = useCloset((s) => s.wearLogs);
   const { applyAction, logWear, updateGarment, removeGarment } = useCloset.getState();
   const { t, locale } = useI18n();
@@ -30,6 +31,11 @@ export default function GarmentScreen() {
   const { width } = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const index = useMemo(() => indexWears(logs), [logs]);
+
+  // It just left the closet ("I don't have it any more"): back to where you came from.
+  useEffect(() => {
+    if (gone) goBack('/closet');
+  }, [gone]);
 
   if (!garment) {
     return (
@@ -44,7 +50,8 @@ export default function GarmentScreen() {
   const last = index.last.get(garment.id);
   const cpw = costPerWear(garment, wears);
   const today = localToday();
-  const idle = daysSince(last ?? garment.purchase?.date, today) ?? 0;
+  const idle = idleDays(garment, index, today);
+  const ask = idle >= IDLE_DAYS && !(garment.keepUntil && garment.keepUntil > today) && !garment.retired;
   const contentWidth = Math.min(width, 560) - 40;
   const actions = availableActions(garment);
 
@@ -112,11 +119,22 @@ export default function GarmentScreen() {
           ]}
         />
 
-        {FEATURES.marketplace && idle >= 60 ? (
+        {ask ? (
           <Card tone="brass">
-            <Txt variant="heading">{t('garment.sellTitle')}</Txt>
-            <Txt color="textMuted">{t('garment.sellBody', { days: idle })}</Txt>
-            <Button label={t('garment.sellAction')} icon="tag" variant="brass" onPress={() => toast(t('social.sellerNote'))} />
+            <Txt variant="heading">{t('review.cardTitle')}</Txt>
+            <Txt color="textMuted">{t('review.cardBody', { days: idle })}</Txt>
+            <View style={styles.actions}>
+              <Button label={t('review.cardSell')} icon="tag" variant="brass" onPress={() => router.push({ pathname: '/sell/[id]', params: { id: garment.id } })} />
+              <Button
+                label={t('review.keep')}
+                icon="heart"
+                variant="ghost"
+                onPress={() => {
+                  updateGarment(garment.id, keepFor(today));
+                  toast(t('review.kept'));
+                }}
+              />
+            </View>
           </Card>
         ) : null}
 
@@ -167,6 +185,11 @@ export default function GarmentScreen() {
               { value: 'public', label: t('garment.visibilityPublic') },
             ]}
           />
+        </View>
+
+        <View style={{ gap: 10 }}>
+          {ask ? null : <Button label={t('review.sell')} icon="tag" variant="secondary" onPress={() => router.push({ pathname: '/sell/[id]', params: { id: garment.id } })} />}
+          <Button label={t('exit.action')} icon="send" variant="secondary" onPress={() => router.push({ pathname: '/leave/[id]', params: { id: garment.id } })} />
         </View>
 
         <Button

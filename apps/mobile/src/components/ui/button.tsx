@@ -1,6 +1,6 @@
 import { ActivityIndicator, Pressable, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 
-import type { IconName } from '@/lib/icons';
+import type { IconDef, IconName } from '@/lib/icons';
 import { haptic } from '@/lib/feedback';
 import { useTheme } from '@/lib/theme';
 
@@ -13,7 +13,7 @@ interface Props {
   label: string;
   onPress?: () => void;
   variant?: Variant;
-  icon?: IconName;
+  icon?: IconName | IconDef;
   size?: 'md' | 'lg' | 'sm';
   loading?: boolean;
   disabled?: boolean;

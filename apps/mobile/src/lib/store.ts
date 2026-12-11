@@ -12,8 +12,10 @@ import {
   markPart,
   newId,
   outboxFor,
+  retire,
   transition,
   transitionMany,
+  unretire,
   withDayWorn,
   type Garment,
   type LaundryAction,
@@ -24,6 +26,7 @@ import {
   type PlannedDay,
   type Profile,
   type ReminderLog,
+  type Retirement,
   type ReminderPrefs,
   type ReminderTimes,
   type SizePassportEntry,
@@ -58,6 +61,8 @@ export type Cursors = Partial<Record<SyncTable, string | null>>;
 
 interface ClosetState {
   garments: Garment[];
+  /** Garments that left the closet (sold, donated…), newest first; they sync like the rest. */
+  retired: Garment[];
   wearLogs: WearLog[];
   savedOutfits: Outfit[];
   plan: PlannedDay[];
@@ -91,7 +96,12 @@ interface ClosetState {
 
   addGarments: (items: Garment[]) => void;
   updateGarment: (id: string, patch: Partial<Garment>) => void;
+  /** Deletes a garment for good, from the closet or from the history. */
   removeGarment: (id: string) => void;
+  /** It left the closet: off the plans and saved outfits, into the history. */
+  retireGarment: (id: string, retirement: Retirement) => void;
+  /** Back from the history into the closet. */
+  restoreGarment: (id: string) => void;
   applyAction: (id: string, action: LaundryAction, opts?: { lentTo?: string }) => void;
   applyBulk: (ids: string[], action: LaundryAction) => number;
   logWear: (garmentIds: string[], date?: string) => void;
@@ -133,6 +143,7 @@ function demoState() {
   const garments = demoCloset(today, currentLocale());
   return {
     garments,
+    retired: [] as Garment[],
     wearLogs: demoWearLogs(garments, today),
     savedOutfits: [] as Outfit[],
     plan: [] as PlannedDay[],
@@ -152,6 +163,7 @@ function demoState() {
 function blankState() {
   return {
     garments: [] as Garment[],
+    retired: [] as Garment[],
     wearLogs: [] as WearLog[],
     savedOutfits: [] as Outfit[],
     plan: [] as PlannedDay[],
@@ -176,14 +188,32 @@ function blankState() {
  * Signing in from the demo: the sample closet stays behind (demo ids aren't uuids), anything
  * the person made themselves comes along and is uploaded.
  */
-function ownData(s: Pick<ClosetState, 'garments' | 'wearLogs' | 'savedOutfits' | 'plan'>) {
+function ownData(s: Pick<ClosetState, 'garments' | 'retired' | 'wearLogs' | 'savedOutfits' | 'plan'>) {
   const garments = s.garments.filter((g) => isUuid(g.id));
+  const retired = (s.retired ?? []).filter((g) => isUuid(g.id));
   const keep = (ids: string[]) => ids.filter(isUuid);
   return {
     garments,
+    retired,
     wearLogs: s.wearLogs.map((l) => ({ ...l, garmentIds: keep(l.garmentIds) })).filter((l) => l.garmentIds.length > 0),
     savedOutfits: s.savedOutfits.filter((o) => isUuid(o.id) && o.garmentIds.every(isUuid)),
     plan: s.plan.map((d) => ({ ...d, garmentIds: keep(d.garmentIds) })).filter((d) => d.garmentIds.length > 0),
+  };
+}
+
+/**
+ * A garment leaving (deleted or out of the closet): saved outfits with it go, and it comes off the
+ * planned days (a day left empty goes too). Returns those lists and the outbox with the changes.
+ */
+function withoutGarment(s: ClosetState, id: string, outbox: Outbox): Pick<ClosetState, 'savedOutfits' | 'plan' | 'outbox'> {
+  const droppedOutfits = s.savedOutfits.filter((o) => o.garmentIds.includes(id)).map((o) => o.id);
+  const plan = s.plan.map((d) => (d.garmentIds.includes(id) ? { ...d, garmentIds: d.garmentIds.filter((x) => x !== id) } : d));
+  const touchedDays = plan.filter((d, i) => d !== s.plan[i]).map((d) => d.date);
+  if (s.account) outbox = mark(mark(outbox, 'outfits', droppedOutfits, 'delete'), 'planned_outfits', touchedDays);
+  return {
+    savedOutfits: s.savedOutfits.filter((o) => !droppedOutfits.includes(o.id)),
+    plan: plan.filter((d) => d.garmentIds.length > 0),
+    outbox,
   };
 }
 
@@ -227,19 +257,42 @@ export const useCloset = create<ClosetState>()(
 
         removeGarment: (id) =>
           set((s) => {
-            const gone = s.garments.find((g) => g.id === id);
-            const droppedOutfits = s.savedOutfits.filter((o) => o.garmentIds.includes(id)).map((o) => o.id);
-            const plan = s.plan.map((d) => (d.garmentIds.includes(id) ? { ...d, garmentIds: d.garmentIds.filter((x) => x !== id) } : d));
-            const touchedDays = plan.filter((d, i) => d !== s.plan[i]).map((d) => d.date);
-            let outbox = track(s, 'garments', [id], 'delete');
-            outbox = track({ ...s, outbox }, 'outfits', droppedOutfits, 'delete');
-            outbox = track({ ...s, outbox }, 'planned_outfits', touchedDays);
-            if (s.account && gone?.imagePath) outbox = markFileRemoval(outbox, [gone.imagePath]);
+            const gone = s.garments.find((g) => g.id === id) ?? s.retired.find((g) => g.id === id);
+            const { savedOutfits, plan, outbox } = withoutGarment(s, id, track(s, 'garments', [id], 'delete'));
             return {
               garments: s.garments.filter((g) => g.id !== id),
-              savedOutfits: s.savedOutfits.filter((o) => !droppedOutfits.includes(o.id)),
-              plan: plan.filter((d) => d.garmentIds.length > 0),
+              retired: s.retired.filter((g) => g.id !== id),
+              savedOutfits,
+              plan,
+              outbox: s.account && gone?.imagePath ? markFileRemoval(outbox, [gone.imagePath]) : outbox,
+            };
+          }),
+
+        retireGarment: (id, retirement) =>
+          set((s) => {
+            const g = s.garments.find((x) => x.id === id);
+            if (!g) return s;
+            const left = { ...retire(g, retirement), updatedAt: new Date().toISOString() };
+            const { savedOutfits, plan, outbox } = withoutGarment(s, id, track(s, 'garments', [id]));
+            return {
+              garments: s.garments.filter((x) => x.id !== id),
+              retired: [left, ...s.retired],
+              savedOutfits,
+              plan,
               outbox,
+              trip: s.trip?.packed.includes(id) ? { ...s.trip, packed: s.trip.packed.filter((x) => x !== id) } : s.trip,
+            };
+          }),
+
+        restoreGarment: (id) =>
+          set((s) => {
+            const g = s.retired.find((x) => x.id === id);
+            if (!g) return s;
+            const back = { ...unretire(g), updatedAt: new Date().toISOString() };
+            return {
+              garments: [back, ...s.garments].sort((a, b) => b.createdAt.localeCompare(a.createdAt)),
+              retired: s.retired.filter((x) => x.id !== id),
+              outbox: track(s, 'garments', [id]),
             };
           }),
 
@@ -343,7 +396,7 @@ export const useCloset = create<ClosetState>()(
               ...own,
               following: s.account ? [] : s.following,
               account,
-              outbox: outboxFor(own),
+              outbox: outboxFor({ ...own, garments: [...own.garments, ...own.retired] }),
             };
           }),
 
@@ -361,6 +414,13 @@ export const useCloset = create<ClosetState>()(
 export function useGarment(id: string | undefined): Garment | undefined {
   return useCloset((s) => s.garments.find((g) => g.id === id));
 }
+
+/** Garments that left the closet (empty in state saved before there was a history). */
+export function useRetired(): Garment[] {
+  return useCloset((s) => s.retired ?? NO_GARMENTS);
+}
+
+const NO_GARMENTS: Garment[] = [];
 
 /** Showing the sample closet: no backend at all, or looking around without an account. */
 export function useSampleMode(): boolean {

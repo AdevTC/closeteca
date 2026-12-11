@@ -175,6 +175,18 @@ describe('rows', () => {
     expect(rowToGarment({ ...row, purchase_price: '29.90' }, g.imageUri)).toEqual(g);
   });
 
+  it('round-trips a garment that left the closet, and one kept after the review', () => {
+    const sold = garment({ retired: { date: '2026-12-01', reason: 'sold', price: 25 } });
+    const row = { ...garmentToRow(sold, 'owner'), updated_at: sold.updatedAt, deleted_at: null };
+    expect([row.retired_at, row.retired_reason, row.retired_price]).toEqual(['2026-12-01', 'sold', 25]);
+    expect(rowToGarment({ ...row, retired_price: '25.00' }, sold.imageUri)).toEqual(sold);
+
+    const kept = garment({ keepUntil: '2027-06-01', retired: { date: '2026-12-01', reason: 'donated' } });
+    const keptRow = { ...garmentToRow(kept, 'owner'), updated_at: kept.updatedAt, deleted_at: null };
+    expect(keptRow.retired_price).toBeNull();
+    expect(rowToGarment(keptRow, kept.imageUri)).toEqual(kept);
+  });
+
   it('round-trips a garment without optional data', () => {
     const g = garment({ brand: undefined, size: undefined, purchase: undefined, imagePath: undefined, imageUri: undefined });
     const row = { ...garmentToRow(g, 'owner'), purchase_currency: null, updated_at: g.updatedAt, deleted_at: null };
